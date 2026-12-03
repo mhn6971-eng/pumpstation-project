@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 try {
   $utf8 = [System.Text.UTF8Encoding]::new($false)
@@ -176,7 +176,7 @@ if (-not $running) {
       $failure = Join-Path $logsDir 'launch-failure.txt'
       [IO.File]::WriteAllText(
         $failure,
-        "وقت: $(Get-Date -Format o)`r`nراه‌اندازی پس از به‌روزرسانی روی پورت اصلی $port انجام نشد؛ پورت در اختیار PID $ownerPid است. برای جلوگیری از اجرای دو نسخه با یک دیتابیس، روی پورت جایگزین سرور دیگری اجرا نشد.`r`nنسخهٔ مورد انتظار: $($config.appVersion)`r`n",
+        "Time: $(Get-Date -Format o)`r`nUpdate restart failed on the required port $port; PID $ownerPid owns it. An alternate port was not used to prevent two versions from sharing a database.`r`nExpected version: $($config.appVersion)`r`n",
         ([System.Text.UTF8Encoding]::new($false))
       )
       throw "Update restart refused to use an alternate port: $port is occupied by PID $ownerPid."
@@ -199,7 +199,7 @@ if (-not $running) {
     $proc = Start-Process -FilePath $nodePath -ArgumentList $argumentLine -WorkingDirectory $config.appDir -WindowStyle Hidden -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog -PassThru -ErrorAction Stop
   } catch {
     $failure = Join-Path $logsDir 'launch-failure.txt'
-    [IO.File]::WriteAllText($failure, "وقت: $(Get-Date -Format o)`r`nخطا: $($_.Exception.Message)`r`nNode: $nodePath`r`nScript: $serveScript`r`nWorking directory: $($config.appDir)`r`n", ([System.Text.UTF8Encoding]::new($false)))
+    [IO.File]::WriteAllText($failure, "Time: $(Get-Date -Format o)`r`nError: $($_.Exception.Message)`r`nNode: $nodePath`r`nScript: $serveScript`r`nWorking directory: $($config.appDir)`r`n", ([System.Text.UTF8Encoding]::new($false)))
     Write-Host ("Could not start the server process. Details: {0}" -f $failure) -ForegroundColor Red
     Read-Host 'Press Enter to close this window.'
     exit 1
@@ -219,7 +219,7 @@ if (-not $running) {
     if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
     Remove-Item -LiteralPath $pidPath -Force -ErrorAction SilentlyContinue
     $failure = Join-Path $logsDir 'launch-failure.txt'
-    [IO.File]::WriteAllText($failure, "وقت: $(Get-Date -Format o)`r`nبرنامه: $($config.appDir)`r`nپورت: $port`r`nنسخهٔ مورد انتظار: $($config.appVersion)`r`nخروجی خطا: $stderrLog`r`n", ([System.Text.UTF8Encoding]::new($false)))
+    [IO.File]::WriteAllText($failure, "Time: $(Get-Date -Format o)`r`nApp: $($config.appDir)`r`nPort: $port`r`nExpected version: $($config.appVersion)`r`nError output: $stderrLog`r`n", ([System.Text.UTF8Encoding]::new($false)))
     Write-Host ("Pumpstation did not become ready on port {0}." -f $port) -ForegroundColor Red
     Write-Host ("Server error log: {0}" -f $stderrLog) -ForegroundColor Yellow
     Write-Host ("Server output log: {0}" -f $stdoutLog) -ForegroundColor Yellow

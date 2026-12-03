@@ -23,6 +23,10 @@ $requiredRootFiles = @(
   'launch-pumpstation.bat',
   'launch-pumpstation.ps1',
   'launch-pumpstation.vbs',
+  'Remove-Pumpstation.bat',
+  'Remove-Pumpstation.ps1',
+  'Repair-Pumpstation-Launcher.bat',
+  'Repair-Pumpstation-Launcher.ps1',
   'RUNTIME-LICENSES.txt',
   'INSTALL-WINDOWS-FA.md'
 )
