@@ -87,3 +87,12 @@
 - آپدیتر درون‌برنامه: زیپ app-only ساخته‌شده با `scripts/package-update.py` با `inspectUpdateZip` واقعی برنامه PASS شد (315 فایل، نسخهٔ 1.4.58، 48,770,884 بایت بازشده). ZIP ویندوز (bat) طبق طراحی توسط این بازرس رد می‌شود چون فایل ریشه دارد؛ مسیر درست این بسته همان `update-windows.bat` است (مانند 1.4.57) و نباید از آپلود درون‌برنامه استفاده شود.
 - نکات ظاهری غیرمانع: گزارش‌های قدیمی `assistant_manual` در مرکز گزارش‌ها با نام خام در ستون دسته دیده می‌شوند (باز/چاپ/ارسال سالم است)؛ سربرگ `CODE_ALL_FA.txt` هش کامیت پیشین را نشان می‌دهد.
 - نتیجه: مشکل مسدودکننده‌ای برای آپدیت با `update-windows.bat` پیدا نشد. اجرای واقعی روی Windows در این محیط ممکن نیست؛ توصیه شد ابتدا روی یک سیستم اجرا و پیام UPDATE COMPLETE و نسخهٔ 1.4.58 در پنل بررسی شود، سپس سیستم دیگر.
+
+### 2026-12-25 — اصلاحیهٔ فوری ZIP ‏1.4.58: خطای SecurityProtocol در update-windows.ps1
+
+- گزارش کاربر روی سیستم ۱: آپدیت در ثانیهٔ اول با خطای `Exception setting "SecurityProtocol": "Cannot convert null to type "System.Net.SecurityProtocolType"` در خط ۳ `update-windows.ps1` متوقف شد (خروجی: `UPDATE FAILED - exit code 1`). خطا پیش از هر قدم دیگری رخ داده و طبق طراحی اسکریپت، دیتابیس و داده‌ها دست‌نخورده ماندند.
+- علت: خط ۳ از `[Net.ServicePointManager]::Tls12` استفاده می‌کرد؛ چنین عضو ثابتی وجود ندارد و مقدار null برمی‌گردد و تبدیل به enum شکست می‌خورد (در PowerShell 5.1). شکل درست در بقیهٔ اسکریپت‌های پروژه همین است: `[Net.SecurityProtocolType]::Tls12`.
+- اصلاح: خط ۳ به `try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }` تغییر کرد تا مشکل TLS هرگز آپدیت آفلاین را متوقف نکند. BOM و CRLF فایل حفظ شد.
+- بستهٔ ZIP با همان نسخهٔ داخلی 1.4.58 بازسازی شد؛ مقایسهٔ ورودی‌به‌ورودی با ZIP قبلی نشان داد فقط دو ورودی تغییر کرده است: `update-windows.ps1` و `pumpstation-v1.2/CHANGES-LOG-FA.txt`. حجم جدید 37,165,660 بایت و SHA-256 جدید: `4de7620f0ed619611c059d7bc1e45c55adbef80424569804d4cc5a9bca3fab71` (هش قبلی `542df0b4…` باطل است و نباید استفاده شود).
+- فایل در همان شناسهٔ قبلی Google Drive با محتوای جدید جایگزین شد (لینک قبلی معتبر می‌ماند و فایل اصلاح‌شده را می‌دهد): `1o_V_3Tek6UKCRoCJfYeolzlSiFeG5qMr` — https://drive.google.com/file/d/1o_V_3Tek6UKCRoCJfYeolzlSiFeG5qMr/view?usp=drivesdk ؛ دسترسی anyoneWithLink فقط‌خواندنی حفظ شد.
+- اقدام کاربر: پوشهٔ استخراج‌شدهٔ قبلی روی سیستم ۱ حذف و ZIP جدید دوباره دانلود/استخراج و `update-windows.bat` اجرا شود؛ سپس همین کار روی سیستم ۲. اجرای واقعی روی Windows همچنان نیازمند تأیید روی ماشین واقعی است.
