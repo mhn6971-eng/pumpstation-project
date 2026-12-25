@@ -101,6 +101,13 @@ async function main() {
     if (existing.rows[0].n > 0 && !replace) {
       throw new Error("دیتابیس مقصد داده دارد. برای بازنویسی کامل --replace بدهید یا مقصد تازه بسازید");
     }
+    // When replacing an initialized target, keep its interval-schedule migration
+    // marker. An older JSON backup must not make the new UI use legacy slots.
+    const localScheduleResult = await client.query(
+      "select key, value from settings where key = $1 limit 1",
+      ["processIntervalsV2StartDay"],
+    );
+    const localScheduleMarker = localScheduleResult.rows[0] ?? null;
 
     // ترتیب درج مهم نیست اگر تریگرهای کلید خارجی موقتاً خاموش شوند
     let replicationRole = false;
@@ -119,8 +126,15 @@ async function main() {
     const columnsCache = new Map();
     let total = 0;
     for (const [key, table] of Object.entries(TABLE_MAP)) {
-      const rows = snapshot[key];
-      if (!Array.isArray(rows) || rows.length === 0) continue;
+      let rows = snapshot[key];
+      if (!Array.isArray(rows)) continue;
+      if (key === "settings" && localScheduleMarker) {
+        rows = [
+          ...rows.filter((row) => row?.key !== "processIntervalsV2StartDay"),
+          localScheduleMarker,
+        ];
+      }
+      if (rows.length === 0) continue;
 
       if (!columnsCache.has(table)) {
         const res = await client.query(

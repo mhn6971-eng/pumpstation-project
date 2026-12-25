@@ -19,17 +19,22 @@ export type MotorView = {
   severity: Severity;
   alerts: { param: string; label: string; message: string; severity: Severity }[];
   values: Record<string, number | null>;
+  exactValues: Record<string, number | null>;
   lastServiceDay: string;
   lastServiceWorkers: string;
   lastMeggerDay: string;
+  lastVibrationDay: string;
   lastOilDay: string;
 };
 
 export type ProcessView = {
   tag: string;
+  legacyReadings: { intervalLabel: string; value: number }[];
   label: string;
   unit: string;
   value: number | null;
+  exactValue: number | null;
+  otherReadings: { intervalIndex: number; value: number }[];
   warnMin: number | null;
   warnMax: number | null;
   critMin: number | null;
@@ -70,6 +75,7 @@ export type AlertView = {
   message: string;
   seenAt: string;
   actedAt: string;
+  resolvedAt: string;
   seenShift: string;
   actedShift: string;
   shiftKey: string;
@@ -92,6 +98,7 @@ export type MotorServiceView = {
   shiftKey: string;
   shiftLabel: string;
   serviceKind: string;
+  reportId: number;
 };
 export type MeggerView = {
   id: number;
@@ -120,12 +127,29 @@ export type MeggerView = {
 export type OilView = { id: number; tag: string; day: string; hours: number; note: string; at: string; shiftKey: string };
 export type PmTemplateView = { id: number; category: string; name: string; items: string[] };
 export type PmRecordView = { id: number; tag: string; templateName: string; stage: string; results: Record<string, string>; workers: string; note: string; day: string; at: string; shiftKey: string };
-export type QueueView = { id: number; reportId: number; channelKey: string; status: string; attempts: number; lastError: string; createdAt: string; sentAt: string };
+export type PmScheduleUnit = "day" | "week" | "month" | "year";
+export type PmScheduleView = { tag: string; interval: number; unit: PmScheduleUnit; nextDueDay: string; remindDays: number };
+export type PmReminderView = { tag: string; name: string; dueDay: string; daysUntil: number; status: "upcoming" | "due" | "overdue" };
+export type QueueView = { id: number; reportId: number; channelKey: string; status: string; attempts: number; lastError: string; nextAttemptAt?: string; createdAt: string; sentAt: string };
 export type ChannelView = { key: string; provider: string; chatId: string; hasToken: boolean; enabled: boolean };
+
+export type ShelvedAlertView = {
+  id: number;
+  tag: string;
+  param: string;
+  severity: Severity;
+  message: string;
+  at: string;
+  untilMs: number;
+  untilAt: string;
+  reason: string;
+  by: string;
+  shelvedAt: string;
+};
 
 export type AppState = {
   me: { key: string; label: string; role: string; members: string[] };
-  now: { day: string; weekday: string; monthLabel: string; time: string; intervalLabel: string; intervalIndex: number };
+  now: { day: string; operationalDay: string; weekday: string; monthLabel: string; time: string; intervalLabel: string; intervalIndex: number; currentIntervalIndex: number };
   shift: ShiftInfo;
   motors: MotorView[];
   process: ProcessView[];
@@ -133,9 +157,11 @@ export type AppState = {
   intervals: IntervalView[];
   equipment: EquipmentView[];
   alerts: AlertView[];
+  shelvedAlerts?: ShelvedAlertView[];
   serviceLogs: ServiceLogView[];
   activity: ActivityView[];
   reports: ReportView[];
+  hiddenReports: ReportView[];
   backups: BackupView[];
   problems: ProblemView[];
   note: string;
@@ -145,6 +171,8 @@ export type AppState = {
   oils: OilView[];
   pmTemplates: PmTemplateView[];
   pmRecords: PmRecordView[];
+  pmSchedules: PmScheduleView[];
+  pmReminders: PmReminderView[];
   queue: QueueView[];
   channels: ChannelView[];
   monthlyTotals: { day: string; value: number }[];

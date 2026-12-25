@@ -1,3 +1,4 @@
+import "./synthetic-integration-guard.mjs";
 /**
  * تست‌های نسخه ۱.۳ — تاب‌آوری، نشست سروری، ETag، شناسهٔ یکتا، CSRF، بایگانی و خروجی CSV
  * اجرا: node audit/audit3.mjs   (سرور باید روی 127.0.0.1:3000 بالا باشد)
@@ -90,7 +91,7 @@ log("operator login", opA.status === 200 && opA.cookie);
 /* ------------------------------------------------- ۳) شناسهٔ یکتای عملیات */
 {
   const key = `test-${Date.now()}`;
-  const payload = { tag: "PIT-001", value: 2.4, day: "1405/08/13", intervalIndex: 5 };
+  const payload = { tag: "PIT-001", value: 2.4, day: "1405/08/13", intervalIndex: 3 };
   const first = await act(opA.cookie, "process.set", payload, { "Idempotency-Key": key });
   const second = await act(opA.cookie, "process.set", payload, { "Idempotency-Key": key });
   log("idempotency first accepted", first.body.ok === true);
@@ -108,7 +109,7 @@ log("operator login", opA.status === 200 && opA.cookie);
   const ok = await fetch(`${BASE}/api/actions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", cookie: opA.cookie, Origin: BASE },
-    body: JSON.stringify({ action: "process.set", payload: { tag: "PIT-001", value: 2.6, day: "1405/08/13", intervalIndex: 5 } }),
+    body: JSON.stringify({ action: "process.set", payload: { tag: "PIT-001", value: 2.6, day: "1405/08/13", intervalIndex: 3 } }),
   });
   log("same-origin POST allowed", ok.status === 200, `status=${ok.status}`);
 }
@@ -178,8 +179,9 @@ log("operator login", opA.status === 200 && opA.cookie);
 {
   const files = await act(admin.cookie, "backup.files", {});
   log("backup.files", Array.isArray(files.body.files));
-  if (files.body.files?.length) {
-    const verify = await act(admin.cookie, "backup.verify", { file: files.body.files[0].file });
+  const jsonBackup = files.body.files?.find((item) => item.kind === "json" || String(item.file ?? "").endsWith(".json"));
+  if (jsonBackup) {
+    const verify = await act(admin.cookie, "backup.verify", { file: jsonBackup.file });
     log("backup.verify", verify.body.ok === true && verify.body.checksumOk === true, `counts=${Object.keys(verify.body.counts ?? {}).length}`);
   }
   const optimize = await act(admin.cookie, "data.optimize", {});

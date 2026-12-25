@@ -88,7 +88,12 @@ export async function GET(request: Request) {
     else if (ageHours > 48) warnings.push(`آخرین بک‌آپ ${ageHours} ساعت پیش ساخته شده است`);
   } catch {
     detail.backups = null;
+    warnings.push("وضعیت بک‌آپ فایلی در دسترس نیست؛ مسیر و دیسک را بررسی کنید");
   }
+  try {
+    const backupError = await db.select({ value: settings.value }).from(settings).where(sql`${settings.key} = 'lastFileBackupError'`).limit(1);
+    if (backupError[0]?.value) warnings.push("آخرین تلاش ثبت‌شده برای بک‌آپ فایلی ناموفق بود؛ نسخهٔ سالم و مستقل را بررسی کنید");
+  } catch { warnings.push("وضعیت خطای بک‌آپ قابل بررسی نیست"); }
 
   try {
     const row = await db.execute<{ active: number; queue: number; errors: number; events: number }>(sql`

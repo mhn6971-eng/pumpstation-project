@@ -26,19 +26,25 @@ import {
 } from "@/lib/domain";
 import { loadRosterFile, normalizeRosterDisplayText, resolveRoster, sampleRosterPath } from "@/lib/roster";
 import { jelaliSeedDays, padSeedValue } from "@/lib/seed-helpers";
-import { jalaliNow, operationalDay } from "@/lib/jalali";
+import { addDaysToDay, INTERVALS, jalaliNow, operationalDay } from "@/lib/jalali";
 import { hashPin, verifyPin } from "@/lib/pin";
 
 export async function getAllSettings(): Promise<Settings> {
   const rows = await db.select().from(settings);
   const stored: Record<string, unknown> = {};
-  for (const row of rows) stored[row.key] = row.value;
+  for (const row of rows) {
+    // Per-shift records are not global settings and must not be sent wholesale
+    // to the browser or written back by a concurrent settings update.
+    if (!row.key.startsWith("shiftMembers:") && !row.key.startsWith("reportHidden:")) stored[row.key] = row.value;
+  }
   return { ...DEFAULT_SETTINGS, ...(stored as Partial<Settings>) } as Settings;
 }
 
 export async function saveSettings(next: Partial<Settings>) {
   const merged = { ...(await getAllSettings()), ...next };
-  for (const [key, value] of Object.entries(merged)) {
+  // Only write explicitly requested keys; replaying a stale snapshot can
+  // overwrite unrelated changes committed concurrently.
+  for (const [key, value] of Object.entries(next)) {
     if (value === null || value === undefined) continue;
     await db
       .insert(settings)
@@ -65,6 +71,20 @@ async function runSeed() {
     .where(sql`${settings.key} = 'seeded'`)
     .limit(1);
   if (flag.length > 0) {
+    const scheduleMarker = (await db.select().from(settings).where(eq(settings.key, "processIntervalsV2StartDay")).limit(1))[0];
+    if (!scheduleMarker) {
+      const [processCount, motorCount] = await Promise.all([
+        db.select({ count: sql<number>`count(*)::int` }).from(processReadings),
+        db.select({ count: sql<number>`count(*)::int` }).from(motorReadings),
+      ]);
+      const hasLegacyReadings = (processCount[0]?.count ?? 0) + (motorCount[0]?.count ?? 0) > 0;
+      const currentDay = operationalDay().day;
+      // Existing data keeps the 07:00 operational-day boundary while transitioning
+      // from the legacy 6-slot schedule to the unified 4-slot schedule.
+      const legacyCurrentDay = operationalDay(new Date(), 7).day;
+      const startDay = hasLegacyReadings ? addDaysToDay(legacyCurrentDay, 1) : currentDay;
+      await db.insert(settings).values({ key: "processIntervalsV2StartDay", value: startDay }).onConflictDoNothing();
+    }
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_SAMPLE_ROSTER !== "1") {
       const current = await db.select({ key: shifts.key, pin: shifts.pin }).from(shifts);
       const sample = loadRosterFile(sampleRosterPath());
@@ -77,6 +97,22 @@ async function runSeed() {
         throw new Error("پایگاه داده با PINهای روستر نمونه مقداردهی شده است؛ production متوقف شد. روستر واقعی را نصب و PINها را با فرایند مدیریتی تغییر دهید.");
       }
     }
+    if (process.env.ALLOW_SAMPLE_ROSTER !== "1") {
+      const stationPinsFlag = (await db.select().from(settings).where(eq(settings.key, "stationPins_5597_8926_8185_9766")).limit(1))[0];
+      if (!stationPinsFlag) {
+        const stationPins: Record<string, string> = {
+          admin: "5597",
+          A: "8926",
+          B: "8185",
+          C: "9766",
+        };
+        for (const [k, rawPin] of Object.entries(stationPins)) {
+          await db.update(shifts).set({ pin: hashPin(rawPin) }).where(eq(shifts.key, k));
+        }
+        await db.insert(settings).values({ key: "stationPins_5597_8926_8185_9766", value: true as never }).onConflictDoNothing();
+      }
+    }
+    // Keep the configured provider (Bale or Eitaa); credentials remain local and never leave the server.
     // Repair display-only roster text corrupted by a UTF-8/ANSI PowerShell script mismatch.
     // Keys, roles, PIN hashes, reports, and all operational measurements remain untouched.
     for (const row of await db.select().from(shifts)) {
@@ -114,6 +150,7 @@ async function runSeed() {
     if (value === null || value === undefined) continue;
     await db.insert(settings).values({ key, value: value as never });
   }
+  await db.insert(settings).values({ key: "processIntervalsV2StartDay", value: useDemoData ? addDaysToDay(op.day, -5) : op.day });
 
   await db.insert(equipment).values(
     EQUIPMENT_SEED.map((e) => ({
@@ -135,8 +172,8 @@ async function runSeed() {
 
   await db.insert(pmTemplates).values(PM_TEMPLATE_SEED.map((t) => ({ ...t, updatedAt: now })));
   await db.insert(channels).values([
-    { key: "daily", provider: "bale", chatId: "", token: "", enabled: false },
-    { key: "backup", provider: "bale", chatId: "", token: "", enabled: false },
+    { key: "daily", provider: "eitaa", chatId: "", token: "", enabled: false },
+    { key: "backup", provider: "eitaa", chatId: "", token: "", enabled: false },
   ]);
 
   const demoProfiles = [
@@ -170,12 +207,13 @@ async function runSeed() {
     const processRows: (typeof processReadings.$inferInsert)[] = [];
     const totalRows: (typeof dailyTotals.$inferInsert)[] = [];
     const motorRows: (typeof motorReadings.$inferInsert)[] = [];
+    const sampleHours = [6, 12, 18, 0] as const;
 
     days.forEach((day, di) => {
       PROCESS_PARAMS.forEach((p, pi) => {
         const base =
           p.tag === "PIT-002" ? 20.6 : p.tag === "FIT-001" ? 412 : p.tag === "LT-01" || p.tag === "LT-02" ? 168 : p.tag === "PIT-001" ? 3.4 : 3.8;
-        for (let interval = 0; interval < 6; interval += 1) {
+        for (let interval = 0; interval < INTERVALS.length; interval += 1) {
           if (di === days.length - 1 && interval > op.intervalIndex) continue;
           if ((di + interval + pi) % 5 === 0 && interval !== op.intervalIndex) continue;
           const noise = (Math.sin((di + 1) * (interval + 2) * 1.7 + pi) + Math.cos(di * 0.9 + pi)) * (base * 0.018);
@@ -185,7 +223,7 @@ async function runSeed() {
             tag: p.tag,
             value: Number(padSeedValue(base + noise, 2)),
             shiftKey: ["A", "B", "C"][di % 3],
-            recordedAt: `${day} ${String(7 + interval * 4).padStart(2, "0")}:05:00`,
+            recordedAt: `${interval === 3 ? addDaysToDay(day, 1) : day} ${String(sampleHours[interval]).padStart(2, "0")}:05:00`,
             updatedAt: now,
           });
         }
@@ -216,7 +254,7 @@ async function runSeed() {
         params[`T${t}`] = p.winding - (t > 8 ? 4 : t * 0.8) + (t === 10 ? 0 : 1);
       }
       for (const day of days.slice(-3)) {
-        for (let interval = 0; interval < 6; interval += 1) {
+        for (let interval = 0; interval < INTERVALS.length; interval += 1) {
           if ((mi + interval) % 3 === 0 && interval !== op.intervalIndex) continue;
           for (const param of MOTOR_PARAMS) {
             const val = params[param.key];
@@ -229,7 +267,7 @@ async function runSeed() {
               param: param.key,
               value: Number((val + drift).toFixed(2)),
               shiftKey: ["A", "B", "C"][interval % 3],
-              recordedAt: `${day} ${String(7 + interval * 4).padStart(2, "0")}:12:00`,
+              recordedAt: `${interval === 3 ? addDaysToDay(day, 1) : day} ${String(sampleHours[interval]).padStart(2, "0")}:12:00`,
               updatedAt: now,
             });
           }

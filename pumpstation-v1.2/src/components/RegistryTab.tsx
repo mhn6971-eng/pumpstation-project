@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useApp } from "./context";
 import { CATEGORIES, pumpTagOf } from "@/lib/domain";
 import type { EquipmentView } from "@/lib/types";
 import { Icon, Panel, StatusPill, StatusToggle } from "./ui";
 import { EquipmentServiceForm, MotorOverhaulForm } from "./ServiceForm";
+import JalaliDatePicker from "./JalaliDatePicker";
 
 export default function RegistryTab() {
   const { state, act, busy, isAdmin, openModal } = useApp();
@@ -24,12 +26,12 @@ export default function RegistryTab() {
   );
   const categories = Array.from(new Set([...CATEGORIES, ...state.equipment.map((e) => e.category)]));
 
-  async function report(scope: "all" | "category" | "selected") {
+  async function report(scope: "all" | "category" | "selected", send = false) {
     const payload = scope === "all" ? { kind: "registry" } : scope === "category" ? { kind: "registry", category } : { kind: "registry", tags: selected };
     if (scope === "category" && !category) return;
     if (scope === "selected" && !selected.length) return;
-    const id = await act("report.create", payload);
-    if (typeof id === "number") window.open(`/report/${id}`, "_blank");
+    const id = await act(send ? "report.send" : "report.create", payload);
+    if (!send && typeof id === "number") window.open(`/report/${id}`, "_blank");
   }
   const toggle = (tag: string) => setSelected((s) => (s.includes(tag) ? s.filter((x) => x !== tag) : [...s, tag]));
 
@@ -43,8 +45,11 @@ export default function RegistryTab() {
           <>
             {isAdmin && <button type="button" className="btn" onClick={() => openModal("افزودن رکورد تجهیز", <EquipmentForm />)}><Icon name="plus" size={14} /> افزودن تجهیز</button>}
             <button type="button" className="btn" disabled={busy} onClick={() => report("all")}><Icon name="file" size={14} /> گزارش کلی</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => report("all", true)}><Icon name="bolt" size={14} /> ارسال گزارش کلی</button>
             <button type="button" className="btn" disabled={busy || !category} onClick={() => report("category")}><Icon name="file" size={14} /> گزارش این دسته</button>
+            <button type="button" className="btn" disabled={busy || !category} onClick={() => report("category", true)}><Icon name="bolt" size={14} /> ارسال این دسته</button>
             <button type="button" className="btn primary" disabled={busy || !selected.length} onClick={() => report("selected")}><Icon name="file" size={14} /> گزارش انتخاب‌شده‌ها ({selected.length})</button>
+            <button type="button" className="btn" disabled={busy || !selected.length} onClick={() => report("selected", true)}><Icon name="bolt" size={14} /> ارسال انتخاب‌شده‌ها</button>
           </>
         }
       >
@@ -57,7 +62,7 @@ export default function RegistryTab() {
             <option value="">همهٔ وضعیت‌ها</option><option value="ready">آماده به کار</option><option value="in_service">در حال سرویس</option><option value="in_warehouse">در انبار</option>
           </select>
           <div className="search-wrap" style={{ maxWidth: 340 }}>
-            <input style={{ background: "#fff", color: "var(--text)", borderColor: "var(--line)" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجوی زنده در تگ، نام، مشخصات، پلاک…" />
+            <input style={{ background: "var(--panel)", color: "var(--text)", borderColor: "var(--line)" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجوی زنده در تگ، نام، مشخصات، پلاک…" />
             <span className="search-icon" style={{ color: "var(--dim)" }}><Icon name="search" size={15} /></span>
           </div>
           <button type="button" className="btn tiny ghost" onClick={() => setSelected(selected.length ? [] : rows.map((r) => r.tag))}>{selected.length ? "لغو انتخاب" : "انتخاب همهٔ ردیف‌ها"}</button>
@@ -130,6 +135,7 @@ export function EquipmentDetail({ tag }: { tag: string }) {
         <StatusToggle status={e.status} disabled={busy} onPick={(mode) => openModal(`${mode === "ready" ? "آماده به کار" : "در حال سرویس"} — ${tag}`, <EquipmentServiceForm tag={tag} name={e.name} defaultMode={mode} />)} />
         <button type="button" className="btn ghost" onClick={() => openModal(`گزارش سرویس ${tag}`, <EquipmentServiceForm tag={tag} name={e.name} defaultMode="report" />)}><Icon name="file" size={13} /> ثبت گزارش سرویس</button>
         <button type="button" className="btn ghost" disabled={busy} onClick={async () => { const id = await act("report.create", { kind: "registry", tags: [tag] }); if (typeof id === "number") window.open(`/report/${id}`, "_blank"); }}><Icon name="file" size={13} /> گزارش این تجهیز</button>
+        <button type="button" className="btn ghost" disabled={busy} onClick={() => void act("report.send", { kind: "registry", tags: [tag] })}><Icon name="bolt" size={13} /> ارسال گزارش این تجهیز</button>
       </div>
 
 
@@ -188,11 +194,15 @@ export function PmForm({ tag }: { tag: string }) {
   const [results, setResults] = useState<Record<string, string>>({});
   const [stage, setStage] = useState("1");
   const [visitDay, setVisitDay] = useState(state.now.day);
+  const [shiftKey, setShiftKey] = useState(state.shift.key);
   const [workers, setWorkers] = useState("");
   const [note, setNote] = useState("");
+  const shiftOptions = state.roster.length
+    ? state.roster
+    : [{ key: state.shift.key, label: state.shift.label, members: state.shift.members, role: "shift" }];
   if (!e) return <div className="empty">تجهیز پیدا نشد.</div>;
   return (
-    <form onSubmit={async (ev) => { ev.preventDefault(); const id = await act("pm.record", { tag, templateName: template?.name ?? "PM", stage, results, workers, note, day: visitDay }); if (id) { closeModal(); if (typeof id === "number") window.open(`/report/${id}`, "_blank"); } }}>
+    <form onSubmit={async (ev) => { ev.preventDefault(); const id = await act("pm.record", { tag, templateName: template?.name ?? "PM", stage, results, workers, note, day: visitDay, shiftKey }); if (id) { closeModal(); if (typeof id === "number") window.open(`/report/${id}`, "_blank"); } }}>
       <div className="note" style={{ marginBottom: 10 }}>چک‌لیست ماهیانهٔ مصوب بر اساس فرم ارسالی، برای تجهیز <b>{pumpTagOf(e.tag)} — {e.name.replace(/M-(0[1-8])\b/g, "P-$1")}</b>. نتیجه و توضیحات هر ردیف در گزارش قابل چاپ ثبت می‌شود.</div>
       {templates.length > 1 && <div className="field"><label>قالب</label><select className="input" value={templateId} onChange={(ev) => setTemplateId(Number(ev.target.value))}>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>}
       {!template ? <div className="empty">برای این دسته قالبی تعریف نشده؛ ادمین از تب ادمین قالب را بسازد.</div> : (
@@ -207,7 +217,8 @@ export function PmForm({ tag }: { tag: string }) {
       <div className="form-grid" style={{ marginTop: 10 }}>
         {template?.name.includes("ماهیانه") && <div className="field"><label>مرحلهٔ بازدید ماهانه</label><select className="input" value={stage} onChange={(ev) => setStage(ev.target.value)}><option value="1">مرحلهٔ اول — هفتهٔ اول ماه</option><option value="2">مرحلهٔ دوم — هفتهٔ سوم ماه</option></select></div>}
         <div className="field"><label>انجام‌دهندگان</label><input className="input" value={workers} onChange={(ev) => setWorkers(ev.target.value)} /></div>
-        <div className="field"><label>تاریخ بازدید (شمسی)</label><input className="input" inputMode="numeric" placeholder="۱۴۰۵/۰۸/۱۳" value={visitDay} onChange={(ev) => setVisitDay(ev.target.value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))} /><div className="tiny muted">قالب تاریخ: سال/ماه/روز؛ ثبت تاریخ آینده مجاز نیست.</div></div>
+        <div className="field"><label>شیفت ثبت‌کننده</label><select className="input" value={shiftKey} onChange={(ev) => setShiftKey(ev.target.value)}>{shiftOptions.map((r) => <option key={r.key} value={r.key}>{r.label}{r.members.length ? ` — ${r.members.join(" و ")}` : ""}</option>)}</select></div>
+        <div className="field"><JalaliDatePicker label="تاریخ بازدید (شمسی)" value={visitDay} onChange={setVisitDay} max={state.now.operationalDay} /><div className="tiny muted">ثبت تاریخ آینده مجاز نیست.</div></div>
       </div>
       <div className="field"><label>یادداشت</label><textarea value={note} onChange={(ev) => setNote(ev.target.value)} style={{ minHeight: 60 }} /></div>
       <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn ghost" onClick={closeModal}>انصراف</button><button type="submit" className="btn primary" disabled={busy || !template}>ثبت PM و ساخت گزارش</button></div>
@@ -216,7 +227,35 @@ export function PmForm({ tag }: { tag: string }) {
 }
 
 
+const MOTOR_CATALOG_URL = "/equipment-catalogs/siemens-1800kw-motor-catalog-fa-116p.pdf";
+
 function MotorPlates() {
   const files = ["IMG_20261111_150359.jpg", "IMG_20261111_150436.jpg", "IMG_20261111_150447.jpg", "IMG_20261111_150454.jpg", "IMG_20261111_150458.jpg", "IMG_20261111_150526.jpg"];
-  return <section><div className="panel-title" style={{ fontSize: 14, marginBottom: 6 }}>پلاک‌ها و اطلاعات فنی موتورهای اصلی ۱۸۰۰ کیلووات</div><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8 }}>{files.map((file, i) => <a key={file} href={`/equipment-plates/${file}`} target="_blank" rel="noreferrer" style={{ border: "1px solid var(--line)", borderRadius: 8, padding: 6, textAlign: "center" }}><img src={`/equipment-plates/${file}`} alt={`پلاک یا مشخصات موتور ${i + 1}`} style={{ width: "100%", height: 140, objectFit: "contain" }} /><span className="small muted">مشخصات پلاک / اطلاعات فنی {i + 1}</span></a>)}</div><div className="small muted" style={{ marginTop: 6 }}>مشخصات پلاک اصلی: Siemens، مدل 1RU5566-4HA70-Z، ۱۸۰۰ kW، ۶۶۰۰ V، ۱۸۲ A، ۵۰ Hz، ۱۴۹۱ دور/دقیقه؛ یاتاقان 6230 M C3 و گریس Shell Alvania R3.</div></section>;
+  return (
+    <section>
+      <div className="panel-title" style={{ fontSize: 14, marginBottom: 6 }}>پلاک‌ها و کاتالوگ فنی موتورهای اصلی ۱۸۰۰ کیلووات</div>
+      <div className="note" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+        <div>
+          <b>کاتالوگ رسمی و ترجمهٔ فارسی یک‌درمیان (۱۱۶ صفحه، PDF):</b> راهنمای کامل مشخصات فنی، عایق‌کاری، یاتاقان، سرویس و نگهداری موتورهای زیمنس ۱۸۰۰ کیلووات.
+        </div>
+        <div className="row" style={{ gap: 6 }}>
+          <a href={MOTOR_CATALOG_URL} target="_blank" rel="noreferrer" className="btn primary tiny">
+            <Icon name="file" size={12} /> مشاهده کاتالوگ (PDF)
+          </a>
+          <a href={MOTOR_CATALOG_URL} download="کاتالوگ_و_ترجمه_موتور_1800kW_116_صفحه.pdf" className="btn tiny">
+            دانلود (۴۰ MB)
+          </a>
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8 }}>
+        {files.map((file, i) => (
+          <a key={file} href={`/equipment-plates/${file}`} target="_blank" rel="noreferrer" style={{ border: "1px solid var(--line)", borderRadius: 8, padding: 6, textAlign: "center" }}>
+            <Image unoptimized width={240} height={140} src={`/equipment-plates/${file}`} alt={`پلاک یا مشخصات موتور ${i + 1}`} style={{ width: "100%", height: 140, objectFit: "contain" }} />
+            <span className="small muted">مشخصات پلاک / اطلاعات فنی {i + 1}</span>
+          </a>
+        ))}
+      </div>
+      <div className="small muted" style={{ marginTop: 6 }}>مشخصات پلاک اصلی: Siemens، مدل 1RU5566-4HA70-Z، ۱۸۰۰ kW، ۶۶۰۰ V، ۱۸۲ A، ۵۰ Hz، ۱۴۹۱ دور/دقیقه؛ یاتاقان 6230 M C3 و گریس Shell Alvania R3.</div>
+    </section>
+  );
 }

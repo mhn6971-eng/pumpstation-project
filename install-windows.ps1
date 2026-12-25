@@ -48,6 +48,17 @@ function Write-Title([string]$Text) {
   Write-Host ('=' * 68) -ForegroundColor DarkCyan
 }
 
+function Assert-AsciiUtf8Launcher([string]$Path) {
+  if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Launcher file was not found: $Path" }
+  $bytes = [IO.File]::ReadAllBytes($Path)
+  if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
+    throw 'The launcher must have a UTF-8 BOM for Windows PowerShell 5.1.'
+  }
+  for ($i = 3; $i -lt $bytes.Length; $i++) {
+    if ($bytes[$i] -gt 0x7F) { throw 'The launcher must contain ASCII-only source to avoid Windows PowerShell encoding parser errors.' }
+  }
+}
+
 function Get-Sha512Integrity([string]$File) {
   $hash = (Get-FileHash -LiteralPath $File -Algorithm SHA512).Hash
   $bytes = New-Object byte[] ([int]($hash.Length / 2))
@@ -369,6 +380,7 @@ $pidPath = $null
 try {
   $packageJson = Join-Path (Join-Path $PSScriptRoot 'pumpstation-v1.2') 'package.json'
   if (-not (Test-Path -LiteralPath $packageJson)) { throw 'App files were not found beside install-windows.bat. Extract the complete ZIP, then run the installer again.' }
+  Assert-AsciiUtf8Launcher (Join-Path $PSScriptRoot 'launch-pumpstation.ps1')
   $appVersion = (Get-Content -LiteralPath $packageJson -Raw | ConvertFrom-Json).version
   Write-Title ("Pumpstation Windows Installer v{0} (Windows 10/11 x64)" -f $appVersion)
   Write-Host 'STEP 1/8 - Check Windows, available space, and installer files.' -ForegroundColor Cyan
@@ -743,9 +755,16 @@ try {
   $config.appVersion = $appVersion
   $configJson = $config | ConvertTo-Json -Depth 8
   [IO.File]::WriteAllText($configPath, $configJson, ([System.Text.UTF8Encoding]::new($false)))
-  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'launch-pumpstation.ps1') -Destination $launcherPath -Force
+  $launcherSourcePath = Join-Path $PSScriptRoot 'launch-pumpstation.ps1'
+  Copy-Item -LiteralPath $launcherSourcePath -Destination $launcherPath -Force
+  Assert-AsciiUtf8Launcher $launcherPath
+  if ((Get-FileHash -LiteralPath $launcherSourcePath -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $launcherPath -Algorithm SHA256).Hash) {
+    throw 'The installed launcher did not match the verified installer launcher.'
+  }
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'launch-pumpstation.bat') -Destination $launcherBatPath -Force
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'launch-pumpstation.vbs') -Destination $launcherVbsPath -Force
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Remove-Pumpstation.ps1') -Destination (Join-Path $installRoot 'Remove-Pumpstation.ps1') -Force
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Remove-Pumpstation.bat') -Destination (Join-Path $installRoot 'Remove-Pumpstation.bat') -Force
 
   Write-Title 'STEP 7/8 - Create desktop and Start Menu shortcuts'
   $shortcutPath = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pumpstation.lnk'
@@ -763,6 +782,21 @@ try {
   $startFolder = Split-Path -Parent $startShortcut
   New-Item -ItemType Directory -Path $startFolder -Force | Out-Null
   Copy-Item -LiteralPath $shortcutPath -Destination $startShortcut -Force
+
+  $removeScriptPath = Join-Path $installRoot 'Remove-Pumpstation.ps1'
+  $removeShortcuts = @(
+    (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Remove Pumpstation.lnk'),
+    (Join-Path $startFolder 'Remove Pumpstation.lnk')
+  )
+  foreach ($removeShortcutPath in $removeShortcuts) {
+    $removeShortcut = $shell.CreateShortcut($removeShortcutPath)
+    $removeShortcut.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $removeShortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + $removeScriptPath + '"'
+    $removeShortcut.WorkingDirectory = $installRoot
+    $removeShortcut.Description = 'Remove Pumpstation application files; preserve database, reports, and backups'
+    $removeShortcut.IconLocation = $env:SystemRoot + '\System32\shell32.dll,131'
+    $removeShortcut.Save()
+  }
 
   Write-Title 'STEP 8/8 - Start Pumpstation and verify the local server'
   Write-Host "Application folder: $appDir"

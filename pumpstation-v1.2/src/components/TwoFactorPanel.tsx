@@ -39,8 +39,11 @@ export default function TwoFactorPanel() {
     }
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { void loadStatus(); }, []);
+  useEffect(() => {
+    const t = window.setTimeout(() => { void loadStatus(); }, 0);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function begin() {
     try {

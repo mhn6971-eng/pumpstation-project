@@ -1,3 +1,6 @@
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { settings } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { addDaysToDay, operationalDay } from "@/lib/jalali";
 import { buildTrendPayload, normalizeRange } from "@/lib/reporting";
@@ -22,8 +25,20 @@ export async function GET(request: Request) {
       op.day,
     );
     const compare = scope === "motor" && !tag;
-    const payload = await buildTrendPayload(scope, tag, scope === "motor" ? param : tag, from, to, compare);
-    return Response.json(payload);
+    const effectiveParam = scope === "motor" ? param : tag;
+    const payload = await buildTrendPayload(scope, tag, effectiveParam, from, to, compare);
+    let annotations: { id: string; pointX: string; day: string; note: string; by: string; at: string }[] = [];
+    if (!compare && tag) {
+      const chartKey = `chartAnnotation:${scope}:${tag}:${effectiveParam}`;
+      const row = (await db.select().from(settings).where(eq(settings.key, chartKey)).limit(1))[0];
+      if (Array.isArray(row?.value)) {
+        annotations = row.value.filter(
+          (a): a is { id: string; pointX: string; day: string; note: string; by: string; at: string } =>
+            Boolean(a && typeof a === "object" && typeof (a as { note?: unknown }).note === "string"),
+        );
+      }
+    }
+    return Response.json({ ...payload, annotations });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "خطا" }, { status: 400 });
   }

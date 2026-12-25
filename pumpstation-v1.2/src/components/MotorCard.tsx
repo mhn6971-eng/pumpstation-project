@@ -1,7 +1,9 @@
 "use client";
 
 import type { MotorView } from "@/lib/types";
-import type { Settings } from "@/lib/domain";
+import { MOTOR_PARAMS, type Settings } from "@/lib/domain";
+import { assessIso10816Vibration } from "@/lib/motor-diagnostics";
+import { formatMotorHoursCompact } from "@/lib/motor-hours";
 import { Icon } from "./ui";
 import MotorVisual from "./MotorVisual";
 
@@ -12,10 +14,13 @@ import MotorVisual from "./MotorVisual";
  *        ۹۰–۱۰۰٪ نوار قرمز + زمینه قرمز کم‌رنگ + لرزش بیشتر + دود | دما/لرزش بالا = همان حالت قرمز
  */
 export default function MotorCard({
-  m, settings, onOpen, onState, onService, onChart, busy,
+  m, settings, onOpen, onState, onService, onChart, monthly, monthlyLoading, monthLabel, busy,
 }: {
   m: MotorView;
   settings: Settings;
+  monthly: { hours: number | null; knownDays: number; monthDays: number } | null;
+  monthlyLoading: boolean;
+  monthLabel: string;
   onOpen: () => void;
   onState: (state: "on" | "off" | "service") => void;
   onService: () => void;
@@ -33,7 +38,9 @@ export default function MotorCard({
   const yellow = !red && m.state !== "service" && (pct >= 70 || hotWarn || vibWarn);
   const shake = m.state === "on" ? (red ? "motor-shake-hard" : yellow ? "motor-shake-light" : "") : "";
   const smoke = red && m.state === "on";
+  const detailMissing = m.state === "on" && MOTOR_PARAMS.some(({ key }) => m.exactValues[key] === null || m.exactValues[key] === undefined);
   const severity: "ok" | "warning" | "critical" = red ? "critical" : yellow || m.state === "service" || m.state === "unknown" ? "warning" : "ok";
+  const isoVib = assessIso10816Vibration(m.maxVibration);
   const reason = hotCrit ? "دمای بالا" : vibCrit ? "لرزش بالا" : pct >= 100 ? "سرویس عقب‌افتاده" : pct >= 90 ? "نزدیک سرویس" : hotWarn ? "افزایش دما" : vibWarn ? "لرزش" : pct >= 70 ? "کارکرد زیاد" : m.state === "service" ? "در سرویس" : m.state === "unknown" ? "وضعیت اولیه بررسی نشده" : "";
 
   const classes = ["motor-card", `motor-${m.state}`, shake, hotWarn || red ? "motor-heat" : "", smoke ? "motor-smoke" : "", red ? "tint-red critical" : yellow ? "tint-yellow warning" : "", m.state === "service" ? "service" : ""]
@@ -87,19 +94,42 @@ export default function MotorCard({
         </div>
       </div>
 
-      {/* نوار دوم: ثبت جزئیات + ساعت کارکرد کل + ثبت سرویس */}
+      {/* نوار دوم: ثبت جزئیات کنار ساعت کارکرد کل */}
       <div className="motor-actions" style={{ alignItems: "stretch" }}>
-        <button type="button" className="btn tiny primary" style={{ flex: 1 }} onClick={onOpen}>
-          <Icon name="gauge" size={13} /> ثبت جزئیات
+        <button type="button" className={`btn tiny primary ${detailMissing ? "detail-missing" : ""}`} style={{ flex: 1 }} onClick={onOpen} aria-label={detailMissing ? `ثبت جریان و دمای نوبت جاری برای ${m.pumpTag}` : `ثبت جزئیات ${m.pumpTag}`}>
+          <Icon name="gauge" size={13} /> {detailMissing ? "ثبت جزئیات · نیازمند ثبت" : "ثبت جزئیات"}
         </button>
         <div className="stat" style={{ flex: 1.2, padding: "4px 8px", textAlign: "center" }} title="شمارندهٔ HMI به‌علاوهٔ زمان از ثبت روشن تا خاموش؛ این مقدار از سیگنال PLC خوانده نمی‌شود">
-          <div className="v" style={{ justifyContent: "center" }} dir="ltr">{Math.round(m.totalHours).toLocaleString("en-US")} h</div>
-          <div className="l">HMI + تایمر وضعیت</div>
+          <div className="v" style={{ justifyContent: "center", fontSize: 22, lineHeight: 1.15 }} dir="ltr">{Math.round(m.totalHours).toLocaleString("en-US")} h</div>
+          <div className="l" style={{ fontSize: 12 }}>HMI + تایمر وضعیت</div>
         </div>
+      </div>
+      <div className="motor-actions motor-secondary-actions">
         <button type="button" className="btn tiny warn" style={{ flex: 1 }} onClick={onService}>
           <Icon name="wrench" size={13} /> ثبت سرویس
         </button>
-        <button type="button" className="btn tiny ghost" onClick={onChart} title="نمودار پارامترها"><Icon name="chart" size={13} /></button>
+        <button type="button" className="btn tiny" style={{ flex: 1 }} onClick={onChart} title="نمودار پارامترها"><Icon name="chart" size={13} /> نمودار</button>
+      </div>
+      <div className="motor-monthly-runtime" aria-live="polite" title="مجموع ساعات روشن‌بودن موتور در ماه جاری بر پایهٔ تاریخچهٔ وضعیت">
+        <span>
+          کارکرد ماهانه ({monthLabel})
+          {isoVib && (
+            <span
+              className={`chip ${isoVib.tone === "danger" ? "danger" : isoVib.tone === "warn" ? "warn" : isoVib.tone === "ok" ? "live" : "accent"}`}
+              style={{ marginInlineStart: 6, padding: "1px 6px", fontSize: 10.5 }}
+              title={`استاندارد لرزش ISO 10816-7: ${isoVib.labelFa} (${m.maxVibration?.toFixed(1)} mm/s)`}
+            >
+              ISO {isoVib.zone}
+            </span>
+          )}
+        </span>
+        <strong dir="rtl">
+          {monthlyLoading
+            ? "در حال محاسبه…"
+            : monthly?.hours !== null && monthly?.hours !== undefined
+              ? <><span dir="ltr">{formatMotorHoursCompact(monthly.hours)}</span> در ماه</>
+              : <><span dir="ltr">0h</span> در ماه</>}
+        </strong>
       </div>
     </article>
   );

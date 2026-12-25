@@ -2,6 +2,8 @@
 
 این فایل برای پیدا کردن محل تغییر هر تجهیز است؛ برای اصلاح یک مورد، لازم نیست کل پروژه را بخوانید. مسیرها نسبت به پوشهٔ `pumpstation-v1.2` هستند.
 
+**شروع عیب‌یابی با دستیار دیگر:** `docs/AI_MAINTENANCE_GUIDE_FA.md` شامل پرامپت آماده، فهرست موضوعی کامل، الگوریتم‌ها و مراحل ایمن رفع مشکل است؛ متن آن در `CODE_ALL_FA.txt` نیز درج می‌شود. طرح آزمایشی روش جایگزین به‌روزرسانی در `docs/UPDATE_REDESIGN_FA.md` است و هنوز به updater عملیاتی وصل نشده است. تغییر ظاهر سربرگ همهٔ گزارش‌ها از `src/components/PrintHeader.tsx` و `src/app/globals.css` شروع می‌شود؛ صفحات چاپی `src/app/report/[id]/page.tsx` و `src/app/totals/page.tsx` هستند.
+
 ## موتور و پمپ‌های اصلی
 
 | چه چیزی را می‌خواهید تغییر دهید؟ | فایل اصلی | محل/راهنما |
@@ -24,6 +26,15 @@
 - راهنمای کامل نصب در `docs/INSTALL-WINDOWS-FA.md` داخل برنامه و در `INSTALL-WINDOWS-FA.md` کنار نصاب قرار دارد؛ اسکریپت ساخت بسته در `package-windows.ps1` است.
 - اسکریپت migration در `scripts/init-db.mjs` است؛ برای عیب‌یابی نصب، ابتدا گزارش نصاب و مسیر دیتابیس را بررسی کنید و روی کپی آزمایشی کار کنید.
 
+## نسخهٔ دوم، ثبت آفلاین و همگام‌سازی
+
+- نقش و مقصد نسخهٔ دوم در launcher/install script به `PUMPSTATION_NODE_ROLE=secondary` و `PUMPSTATION_PRIMARY_URL` می‌آیند؛ مقصد فقط HTTPS با IPv4 خصوصی پذیرفته می‌شود (`src/lib/peer-target.ts`, `src/app/api/sync/status/route.ts`).
+- ثبت تغییردهنده ابتدا در صف رمزگذاری‌شدهٔ مرورگر قرار می‌گیرد (`src/lib/offline-outbox.ts`)، سپس روی دیتابیس محلی اجرا می‌شود؛ ارتباط با سیستم اصلی از `AppShell.tsx`, `sync/connect`, و `sync/push` پیاده شده است.
+- نشست upstream با راز دستگاه رمزگذاری می‌شود (`src/lib/central-session.ts`); پاسخ‌های تکراری همان idempotency key را به‌صورت ترتیبی پردازش می‌کنند (`src/lib/idempotency-lock.ts`).
+- قالب و محدودیت حجم درخواست‌های همگام‌سازی در `src/lib/sync-protocol.ts` است؛ ممیزی‌های مربوط در `audit/central-session.test.mjs`, `audit/idempotency-lock.test.mjs` و `audit/sync-protocol.test.mjs` هستند.
+- همگام‌سازی فعلی یک‌طرفه از سیستم دوم به اصلی است؛ snapshot برگشتی و بازیابی bundle از API فعال نشده‌اند. پیش از کاربرد عملی، آزمون کنترل‌شدهٔ دو رایانه و HTTPS معتبر لازم است.
+- `CODE_ALL_FA.txt` بستهٔ منبع مورد استفادهٔ آزمون نصب تازه است؛ `scripts/generate-code-all.mjs` اکنون همهٔ فایل‌های منبع `src/` و migrationهای SQL را خودکار هم در آن می‌گنجاند.
+
 ## قاعدهٔ شناسه‌ها
 
 - در **داشبورد**، موتورهای کوپل‌شده به‌صورت پمپ با شناسهٔ `P-01` تا `P-08` نمایش داده می‌شوند.
@@ -45,8 +56,15 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 
 - ورود و صفحهٔ اصلی: `src/components/Login.tsx` و `src/components/AppShell.tsx`
 - تجهیزات جانبی و فهرست تجهیزات: `src/components/AuxTab.tsx` و `src/components/RegistryTab.tsx`
-- آلارم‌ها و مشکلات: `src/components/AlertsTab.tsx` و `src/components/ProblemsTab.tsx`
+- آلارم‌ها و مشکلات: `src/components/AlertsTab.tsx` و `src/components/ProblemsTab.tsx`؛ نشانگر اختیاری مرورگر اتاق دوم در `src/app/api/remote-browser/route.ts` و `AlertsTab.tsx` فقط پیام اخیر مرورگر معرفی‌شده است؛ تأیید هویت دستگاه یا اتصال PLC نیست. راه‌اندازی امن در `docs/SECOND_ROOM_DRAFT_FA.md` هنوز نیازمند آزمون واقعی است.
+- تقویم و مرخصی: `src/lib/shift-calendar.ts`، `src/components/ShiftCalendar.tsx`، `src/app/api/shift-calendar/route.ts` و `shift.leave` در actions؛ مرخصی در settings بک‌آپ می‌شود، برنامهٔ شیفت گواه حضور واقعی نیست.
+- ساخت بک‌آپ: `src/lib/backup.ts` برای snapshot سازگار، `src/lib/backup-file.ts` برای انتشار بدون بازنویسی و تأیید هش، `backup.create` در actions و `BackupCreateButton` در AdminTab برای نمایش پایدار موفقیت جزئی. بک‌آپ روزانه زمان‌بند مستقل ندارد و به فعالیت وابسته است.
+- انتخاب، آزمون و بازیابی JSON: `src/components/BackupInspection.tsx`، `src/app/api/backups/selected/route.ts`، `src/app/api/backups/safety/route.ts` و `src/lib/selected-backup.ts`. آزمون پایگاه‌دادهٔ موقت، محدودیت ۲۵ مگابایت، حفاظت PIN محلی و نسخهٔ ایمنی جدول‌های جایگزین‌شده؛ JSON آرشیو و فایل‌های جانبی ندارد و تضمین بازیابی همهٔ انواع بک‌آپ نیست.
+- راهنمای آموزشی مگر و لرزش: `src/components/TechnicalGuides.tsx`؛ حدود وابسته به مشخصات سازنده‌اند و دستور کار میدانی نیست.
 - گزارش‌ها: `src/components/ReportsHub.tsx`, `src/components/ReportsTab.tsx` و `src/app/report/[id]/page.tsx`
 - پنل مدیریت: `src/components/AdminTab.tsx`
 - رنگ‌ها و چیدمان سراسری: `src/app/globals.css`
 - آزمون‌های خودکار: `audit/`؛ دستور کامل پروژه `npm test` است.
+
+- گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
+- مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.

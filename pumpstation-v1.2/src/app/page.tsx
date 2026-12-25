@@ -27,5 +27,6 @@ export default async function HomePage() {
   }
 
   const initial = await buildState({ who: user });
-  return <AppShell initial={initial} />;
+  const nodeRole = process.env.PUMPSTATION_NODE_ROLE === "secondary" ? "secondary" : "primary";
+  return <AppShell initial={initial} nodeRole={nodeRole} />;
 }

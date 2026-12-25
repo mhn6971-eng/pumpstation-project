@@ -1,3 +1,4 @@
+import "./synthetic-integration-guard.mjs";
 /**
  * audit6 — آزمون‌های نسخهٔ ۱٫۴٫۱ (روستر محلی، بایند شبکه، نگهبان مسیر، ورود گروهی).
  * پیش‌نیاز: سرور روی http://127.0.0.1:3000 با PINهای آزمایشی بالا باشد.
@@ -69,6 +70,9 @@ t("backup inventory explicitly classifies every schema table", schemaTables.leng
 const bundleBlock = backupSource.match(/export const BUNDLE_TABLES = \{([\s\S]*?)\n\};/);
 const bundleKeys = bundleBlock ? [...bundleBlock[1].matchAll(/^\s*([A-Za-z]\w*)\s*,?\s*$/gm)].map((m) => m[1]) : [];
 t("full recovery bundle includes archived reading tables and run history", ["archiveRuns", "motorReadingsArchive", "processReadingsArchive"].every((name) => bundleKeys.includes(name)));
+const actionsSource = readFileSync("src/app/api/actions/route.ts", "utf8");
+const manualBackupBlock = actionsSource.match(/case "backup\.create": \{([\s\S]*?)\n      \}/);
+t("one-click manual backup also creates the full historical recovery bundle", Boolean(manualBackupBlock?.[1]?.includes("writeBackupBundle()")) && manualBackupBlock[1].includes("bundleComplete"));
 const bundleSource = readFileSync("src/lib/backup-bundle.ts", "utf8");
 t("full recovery bundle streams compressed tables and hashes files", bundleSource.includes("createWriteStream") && bundleSource.includes("createGzip") && bundleSource.includes("sha256") && bundleSource.includes("jsonl"));
 t("mirror verifies actual files in an existing same-name bundle", bundleSource.includes("const sourceVerified = await verifyAt(BUNDLE_DIR, latest.name)") && bundleSource.includes("const destinationVerified = await verifyAt(destinationRoot, latest.name)") && bundleSource.includes("destinationVerified.bytes !== sourceVerified.bytes"));
@@ -76,7 +80,7 @@ t("bundle export redacts channel tokens and TOTP material", bundleSource.include
 t("alerts use a partial unique index for one open alert per cell", schemaSource.includes('uniqueIndex("alerts_open_cell_uq")') && readFileSync("drizzle/0006_alerts_open_unique.sql", "utf8").includes("CREATE UNIQUE INDEX IF NOT EXISTS alerts_open_cell_uq"));
 t("external JSON backups redact TOTP and require a checksum", backupSource.includes('totpSecret: ""') && backupSource.includes('if (!sha && !opts.force)') && backupSource.includes('checksumPresent && sha === actual'));
 t("action errors use typed status handling", readFileSync("src/app/api/actions/route.ts", "utf8").includes('return errorResponse(error,') && readFileSync("src/app/api/actions/route.ts", "utf8").includes('throw forbidden("دسترسی ادمین لازم است")'));
-t("bundle restore validates before applying and retains matching local tokens", bundleSource.indexOf("verifyAt(BUNDLE_DIR, name)") < bundleSource.indexOf("restoreSnapshotFromBundle(BUNDLE_DIR") && bundleSource.includes("tokenMap.get(key)"));
+t("bundle restore validates before applying and retains matching local tokens", bundleSource.indexOf("verifyAt(BUNDLE_DIR, name)") < bundleSource.indexOf("restoreSnapshotFromBundle(") && bundleSource.includes("tokenMap.get(key)"));
 const migrationDedupWorks = async () => {
   const client = new PGlite();
   try {
@@ -251,28 +255,38 @@ let missingChecksumRejected = false;
 let externalTotpRedacted = false;
 const channelSet = await fetch(`${BASE}/api/actions`, {
   method: "POST", headers: { "Content-Type": "application/json", cookie: adm.cookie },
-  body: JSON.stringify({ action: "admin.channel", payload: { key: "backup", provider: "bale", chatId: "audit6-test-channel", token: "AUDIT6-SECRET", enabled: false } }),
+  body: JSON.stringify({ action: "admin.channel", payload: { key: "daily", provider: "eitaa", chatId: "audit6-test-channel", token: "AUDIT6-SECRET", enabled: false } }),
 }).then((r) => r.json().catch(() => null));
+const legacyBackupChannel = await fetch(`${BASE}/api/actions`, {
+  method: "POST", headers: { "Content-Type": "application/json", cookie: adm.cookie },
+  body: JSON.stringify({ action: "admin.channel", payload: { key: "backup", provider: "eitaa", chatId: "audit6-test-channel", token: "SHOULD-NOT-BE-SAVED", enabled: true } }),
+});
+const backupChannelRemoved = legacyBackupChannel.status === 400;
 const cleared = await fetch(`${BASE}/api/actions`, {
   method: "POST", headers: { "Content-Type": "application/json", cookie: adm.cookie },
-  body: JSON.stringify({ action: "admin.channel", payload: { key: "backup", clearToken: true, enabled: true } }),
+  body: JSON.stringify({ action: "admin.channel", payload: { key: "daily", clearToken: true, enabled: true } }),
 });
 const clearedState = await fetch(`${BASE}/api/state`, { headers: { cookie: adm.cookie } }).then((r) => r.json());
-const tokenClearWorks = cleared.status === 200 && !clearedState.channels?.some((channel) => channel.key === "backup" && channel.hasToken && channel.enabled);
+const tokenClearWorks = cleared.status === 200 && !clearedState.channels?.some((channel) => channel.key === "daily" && channel.hasToken && channel.enabled);
 await fetch(`${BASE}/api/actions`, {
   method: "POST", headers: { "Content-Type": "application/json", cookie: adm.cookie },
-  body: JSON.stringify({ action: "admin.channel", payload: { key: "backup", provider: "bale", chatId: "audit6-test-channel", token: "AUDIT6-SECRET", enabled: false } }),
+  body: JSON.stringify({ action: "admin.channel", payload: { key: "daily", provider: "eitaa", chatId: "audit6-test-channel", token: "AUDIT6-SECRET", enabled: false } }),
 });
 t("channel token can be explicitly cleared and disables channel", tokenClearWorks);
+t("separate backup-message channel is removed", backupChannelRemoved);
 const backupCreate = await fetch(`${BASE}/api/actions`, {
   method: "POST", headers: { "Content-Type": "application/json", cookie: adm.cookie },
   body: JSON.stringify({ action: "backup.create", payload: {} }),
 }).then((r) => r.json().catch(() => null));
 if (backupCreate?.file) {
-  const backupPayload = JSON.parse(readFileSync(String(backupCreate.file), "utf8"));
+  const backupBaseDir = path.resolve(process.env.BACKUP_DIR ?? ".data/backups");
+  const namedPath = path.resolve(path.dirname(backupBaseDir), "بک‌آپ‌ها", String(backupCreate.file));
+  const fallbackPath = path.resolve(backupBaseDir, String(backupCreate.file));
+  const backupPath = existsSync(namedPath) ? namedPath : fallbackPath;
+  const backupPayload = JSON.parse(readFileSync(backupPath, "utf8"));
   backupTokensRedacted = channelSet?.ok === true && backupPayload.channels?.every((channel) => channel.token === "");
   externalTotpRedacted = backupPayload.shifts?.every((shift) => shift.totpSecret === "" && shift.totpPending === "" && shift.totpEnabled === false && Array.isArray(shift.totpBackupCodes) && shift.totpBackupCodes.length === 0 && shift.totpEnabledAt === "");
-  const checksum = `${String(backupCreate.file)}.sha256`;
+  const checksum = `${backupPath}.sha256`;
   const movedChecksum = `${checksum}.audit6`;
   if (existsSync(checksum)) {
     renameSync(checksum, movedChecksum);
@@ -287,7 +301,7 @@ if (backupCreate?.file) {
     body: JSON.stringify({ action: "backup.restore_file", payload: { file: backupCreate.file } }),
   });
   const restoredState = await fetch(`${BASE}/api/state`, { headers: { cookie: adm.cookie } }).then((r) => r.json());
-  localTokenPreserved = restoredState.channels?.some((channel) => channel.key === "backup" && channel.hasToken);
+  localTokenPreserved = restoredState.channels?.some((channel) => channel.key === "daily" && channel.hasToken);
 }
 t("external backup redacts bot channel tokens", backupTokensRedacted);
 t("external JSON backup redacts TOTP secret/pending/backup codes", externalTotpRedacted);
@@ -316,7 +330,7 @@ const currentForAlerts = await fetch(`${BASE}/api/state`, { headers: { cookie: a
 const alertDay = currentForAlerts.now?.day ?? today;
 const alertWrites = await Promise.all(Array.from({ length: 6 }, () => fetch(`${BASE}/api/actions`, {
   method: "POST", headers: { "Content-Type": "application/json", cookie: adm.cookie },
-  body: JSON.stringify({ action: "motor.values", payload: { tag: "M-03", day: alertDay, intervalIndex: 5, values: { T10: 95 } } }),
+  body: JSON.stringify({ action: "motor.values", payload: { tag: "M-03", day: alertDay, intervalIndex: 3, values: { T10: 95 } } }),
 })));
 const afterAlerts = await fetch(`${BASE}/api/state`, { headers: { cookie: adm.cookie } }).then((r) => r.json());
 const openAlertCells = (afterAlerts.alerts ?? []).filter((alert) => alert.tag === "M-03" && alert.param === "T10" && alert.day === alertDay && !alert.actedAt && !alert.resolvedAt);
@@ -362,8 +376,8 @@ t("serve.mjs invalid BIND exits 1", serveBadBind.code === 1 && serveBadBind.stde
 const serveCloud = await run(["scripts/serve.mjs", "dev"], { DATABASE_URL: "", PGLITE_DATA_DIR: "/tmp/OneDrive-x/ps" });
 t("serve.mjs cloud path exits 1", serveCloud.code === 1 && serveCloud.stderr.includes("OneDrive"));
 
-// ---------- و) ربات بله/ایتا (mock محلی، بدون اینترنت) ----------
-t("bot bale url", botSendUrl("bale", "TOK") === "https://tapi.bale.ai/botTOK/sendMessage");
+// ---------- و) ربات ایتا (mock محلی، بدون اینترنت) ----------
+t("bot eitaa only URL", botSendUrl("eitaa", "TOK") === "https://eitaayar.ir/api/TOK/sendMessage");
 t("bot eitaa url", botSendUrl("eitaa", "TOK") === "https://eitaayar.ir/api/TOK/sendMessage");
 const mockHits = [];
 const mock = createServer((req, res) => {
@@ -376,27 +390,27 @@ const mock = createServer((req, res) => {
   });
 });
 await new Promise((r) => mock.listen(0, "127.0.0.1", r));
-process.env.BALE_API_BASE = `http://127.0.0.1:${mock.address().port}`;
-t("bot base override", botApiBase("bale") === process.env.BALE_API_BASE);
-await sendBotText({ provider: "bale", token: "T1", chatId: "-100", text: "سلام" });
+process.env.EITAA_API_BASE = `http://127.0.0.1:${mock.address().port}`;
+t("bot base override", botApiBase("eitaa") === process.env.EITAA_API_BASE);
+await sendBotText({ provider: "eitaa", token: "T1", chatId: "-100", text: "سلام" });
 const hitBody = JSON.parse(mockHits[0].body);
-t("bot post path+payload", mockHits.length === 1 && mockHits[0].url === "/botT1/sendMessage" && hitBody.chat_id === "-100" && hitBody.text === "سلام");
+t("bot post path+payload", mockHits.length === 1 && mockHits[0].url === "/T1/sendMessage" && hitBody.chat_id === "-100" && hitBody.text === "سلام");
 mock.close();
 const slow = createServer(() => {});
 await new Promise((r) => slow.listen(0, "127.0.0.1", r));
-process.env.BALE_API_BASE = `http://127.0.0.1:${slow.address().port}`;
+process.env.EITAA_API_BASE = `http://127.0.0.1:${slow.address().port}`;
 let timedOut = false;
-try { await sendBotText({ provider: "bale", token: "T", chatId: "1", text: "x", timeoutMs: 300 }); } catch { timedOut = true; }
+try { await sendBotText({ provider: "eitaa", token: "T", chatId: "1", text: "x", timeoutMs: 300 }); } catch { timedOut = true; }
 t("bot timeout aborts", timedOut);
 slow.close();
 const errSrv = createServer((req, res) => { res.writeHead(500); res.end("boom"); });
 await new Promise((r) => errSrv.listen(0, "127.0.0.1", r));
-process.env.BALE_API_BASE = `http://127.0.0.1:${errSrv.address().port}`;
+process.env.EITAA_API_BASE = `http://127.0.0.1:${errSrv.address().port}`;
 let httpErr = "";
-try { await sendBotText({ provider: "bale", token: "T", chatId: "1", text: "x" }); } catch (e) { httpErr = e instanceof Error ? e.message : ""; }
+try { await sendBotText({ provider: "eitaa", token: "T", chatId: "1", text: "x" }); } catch (e) { httpErr = e instanceof Error ? e.message : ""; }
 t("bot http error surfaces", httpErr.includes("پاسخ 500"));
 errSrv.close();
-delete process.env.BALE_API_BASE;
+delete process.env.EITAA_API_BASE;
 
 // ---------- ز) بایگانی نامحدود (قانون مقدس) ----------
 const archiveSrc = readFileSync("src/lib/archive.ts", "utf8");
@@ -449,9 +463,9 @@ if (typeof recBody?.id === "number") {
 }
 t("pm report page renders", pmPdf);
 
-// ---------- ک) ارسال فایل به بله + ZIP (بخش ۴) ----------
-t("bot doc bale url", botSendDocumentUrl("bale", "TOK") === "https://tapi.bale.ai/botTOK/sendDocument");
-t("bot doc eitaa url", botSendDocumentUrl("eitaa", "TOK") === "https://eitaayar.ir/api/TOK/sendDocument");
+// ---------- ک) ارسال فایل به ایتا + ZIP (بخش ۴) ----------
+t("bot doc eitaa only URL", botSendDocumentUrl("eitaa", "TOK") === "https://eitaayar.ir/api/TOK/sendFile");
+t("bot doc eitaa url", botSendDocumentUrl("eitaa", "TOK") === "https://eitaayar.ir/api/TOK/sendFile");
 const docHits = [];
 const docMock = createServer((req, res) => {
   const chunks = [];
@@ -463,23 +477,23 @@ const docMock = createServer((req, res) => {
   });
 });
 await new Promise((r) => docMock.listen(0, "127.0.0.1", r));
-process.env.BALE_API_BASE = `http://127.0.0.1:${docMock.address().port}`;
+process.env.EITAA_API_BASE = `http://127.0.0.1:${docMock.address().port}`;
 const docBytes = new TextEncoder().encode("<html>گزارش تست</html>");
-await sendBotDocument({ provider: "bale", token: "T9", chatId: "-100", filename: "r.html", data: docBytes, caption: "کپشن" });
+await sendBotDocument({ provider: "eitaa", token: "T9", chatId: "-100", filename: "r.html", data: docBytes, caption: "کپشن" });
 const dh = docHits[0];
-t("bot doc multipart received", docHits.length === 1 && dh.url === "/botT9/sendDocument" && dh.ctype.includes("multipart/form-data") && dh.body.includes('filename="r.html"') && dh.body.includes("-100") && dh.body.includes(docBytes));
+t("bot doc multipart received", docHits.length === 1 && dh.url === "/T9/sendFile" && dh.ctype.includes("multipart/form-data") && dh.body.includes('name="file"') && dh.body.includes('filename="r.html"') && dh.body.includes("-100") && dh.body.includes(docBytes));
 docMock.close();
 let bigErr = "";
-try { await sendBotDocument({ provider: "bale", token: "T", chatId: "1", filename: "big.bin", data: new Uint8Array(51 * 1024 * 1024) }); } catch (e) { bigErr = e instanceof Error ? e.message : ""; }
+try { await sendBotDocument({ provider: "eitaa", token: "T", chatId: "1", filename: "big.bin", data: new Uint8Array(51 * 1024 * 1024) }); } catch (e) { bigErr = e instanceof Error ? e.message : ""; }
 t("bot doc 51MB rejected", bigErr.includes("۵۰ مگابایت"));
 const docErrSrv = createServer((req, res) => { res.writeHead(500); res.end("boom"); });
 await new Promise((r) => docErrSrv.listen(0, "127.0.0.1", r));
-process.env.BALE_API_BASE = `http://127.0.0.1:${docErrSrv.address().port}`;
+process.env.EITAA_API_BASE = `http://127.0.0.1:${docErrSrv.address().port}`;
 let docHttpErr = "";
-try { await sendBotDocument({ provider: "bale", token: "T", chatId: "1", filename: "x.bin", data: new Uint8Array([1, 2, 3]) }); } catch (e) { docHttpErr = e instanceof Error ? e.message : ""; }
+try { await sendBotDocument({ provider: "eitaa", token: "T", chatId: "1", filename: "x.bin", data: new Uint8Array([1, 2, 3]) }); } catch (e) { docHttpErr = e instanceof Error ? e.message : ""; }
 t("bot doc http error surfaces", docHttpErr.includes("پاسخ 500"));
 docErrSrv.close();
-delete process.env.BALE_API_BASE;
+delete process.env.EITAA_API_BASE;
 t("zip crc32 vector", crc32(new TextEncoder().encode("123456789")) === 0xcbf43926);
 const zipOut = zipStored([{ name: "a.json", data: new TextEncoder().encode('{"a":1}') }, { name: "b.sha256", data: new TextEncoder().encode("deadbeef") }]);
 const zipText = Buffer.from(zipOut).toString("latin1");

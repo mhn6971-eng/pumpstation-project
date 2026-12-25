@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "./synthetic-integration-guard.mjs";
 /**
  * audit5 — ورود دوعاملی (TOTP)، آینهٔ بک‌آپ، هدرهای امنیتی و آمادگی HTTPS/PostgreSQL
  *
@@ -160,7 +161,14 @@ async function main() {
 
   const externalBackup = await act("backup.create");
   const externalBackupFile = String(externalBackup.json?.file ?? "");
-  const externalBackupPayload = externalBackupFile ? JSON.parse(await readFile(externalBackupFile, "utf8")) : null;
+  const backupBaseDir = path.resolve(process.env.BACKUP_DIR ?? ".data/backups");
+  const namedBackupDir = path.join(path.dirname(backupBaseDir), "بک‌آپ‌ها");
+  const externalBackupPath = externalBackupFile
+    ? (await readFile(path.resolve(namedBackupDir, externalBackupFile), "utf8").catch(() => null)
+      ? path.resolve(namedBackupDir, externalBackupFile)
+      : path.resolve(backupBaseDir, externalBackupFile))
+    : "";
+  const externalBackupPayload = externalBackupPath ? JSON.parse(await readFile(externalBackupPath, "utf8")) : null;
   const exportedShifts = externalBackupPayload?.shifts ?? [];
   check("JSON خارجی هیچ راز/کد TOTP ندارد", exportedShifts.length > 0 && exportedShifts.every((row) => row.totpSecret === "" && row.totpPending === "" && row.totpEnabled === false && Array.isArray(row.totpBackupCodes) && row.totpBackupCodes.length === 0 && row.totpEnabledAt === ""));
   const restoredExternalBackup = await act("backup.restore_file", { file: externalBackupFile });
@@ -251,7 +259,7 @@ async function main() {
   const archived = await act("data.archive", { years: 1 });
   check("قرائت تاریخی به جدول آرشیو منتقل شد", archived.res.status === 200 && Number(archived.json?.processRows ?? 0) >= 1, String(archived.json?.processRows ?? archived.res.status));
 
-  const bundleChannel = await act("admin.channel", { key: "backup", provider: "bale", chatId: "bundle-audit-channel", token: "BUNDLE-SECRET-TEST", enabled: true });
+  const bundleChannel = await act("admin.channel", { key: "daily", provider: "eitaa", chatId: "bundle-audit-channel", token: "BUNDLE-SECRET-TEST", enabled: true });
   check("کانال آزمایشی برای سنجش redaction آماده است", bundleChannel.res.status === 200, String(bundleChannel.res.status));
 
   const bundleCreated = await act("backup.bundle.create");
@@ -271,7 +279,10 @@ async function main() {
   // بررسی فیزیکی: فایل روی آینه هست و هشش با مبدأ یکی است
   const mirrorDir = String(mirrorNow.json?.target ?? "");
   const fileName = String(mirrorNow.json?.file ?? "");
-  const sourcePath = path.resolve(process.env.BACKUP_DIR ?? ".data/backups", fileName);
+  const sourceRel = String(mirrorNow.json?.sourceFile ?? fileName);
+  const candidateNamed = path.resolve(namedBackupDir, sourceRel);
+  const candidateBase = path.resolve(backupBaseDir, sourceRel);
+  const sourcePath = (await readFile(candidateNamed).then(() => candidateNamed).catch(() => null)) ?? candidateBase;
   const destPath = path.resolve(mirrorDir, fileName);
   let physicallyVerified = false;
   let verifyDetail = "";
@@ -312,9 +323,9 @@ async function main() {
   const mode = healthFull.json?.db?.mode;
   check("حالت دیتابیس با تنظیمات هم‌خوان است", mode === (process.env.DATABASE_URL ? "postgres" : "pglite"), String(mode));
 
-  const bundleRestore = await act("backup.bundle.restore", { name: bundleName });
+  const bundleRestore = await act("backup.bundle.restore", { name: bundleName, confirm: "RESTORE_FULL_BUNDLE" });
   check("بازیابی بسته اتمیک است و نسخهٔ ایمنی می‌سازد", bundleRestore.res.status === 200 && bundleRestore.json?.ok === true && String(bundleRestore.json?.safetyBundle ?? "").startsWith("pumpstation-bundle-"), String(bundleRestore.json?.error ?? bundleRestore.res.status));
-  check("توکن کانال مقصد یکسان هنگام restore حفظ می‌شود", !((bundleRestore.json?.channelsNeedSetup ?? [])).includes("backup"), JSON.stringify(bundleRestore.json?.channelsNeedSetup));
+  check("توکن کانال مقصد یکسان هنگام restore حفظ می‌شود", !((bundleRestore.json?.channelsNeedSetup ?? [])).includes("daily"), JSON.stringify(bundleRestore.json?.channelsNeedSetup));
   const restoredStats = await act("data.stats");
   check("پس از بازیابی، قرائت بایگانی‌شده در دیتابیس هست", Number(restoredStats.json?.archive?.archive?.process ?? 0) >= 1, JSON.stringify(restoredStats.json?.archive?.archive));
 

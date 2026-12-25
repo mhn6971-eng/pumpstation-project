@@ -5,6 +5,7 @@ import { useApp } from "./context";
 import { Panel } from "./ui";
 import { PmForm } from "./RegistryTab";
 import { pumpTagOf } from "@/lib/domain";
+import JalaliDatePicker from "./JalaliDatePicker";
 
 /** سربرگ نگهداشت دوره‌ای (PM): قالب‌ها + تاریخچهٔ همهٔ تجهیزات */
 export default function PmTab() {
@@ -13,6 +14,20 @@ export default function PmTab() {
   const [eqTag, setEqTag] = useState("");
   const [openTpl, setOpenTpl] = useState<number | null>(null);
   const [newTpl, setNewTpl] = useState<{ category: string; name: string; items: string } | null>(null);
+  const [scheduleTag, setScheduleTag] = useState("");
+  const [scheduleInterval, setScheduleInterval] = useState("");
+  const [scheduleUnit, setScheduleUnit] = useState<"" | "day" | "week" | "month" | "year">("");
+  const [scheduleNextDue, setScheduleNextDue] = useState("");
+  const [scheduleRemindDays, setScheduleRemindDays] = useState("7");
+
+  function selectScheduleEquipment(nextTag: string) {
+    setScheduleTag(nextTag);
+    const schedule = state.pmSchedules.find((item) => item.tag === nextTag);
+    setScheduleInterval(schedule ? String(schedule.interval) : "");
+    setScheduleUnit(schedule?.unit ?? "");
+    setScheduleNextDue(schedule?.nextDueDay ?? "");
+    setScheduleRemindDays(String(schedule?.remindDays ?? 7));
+  }
 
   const tags = Array.from(new Set(state.pmRecords.map((r) => r.tag))).sort();
   const history = state.pmRecords.filter((r) => !tag || r.tag === tag);
@@ -21,6 +36,22 @@ export default function PmTab() {
 
   return (
     <div className="grid">
+      <Panel title="موعد و هشدارهای PM" icon="clock" hint="دوره برای هر تجهیز جداگانه تنظیم می‌شود؛ برنامه برای تجهیزهای تنظیم‌نشده حدس نمی‌زند">
+        {isAdmin && <div className="grid" style={{ marginBottom: 12 }}>
+          <div className="form-grid">
+            <div className="field"><label>تجهیز</label><select className="input" value={scheduleTag} onChange={(e) => selectScheduleEquipment(e.target.value)}><option value="">— انتخاب تجهیز برای زمان‌بندی —</option>{equipTags.map((e) => <option key={e.tag} value={e.tag}>{pumpTagOf(e.tag)} — {e.name.replace(/M-(0[1-8])\b/g, "P-$1")}</option>)}</select></div>
+            <div className="field"><label>تکرار هر چند وقت</label><div className="row"><input className="input" type="number" min="1" max="120" required value={scheduleInterval} onChange={(e) => setScheduleInterval(e.target.value)} style={{ maxWidth: 110 }} /><select className="input" required value={scheduleUnit} onChange={(e) => setScheduleUnit(e.target.value as typeof scheduleUnit)}><option value="">— واحد را انتخاب کنید —</option><option value="day">روز</option><option value="week">هفته</option><option value="month">ماه</option><option value="year">سال</option></select></div></div>
+            <div className="field"><JalaliDatePicker label="موعد بعدی (شمسی)" value={scheduleNextDue} onChange={setScheduleNextDue} /></div>
+            <div className="field"><label>هشدار چند روز قبل</label><input className="input" type="number" min="0" max="90" value={scheduleRemindDays} onChange={(e) => setScheduleRemindDays(e.target.value)} /></div>
+          </div>
+          <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn primary" disabled={busy || !scheduleTag || !Number.isInteger(Number(scheduleInterval)) || Number(scheduleInterval) < 1 || Number(scheduleInterval) > 120 || !scheduleUnit || !/^\d{4}\/\d{2}\/\d{2}$/.test(scheduleNextDue) || !Number.isInteger(Number(scheduleRemindDays)) || Number(scheduleRemindDays) < 0 || Number(scheduleRemindDays) > 90} onClick={() => void act("pm.schedule", { tag: scheduleTag, interval: Number(scheduleInterval), unit: scheduleUnit, nextDueDay: scheduleNextDue, remindDays: Number(scheduleRemindDays) })}>ذخیرهٔ دوره و هشدار</button></div>
+          <p className="small muted">موعد بعدی را یک‌بار مشخص کنید. پس از ثبت PM تکمیل‌شده، موعد بعدی بر اساس همین دوره محاسبه می‌شود. برای قالب ماهانهٔ دومرحله‌ای، موعد پس از ثبت مرحلهٔ دوم جلو می‌رود.</p>
+        </div>}
+        {state.pmReminders.length ? <div className="services-list">{state.pmReminders.map((r) => <div className={`service-item ${r.status === "overdue" ? "out" : ""}`} key={r.tag} style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+          <b>{pumpTagOf(r.tag)} — {r.name}</b><span>{r.status === "overdue" ? `عقب‌افتاده ${Math.abs(r.daysUntil)} روز` : r.status === "due" ? "موعد PM امروز" : `تا موعد ${r.daysUntil} روز`} · {r.dueDay}</span>
+        </div>)}</div> : <div className="empty">هشدار سررسید فعالی نیست. {state.pmSchedules.length ? "موعدهای فعلی هنوز در محدودهٔ هشدار نیستند." : "ادمین می‌تواند پس از تعیین دوره و موعد هر تجهیز، هشدار را فعال کند."}</div>}
+      </Panel>
+
       <Panel title="ثبت PM تازه" icon="plus" hint="تجهیز را انتخاب کنید و فرم PM همان‌جا باز می‌شود">
         <div className="field" style={{ maxWidth: 340, marginBottom: 10 }}>
           <label>تجهیز</label>
@@ -60,7 +91,7 @@ export default function PmTab() {
         ) : (
           <div className="table-wrap">
             <table className="data">
-              <thead><tr><th>تاریخ</th><th>تجهیز</th><th>قالب</th><th>انجام‌دهندگان</th><th>شیفت</th><th>یادداشت</th><th>PDF</th></tr></thead>
+              <thead><tr><th>تاریخ</th><th>تجهیز</th><th>قالب</th><th>انجام‌دهندگان</th><th>شیفت</th><th>یادداشت</th><th>گزارش</th></tr></thead>
               <tbody>
                 {history.map((r) => {
                   const rep = state.reports.find((x) => x.kind === "pm" && x.day === r.day && x.title.includes(r.tag));
@@ -72,7 +103,7 @@ export default function PmTab() {
                       <td>{r.workers || "—"}</td>
                       <td>{r.shiftKey}</td>
                       <td className="small">{r.note || "—"}</td>
-                      <td>{rep ? <button type="button" className="btn tiny" onClick={() => window.open(`/report/${rep.id}`, "_blank")}>PDF</button> : "—"}</td>
+                      <td>{rep ? <div className="row"><button type="button" className="btn tiny" onClick={() => window.open(`/report/${rep.id}`, "_blank")}>PDF</button><button type="button" className="btn tiny primary" disabled={busy} onClick={() => void act("report.send", { reportId: rep.id })}>ارسال</button></div> : "—"}</td>
                     </tr>
                   );
                 })}

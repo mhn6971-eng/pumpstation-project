@@ -1,0 +1,17 @@
+# Template only: set STATION_HOST to the primary computer's approved LAN IP
+# or DNS name, and APP_PORT to the port in that installation's config/install.json.
+# Caddy and its root CA must be installed and managed by the station's IT staff.
+# Firewall must restrict inbound 443 to the authorized secondary computer(s).
+# Do not expose this service to the public internet.
+https://{$STATION_HOST} {
+    tls internal
+    encode zstd gzip
+    request_body {
+        max_size 30MB
+    }
+    reverse_proxy 127.0.0.1:{$APP_PORT} {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+}

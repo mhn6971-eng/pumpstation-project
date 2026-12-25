@@ -197,8 +197,8 @@ export default function UpdatePanel() {
       `نسخهٔ فعلی: ${staged.currentVersion}\n` +
       `نسخهٔ انتخاب‌شده: ${staged.version}\n` +
       `SHA-256: ${staged.sha256}\n\n` +
-      `سرور برای مدت کوتاهی متوقف می‌شود. ابتدا از پایگاه‌داده نسخهٔ ایمنی گرفته می‌شود؛ ` +
-      `در صورت شکست، نسخهٔ قبلی و داده‌های قبلی برمی‌گردند. ادامه می‌دهید؟`,
+      `سرور برای مدتی متوقف می‌شود و پیش از تغییر پایگاه‌داده نسخهٔ ایمنی گرفته می‌شود. ` +
+      `در صورت شکست، بازگشت خودکار ممکن است به دلیل تأیید نشدن توقف یا خطای بازیابی متوقف شود؛ لاگ و وضعیت را بررسی کنید. ادامه می‌دهید؟`,
     );
     if (!confirmed) return;
 
@@ -223,20 +223,17 @@ export default function UpdatePanel() {
 
   const busy = uploading || applying || status.phase === "preparing" || status.phase === "restarting";
   return (
-    <Panel title="به‌روزرسانی برنامه از فایل ZIP" icon="download" hint="انتخاب فایل از رایانه، بررسی بسته، تأیید مدیر و بازگشت خودکار در صورت شکست">
+    <Panel title="به‌روزرسانی برنامه از فایل ZIP" icon="download" hint="انتخاب فایل، بررسی بسته و تأیید مدیر؛ بازگشت خودکار به شرایط ایمنی بستگی دارد">
       <div className="note" style={{ marginBottom: 10 }}>
         <b>نسخهٔ نصب‌شده:</b> <span className="mono">{currentVersion || "در حال خواندن…"}</span>
         {status.phase === "complete" && <span className="chip live" style={{ marginInlineStart: 8 }}>به‌روزرسانی اخیر موفق بود</span>}
         {status.phase === "failed" && <span className="chip danger" style={{ marginInlineStart: 8 }}>به‌روزرسانی اخیر ناموفق</span>}
       </div>
 
-      <div className="note warn-note" style={{ marginBottom: 10 }}>
-        <b>پیش از اعمال:</b> ZIP باید از پوشهٔ کامل <span className="mono">pumpstation-v1.2</span> ساخته شده باشد.
-        بسته قبل از توقف سرور بررسی و build می‌شود؛ پایگاه‌داده پیش از migration نسخهٔ ایمنی می‌گیرد و در صورت شکست، برنامه به نسخهٔ قبلی بازمی‌گردد.
-        فقط ZIP تهیه‌شده از منبع مورداعتماد را انتخاب کنید.
-      </div>
-
-      {!enabled && <div className="note warn-note" style={{ marginBottom: 10 }}>به‌روزرسانی در این شیوهٔ اجرا فعال نیست؛ از راه‌انداز نصب‌شدهٔ Pumpstation و دادهٔ محلی PGlite استفاده کنید.</div>}
+      {!enabled && <div className="note warn-note" style={{ marginBottom: 10 }}>به‌روزرسانی غیرفعال است تا حفاظت داده و توقف امن در ویندوز تکمیل و آزموده شود. اطلاعات و نسخهٔ فعلی را نگه دارید.</div>}
+      {enabled && <div className="note warn-note" style={{ marginBottom: 10 }}>
+        فقط ZIP تهیه‌شده از منبع مورداعتماد را انتخاب کنید و پیش از ادامه نسخهٔ پشتیبان مستقل داشته باشید.
+      </div>}
       {status.phase === "preparing" || status.phase === "restarting" ? <div className="note">{status.message}</div> : null}
       {error && <div className="note warn-note" role="alert" style={{ marginBottom: 10 }}>{error}</div>}
 

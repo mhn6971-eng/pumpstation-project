@@ -3,7 +3,7 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { db } from "@/db";
-import { alerts, dailyTotals, equipmentReports, meggerTests, motorReadings, motorServices, oilChanges, pmRecords, pmTemplates, processReadings, reports } from "@/db/schema";
+import { alerts, dailyTotals, equipmentReports, meggerTests, motorReadingsAll, motorServices, oilChanges, pmRecords, pmTemplates, processReadingsAll, reports } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { isValidJalaliDay, jalaliNow } from "@/lib/jalali";
 import { zipDeflated } from "@/lib/zip";
@@ -34,8 +34,10 @@ export async function POST(request: Request) {
   let outputDir: string;
   if (kind === "process") {
     [rows.processReadings, rows.motorReadings, rows.dailyTotals, rows.alerts, rows.reports] = await Promise.all([
-      db.select().from(processReadings).where(eq(processReadings.day, day)).orderBy(processReadings.intervalIndex, processReadings.tag),
-      db.select().from(motorReadings).where(eq(motorReadings.day, day)).orderBy(motorReadings.tag, motorReadings.intervalIndex, motorReadings.param),
+      // Historical readings may have moved into the archive tables. Query the
+      // same combined views used by reports and trends, not just the live tables.
+      db.select().from(processReadingsAll).where(eq(processReadingsAll.day, day)).orderBy(processReadingsAll.intervalIndex, processReadingsAll.tag),
+      db.select().from(motorReadingsAll).where(eq(motorReadingsAll.day, day)).orderBy(motorReadingsAll.tag, motorReadingsAll.intervalIndex, motorReadingsAll.param),
       db.select().from(dailyTotals).where(eq(dailyTotals.day, day)),
       db.select().from(alerts).where(eq(alerts.day, day)).orderBy(alerts.id),
       db.select().from(reports).where(and(eq(reports.day, day), notInArray(reports.kind, ["pm", "motor_service", "megger", "oil"]))).orderBy(reports.id),

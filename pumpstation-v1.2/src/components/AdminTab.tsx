@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "./context";
+import JalaliDatePicker from "./JalaliDatePicker";
 import { Icon, Panel } from "./ui";
 import { EquipmentForm } from "./RegistryTab";
 import TwoFactorPanel from "./TwoFactorPanel";
 import MirrorPanel from "./MirrorPanel";
 import UpdatePanel from "./UpdatePanel";
+import BackupInspection from "./BackupInspection";
 
 export default function AdminTab() {
-  const { state, act, busy, toast, openModal, refresh } = useApp();
+  const { state, act, busy, toast, openModal, refresh, goTab } = useApp();
+  const [backupFilesRevision, setBackupFilesRevision] = useState(0);
 
   return (
     <div className="grid">
@@ -40,6 +43,15 @@ export default function AdminTab() {
         </div>
       </div>
 
+      <Panel title="افزودن تجهیزات" icon="database" hint="ثبت تجهیز جدید با انتخاب دسته">
+        <button type="button" className="btn primary" onClick={() => openModal("افزودن رکورد تجهیز", <EquipmentForm />)}><Icon name="plus" size={13} /> افزودن تجهیز</button>
+      </Panel>
+
+      <Panel title="گزارش WinCC و پوشهٔ اشتراکی سیستم OS" icon="upload" hint="اتصال فقط‌خواندنی به یک پوشهٔ اشتراکی OS/WinCC و ورود داده‌های ۲۴ ساعته">
+        <div className="note">بخش کامل اتصال به پوشهٔ اشتراکی سیستم OS/WinCC، فهرست فایل‌های پوشه و استخراج/ثبت ۲۴ ساعته در سربرگ اختصاصی <strong>«گزارش WinCC»</strong> در نوار بالای صفحه قرار دارد.</div>
+        <button type="button" className="btn primary" onClick={() => goTab("wincc")}><Icon name="upload" size={14} /> باز کردن سربرگ گزارش WinCC</button>
+      </Panel>
+
       <UpdatePanel />
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))" }}>
@@ -66,19 +78,21 @@ export default function AdminTab() {
       <Panel
         title="بک‌آپ پایگاه‌داده و بازیابی"
         icon="database"
-        hint="اسنپ‌شات جدول‌های پیکربندی‌شده؛ پیش از هر بازیابی نسخهٔ ایمنی ساخته می‌شود"
+        hint="بازیابی فقط از مسیر انتخاب و آزمون JSON؛ روش‌های قدیمی غیرفعال‌اند"
         actions={
           <>
-            <button type="button" className="btn primary" disabled={busy} onClick={() => act("backup.create")}>
-              <Icon name="download" size={13} /> بک‌آپ هم‌اکنون
-            </button>
+            <BackupCreateButton onCreated={() => setBackupFilesRevision((value) => value + 1)} />
           </>
         }
       >
         <div className="note warn-note" style={{ marginBottom: 10 }}>
-          بک‌آپ JSON توکن کانال‌ها و راز/کدهای TOTP را عمداً حذف می‌کند؛ هنگام بازیابی، تنظیمات محلی همین دستگاه حفظ می‌شود. PDFها و قرائت‌های بایگانی‌شده در JSON نیستند؛ برای بازیابی جامع از بستهٔ پوشه‌ای زیر استفاده کنید. روی دستگاه تازه، توکن کانال و ورود دوعاملی را دوباره پیکربندی کنید.
+          دکمهٔ «بک‌آپ هم‌اکنون» علاوه بر JSON، بستهٔ کامل داده‌ها را هم می‌سازد: همهٔ جدول‌های عملیاتی و آرشیوی، اعداد ثبت‌شده از ابتدا، اطلاعات موتورهای اصلی، سرویس‌ها و گزارش‌های ذخیره‌شده در پایگاه‌داده. PINها، توکن کانال و رازهای ورود دوعاملی عمداً در بستهٔ قابل‌انتقال نیستند تا اطلاعات ورود دستگاه افشا نشود.
         </div>
-        <RecoveryBundlesPanel />
+        <div className="note warn-note">بک‌آپ خودکار فقط هنگام فعالیت برنامه بررسی می‌شود؛ زمان‌بند مستقل نیست و هنگام خاموشی یا نبود درخواست اجرا نمی‌شود. فایل فقط پس از نوشتن و تطبیق چک‌سام اعلام می‌شود. پشتیبان مستقل و آزمون دوره‌ای همچنان ضروری است.</div>
+        <div className="note warn-note">بازیابی مستقیم بک‌آپ داخلی، فایل روی دیسک و بستهٔ آرشیودار غیرفعال است. برای JSON ابتدا فایل را دانلود و در بخش انتخاب فایل آزمون کنید. انتقال آرشیو در این نسخه پشتیبانی نمی‌شود. بازیابی فایل محلی روی این رایانه برقرار است؛ این گزینه داده‌ها را از سیستم اصلی دریافت نمی‌کند.</div>
+        <FileBackupsPanel revision={backupFilesRevision} />
+        <BackupInspection />
+        <RecoveryBundlesPanel revision={backupFilesRevision} />
         {state.backups.length === 0 ? (
           <div className="empty">هنوز بک‌آپی ساخته نشده است. اولین بک‌آپ را بسازید.</div>
         ) : (
@@ -105,19 +119,6 @@ export default function AdminTab() {
                         <a className="btn tiny" href={`/api/backups/${b.id}`} target="_blank" rel="noreferrer">
                           دانلود
                         </a>
-                        <button
-                          type="button"
-                          className="btn tiny danger"
-                          disabled={busy}
-                          onClick={() =>
-                            openModal(
-                              `بازیابی بک‌آپ ${b.id}`,
-                              <RestoreConfirm id={b.id} label={b.label} createdAt={b.createdAt} />,
-                            )
-                          }
-                        >
-                          بازیابی
-                        </button>
                       </div>
                     </td>
                   </tr>
@@ -127,7 +128,7 @@ export default function AdminTab() {
           </div>
         )}
         <div className="note warn-note" style={{ marginTop: 10 }}>
-          پیش از هر بازیابی، از وضعیت فعلی یک نسخه ایمنی خودکار ساخته می‌شود؛ بنابراین بازیابی، دادهٔ فعلی را نابود نمی‌کند.
+          بازیابی داده‌های فعلی را جایگزین می‌کند. نسخهٔ ایمنی JSON همهٔ فایل‌های جانبی و آرشیو را پوشش نمی‌دهد؛ پیش از بازیابی، نسخهٔ مستقل و قابل‌برگشت از داده‌ها و فایل‌ها تهیه و بررسی کنید.
         </div>
       </Panel>
 
@@ -191,13 +192,13 @@ export default function AdminTab() {
         </Panel>
 
         <Panel title="امنیت و پایداری داده" icon="shield" hint="وضعیت فعلی + پیشنهاد">
-          <ul className="small" style={{ lineHeight: 2.1, paddingInlineStart: 18, color: "#cfe0f3" }}>
+          <ul className="small" style={{ lineHeight: 2.1, paddingInlineStart: 18, color: "var(--text)" }}>
             <li>PIN شیفت‌ها با scrypt هش می‌شود؛ مقدار خام در دیتابیس نیست.</li>
             <li>کوکی نشست HttpOnly و امضاشده است؛ دسترسی ادمین در سرور بررسی می‌شود.</li>
-            <li>هر بازیابی، ابتدا نسخهٔ ایمنی می‌سازد؛ عملیات مخرب تأیید دو مرحله‌ای دارد.</li>
+            <li>بازیابی JSON انتخابی نسخهٔ ایمنی محدود روی همان دیسک می‌سازد؛ به بک‌آپ مستقل نیز نیاز است.</li>
             <li>همهٔ تغییرات در لاگ فعالیت با زمان و شیفت ثبت می‌شوند.</li>
-            <li>بک‌آپ JSON کامل (همهٔ جدول‌ها) دانلود و بازیابی می‌شود.</li>
-            <li>پیشنهاد برای نسخه نهایی: رمزنگاری AES-256 فایل بک‌آپ، بک‌آپ روزانهٔ خودکار ۳۰ نسخه‌ای و ارسال به کانال بله جداگانه.</li>
+            <li>برای بازگردانی تاریخچهٔ کامل، بستهٔ بازیابی را آزمون کنید؛ PIN و رازهای ورودِ مقصد حفظ می‌شوند و نشست‌های دیگر باید خارج باشند.</li>
+            <li>پیشنهاد برای نسخه نهایی: رمزنگاری AES-256 فایل بک‌آپ، بک‌آپ روزانهٔ خودکار ۳۰ نسخه‌ای و ارسال به کانال ایتا جداگانه.</li>
             <li>پیشنهاد: محدودیت تلاش ورود و قفل موقت پس از ۵ بار PIN اشتباه.</li>
           </ul>
         </Panel>
@@ -236,6 +237,7 @@ function SetpointsPanel() {
   const { state, act, busy } = useApp();
   const [form, setForm] = useState({
     serviceInterval: String(state.settings.serviceInterval),
+    meggerIntervalMonths: String(state.settings.meggerIntervalMonths),
     vibWarn: String(state.settings.vibWarn),
     vibCrit: String(state.settings.vibCrit),
     windingWarn: String(state.settings.windingWarn),
@@ -273,6 +275,12 @@ function SetpointsPanel() {
           </div>
         ))}
       </div>
+      <div className="field" style={{ maxWidth: 340, marginTop: 10 }}>
+        <label>دورهٔ تست مگر</label>
+        <select className="input" value={form.meggerIntervalMonths} onChange={(e) => setForm({ ...form, meggerIntervalMonths: e.target.value })}>
+          <option value="6">هر ۶ ماه</option><option value="12">هر ۱۲ ماه</option>
+        </select>
+      </div>
       <div className="row" style={{ justifyContent: "flex-end", marginTop: 10 }}>
         <button type="button" className="btn primary" disabled={busy} onClick={() => act("admin.settings", { settings: form })}>
           ذخیره ست‌پوینت‌ها
@@ -285,7 +293,7 @@ function SetpointsPanel() {
         پیش از بهره‌برداری، آستانه‌های جریان و سایر ست‌پوینت‌ها را با پلاک واقعی موتور و تأیید مسئول برق/ابزار دقیق تنظیم کنید؛ مقادیر پیش‌فرض نمونه‌اند.
       </div>
       <div className="panel-title" style={{ fontSize: 14, margin: "16px 0 8px" }}>پارامترهای فرآیندی</div>
-      <div className="note" style={{ marginBottom: 8 }}>خارج از این محدوده‌ها فقط هشدار بصری است؛ ثبت بلاک نمی‌شود.</div>
+      <div className="note" style={{ marginBottom: 8 }}>ست‌پوینت‌ها فقط هشدار بصری را تعیین می‌کنند؛ محدودهٔ ورود فشار سرچ‌تانک ۰ تا ۳۰ بار است. حدود هشدار سرچ‌تانک را پس از تأیید مسئول ابزار دقیق تنظیم کنید؛ پیش‌فرض‌های قبلی خودکار عوض نمی‌شوند.</div>
       <div className="table-wrap">
         <table className="data">
           <thead>
@@ -414,6 +422,8 @@ function SetpointRow({
             style={{ width: 76, fontSize: 11 }}
             type="number"
             step="any"
+            min={p.tag === "PIT-003" || p.tag === "PIT-004" ? 0 : undefined}
+            max={p.tag === "PIT-003" || p.tag === "PIT-004" ? 30 : undefined}
             value={values[k]}
             onChange={(e) => setValues({ ...values, [k]: e.target.value })}
           />
@@ -427,39 +437,6 @@ function SetpointRow({
     </tr>
   );
 }
-
-function RestoreConfirm({ id, label, createdAt }: { id: number; label: string; createdAt: string }) {
-  const { act, busy, closeModal } = useApp();
-  return (
-    <div>
-      <div className="note warn-note" style={{ marginBottom: 12 }}>
-        آیا از بازیابی این بک‌آپ مطمئن هستید؟ همهٔ داده‌های فعلی با این نسخه جایگزین می‌شود.
-        <br />
-        <b>{label}</b> — {createdAt}
-      </div>
-      <div className="row" style={{ justifyContent: "flex-end" }}>
-        <button type="button" className="btn ghost" onClick={closeModal}>
-          انصراف
-        </button>
-        <button
-          type="button"
-          className="btn danger"
-          disabled={busy}
-          onClick={async () => {
-            const ok = await act("backup.restore", { id });
-            if (ok) {
-              closeModal();
-              window.location.replace("/");
-            }
-          }}
-        >
-          بله، بازیابی کن
-        </button>
-      </div>
-    </div>
-  );
-}
-
 
 function ReportArchivePanel() {
   const { state, isAdmin } = useApp();
@@ -503,7 +480,7 @@ function ReportArchivePanel() {
       <div className="row" style={{ gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <label className="field" style={{ minWidth: 180, flex: "0 1 220px" }}>
           <span>تاریخ شمسی</span>
-          <input className="input mono" dir="ltr" value={day} onChange={(event) => setDay(event.target.value)} placeholder="1405/08/15" />
+          <JalaliDatePicker label="تاریخ شمسی" value={day} onChange={setDay} max={state.now.day} />
         </label>
         <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={() => void createZip("process")}>{busy === "process" ? "در حال ساخت…" : "ZIP گزارش فرآیندی"}</button>
         <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={() => void createZip("pm")}>{busy === "pm" ? "در حال ساخت…" : "ZIP گزارش PM"}</button>
@@ -516,47 +493,43 @@ function ReportArchivePanel() {
 function ChannelsPanel() {
   const { state, act, busy, isAdmin } = useApp();
   const offline = typeof navigator !== "undefined" && !navigator.onLine;
-  const [forms, setForms] = useState<Record<string, { provider: string; chatId: string; token: string; enabled: boolean; clearToken: boolean }>>(
-    Object.fromEntries(state.channels.map((c) => [c.key, { provider: c.provider, chatId: c.chatId, token: "", enabled: c.enabled, clearToken: false }])),
-  );
+  const channel = state.channels.find((c) => c.key === "daily");
+  const setupRequired = (state.settings as unknown as { eitaaSetupRequired?: unknown }).eitaaSetupRequired === true;
+  const [form, setForm] = useState({
+    provider: channel?.provider === "bale" ? "bale" : "eitaa",
+    chatId: setupRequired ? "" : channel?.chatId ?? "",
+    token: "", enabled: channel?.enabled ?? false, clearToken: false,
+  });
   const pending = state.queue.filter((q) => q.status === "pending").length;
+  const providerName = form.provider === "bale" ? "بله" : "ایتا";
   return (
-    <Panel title="کانال‌های ارسال (بله / ایتا)" icon="bolt" hint="گزارش روزانه و بک‌آپ در دو کانال جدا"
-      actions={<button type="button" className="btn tiny" disabled={busy || !pending} onClick={() => act("queue.retry")}>تلاش مجدد صف ({pending})</button>}>
-      {state.channels.map((c) => {
-        const f = forms[c.key] ?? { provider: "bale", chatId: "", token: "", enabled: false, clearToken: false };
-        return (
-          <div key={c.key} className="service-item" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, marginBottom: 8 }}>
-            <div className="spread"><b>{c.key === "daily" ? "کانال گزارش روزانه" : "کانال بک‌آپ"}</b><span className={`chip ${c.enabled && c.hasToken ? "live" : "muted"}`}>{c.enabled && c.hasToken ? "فعال" : "تنظیم نشده"}</span></div>
-            <div className="form-grid">
-              <div className="field"><label>پیام‌رسان</label><select className="input" value={f.provider} onChange={(e) => setForms({ ...forms, [c.key]: { ...f, provider: e.target.value } })}><option value="bale">بله</option><option value="eitaa">ایتا</option></select></div>
-              <div className="field"><label>شناسه کانال / chat_id</label><input className="input mono" dir="ltr" value={f.chatId} onChange={(e) => setForms({ ...forms, [c.key]: { ...f, chatId: e.target.value } })} /></div>
-              <div className="field"><label>توکن ربات {c.hasToken ? "(ذخیره شده — برای تغییر وارد کنید)" : ""}</label><input className="input mono" dir="ltr" type="password" value={f.token} disabled={f.clearToken} onChange={(e) => setForms({ ...forms, [c.key]: { ...f, token: e.target.value } })} /></div>
-            </div>
-            <div className="spread">
-              <div className="row" style={{ gap: 10 }}>
-                <label className="row small" style={{ gap: 5 }}><input type="checkbox" checked={f.enabled && !f.clearToken} disabled={f.clearToken} onChange={(e) => setForms({ ...forms, [c.key]: { ...f, enabled: e.target.checked } })} /> فعال</label>
-                {c.hasToken && <label className="row small" style={{ gap: 5, color: "var(--red)" }}><input type="checkbox" checked={f.clearToken} onChange={(e) => setForms({ ...forms, [c.key]: { ...f, clearToken: e.target.checked, enabled: e.target.checked ? false : f.enabled } })} /> پاک‌کردن توکن ذخیره‌شده</label>}
-              </div>
-              <div className="row" style={{ gap: 6 }}>
-                <button type="button" className="btn tiny" disabled={busy || !c.enabled || !c.hasToken} title="ارسال یک پیام تستی به همین کانال" onClick={() => { if (window.confirm("یک پیام تستی به این کانال ارسال شود؟")) void act("channel.test", { key: c.key }); }}>تست اتصال</button>
-                <button type="button" className="btn tiny primary" disabled={busy} onClick={() => act("admin.channel", { key: c.key, ...f })}>ذخیره کانال</button>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-      {isAdmin && (
-        <div className="service-item" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-          <div className="spread"><b>ارسال به کانال</b>{offline && <span className="chip danger">آفلاین — ارسال ممکن نیست</span>}</div>
-          <div className="row" style={{ gap: 6 }}>
-            <button type="button" className="btn tiny primary" disabled={busy || offline} title={offline ? "مرورگر آفلاین است" : "ارسال آخرین گزارش روزانه (HTML کامل) به کانال گزارش‌ها"} onClick={() => { if (window.confirm("آخرین گزارش روزانه به کانال گزارش‌ها ارسال شود؟")) void act("channel.sendReport"); }}>📤 ارسال گزارش روزانه به کانال</button>
-            <button type="button" className="btn tiny primary" disabled={busy || offline} title={offline ? "مرورگر آفلاین است" : "گرفتن بکاپ تازه و ارسال ZIP به کانال بکاپ"} onClick={() => { if (window.confirm("یک بکاپ تازه گرفته و به کانال بکاپ ارسال شود؟")) void act("channel.sendBackup"); }}>📤 ارسال بکاپ به کانال</button>
-          </div>
-          <div className="note" style={{ fontSize: 12 }}>گزارش روزانه (HTML کامل با همان سربرگ رسمی) به کانال گزارش‌ها و بکاپ تازه (ZIP شامل رسید sha256) به کانال بکاپ ارسال می‌شود؛ هر ارسال موفق یا ناموفق در دفتر فعالیت ثبت می‌شود.</div>
+    <Panel title="ارسال گزارش به بله یا ایتا" icon="bolt" hint="در هر نوبت یک پیام‌رسان انتخاب می‌شود؛ فایل گزارش به صورت سند ارسال می‌شود"
+      actions={<button type="button" className="btn tiny" disabled={busy || !pending} onClick={() => { if (window.confirm("ارسال موارد صف اکنون دوباره امتحان شود؟ در خطای نامشخص ممکن است پیام تکراری شود.")) void act("queue.retry"); }}>تلاش دوبارهٔ صف ({pending})</button>}>
+      {setupRequired && <div className="note warn-note">برای حفظ امنیت، اتصال قدیمی نیاز به تنظیم دوباره دارد. پیام‌رسان را انتخاب کنید و توکن تازهٔ ربات و chat_id را وارد کنید.</div>}
+      {!channel ? <div className="note warn-note">رکورد کانال گزارش پیدا نشد؛ برای فعال‌سازی با مدیر سامانه تماس بگیرید.</div> : <div className="service-item" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, marginBottom: 8 }}>
+        <div className="spread"><b>تنظیم ربات {providerName}</b><span className={`chip ${channel.enabled && channel.hasToken ? "live" : "muted"}`}>{channel.enabled && channel.hasToken ? "فعال" : "تنظیم نشده"}</span></div>
+        <div className="form-grid">
+          <div className="field"><label>پیام‌رسان</label><select className="input" value={form.provider} onChange={(e) => { const provider = e.target.value === "bale" ? "bale" : "eitaa"; setForm({ ...form, provider, chatId: "", token: "", enabled: false, clearToken: false }); }}><option value="bale">بله</option><option value="eitaa">ایتا</option></select></div>
+          <div className="field"><label>شناسهٔ مقصد / chat_id</label><input className="input mono" dir="ltr" value={form.chatId} onChange={(e) => setForm({ ...form, chatId: e.target.value })} /></div>
+          <div className="field"><label>توکن ربات {channel.hasToken && form.provider === channel.provider ? "(ذخیره است؛ برای تغییر وارد کنید)" : ""}</label><input className="input mono" dir="ltr" type="password" value={form.token} disabled={form.clearToken} onChange={(e) => setForm({ ...form, token: e.target.value })} /></div>
         </div>
-      )}
-      <div className="note" style={{ fontSize: 12.5 }}>توکن هرگز به مرورگر برگردانده نمی‌شود. تا زمان دریافت توکن از کارفرما، گزارش‌های «ارسال» در صف می‌مانند و با «تلاش مجدد» ارسال می‌شوند.</div>
+        <div className="spread">
+          <div className="row" style={{ gap: 10 }}>
+            <label className="row small" style={{ gap: 5 }}><input type="checkbox" checked={form.enabled && !form.clearToken} disabled={form.clearToken} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> فعال</label>
+            {channel.hasToken && form.provider === channel.provider && <label className="row small" style={{ gap: 5, color: "var(--red)" }}><input type="checkbox" checked={form.clearToken} onChange={(e) => setForm({ ...form, clearToken: e.target.checked, enabled: e.target.checked ? false : form.enabled })} /> پاک‌کردن توکن</label>}
+          </div>
+          <div className="row" style={{ gap: 6 }}>
+            <button type="button" className="btn tiny" disabled={busy || !channel.enabled || !channel.hasToken || form.provider !== channel.provider} title="این آزمون پیام متنی می‌فرستد؛ ارسال فایل واقعی از دکمهٔ ارسال گزارش آزمایش می‌شود" onClick={() => { if (window.confirm(`یک پیام متنی آزمایشی به مقصد ${providerName} ارسال شود؟`)) void act("channel.test", { key: "daily" }); }}>تست پیام متنی</button>
+            <button type="button" className="btn tiny primary" disabled={busy} onClick={() => void act("admin.channel", { key: "daily", ...form })}>ذخیره تنظیمات {providerName}</button>
+          </div>
+        </div>
+        <div className="small muted">پس از تغییر پیام‌رسان، توکن و chat_id تازهٔ همان پیام‌رسان را وارد کنید. فایل گزارش در قالب HTML به صورت سند ارسال می‌شود.</div>
+      </div>}
+      {isAdmin && <div className="service-item" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+        <div className="spread"><b>ارسال آخرین گزارش روزانه با {channel?.provider === "bale" ? "بله" : "ایتا"}</b>{offline && <span className="chip danger">این مرورگر آفلاین است</span>}</div>
+        <button type="button" className="btn tiny primary" disabled={busy || offline || !channel?.enabled || !channel.hasToken} title="گزارش به صورت فایل ارسال می‌شود؛ در صورت خطای موقت در صف می‌ماند" onClick={() => { if (window.confirm("فایل آخرین گزارش روزانه ارسال شود؟")) void act("channel.sendReport"); }}>ارسال فایل آخرین گزارش</button>
+        <div className="note" style={{ fontSize: 12 }}>ارسال صف‌شده با برگشت اتصال سرور دوباره امتحان می‌شود. توکن در مرورگر نمایش داده نمی‌شود و در فایل‌های بک‌آپ خروجی نمی‌آید.</div>
+      </div>}
     </Panel>
   );
 }
@@ -623,13 +596,120 @@ type SessionRow = {
   current: boolean;
 };
 
-type BackupFile = { file: string; bytes: number; modifiedAt: string; sha256: string | null };
+type BackupFile = { file: string; bytes: number; modifiedAt: string; sha256: string | null; kind: "json" | "zip" };
 type RecoveryBundle = { name: string; createdAt: string; bytes: number; rows: number; assets: number; complete: boolean; warnings: number };
 
-function RecoveryBundlesPanel() {
-  const { act, busy, toast, refresh } = useApp();
+function FileBackupsPanel({ revision }: { revision: number }) {
+  const [files, setFiles] = useState<BackupFile[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [deleting, setDeleting] = useState("");
+  const [checks, setChecks] = useState<Record<string, { ok: boolean; counts?: Record<string, number>; message?: string }>>({});
+
+  const load = async () => {
+    try {
+      const response = await fetch("/api/actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ action: "backup.files", payload: {} }),
+        signal: AbortSignal.timeout(60000),
+      });
+      const data = await response.json() as { ok?: boolean; files?: BackupFile[]; error?: string };
+      if (!response.ok || data.ok !== true) throw new Error(data.error || "فهرست فایل‌ها دریافت نشد");
+      setFiles(Array.isArray(data.files) ? data.files : []);
+      setError("");
+      setChecks({});
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "فهرست فایل‌های بک‌آپ در دسترس نیست");
+    } finally { setLoaded(true); }
+  };
+
+  useEffect(() => { void load(); }, [revision]);
+
+  async function verify(file: string) {
+    setChecks((previous) => ({ ...previous, [file]: { ok: false, message: "در حال بررسی…" } }));
+    try {
+      const response = await fetch("/api/actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ action: "backup.verify", payload: { file } }),
+        signal: AbortSignal.timeout(60000),
+      });
+      const data = await response.json() as { ok?: boolean; checksumOk?: boolean; counts?: Record<string, number>; error?: string };
+      if (!response.ok || data.ok !== true || data.checksumOk !== true) throw new Error(data.error || "چک‌سام یا ساختار فایل معتبر نیست");
+      setChecks((previous) => ({ ...previous, [file]: { ok: true, counts: data.counts ?? {} } }));
+    } catch (e) {
+      setChecks((previous) => ({ ...previous, [file]: { ok: false, message: e instanceof Error ? e.message : "بررسی فایل ناموفق بود" } }));
+    }
+  }
+
+  async function removeBackup(file: string) {
+    const confirmation = window.prompt(`حذف بک‌آپ برگشت‌پذیر نیست. برای ادامه، نام دقیق فایل را وارد کنید:\n${file}`);
+    if (confirmation !== file) return;
+    setDeleting(file); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ action: "backup.delete", payload: { file, confirm: confirmation } }),
+        signal: AbortSignal.timeout(60000),
+      });
+      const data = await response.json() as { ok?: boolean; message?: string; error?: string };
+      if (!response.ok || data.ok !== true) throw new Error(data.error || "حذف فایل بک‌آپ ناموفق بود");
+      setNotice(data.message ?? "فایل بک‌آپ حذف شد.");
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "حذف فایل بک‌آپ ناموفق بود"); }
+    finally { setDeleting(""); }
+  }
+
+  return (
+    <div style={{ margin: "12px 0" }}>
+      <div className="row" style={{ justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+        <h4 style={{ margin: 0 }}>فایل‌های بک‌آپ ذخیره‌شده روی سیستم</h4>
+        <button type="button" className="btn tiny" onClick={() => void load()}>بازخوانی فهرست</button>
+      </div>
+      <div className="note" style={{ marginBottom: 8 }}>
+        فایل‌های این فهرست روی دیسکِ سیستمِ میزبان برنامه هستند، نه داخل پنجرهٔ انتخاب فایل شما. برای بازیابی، اول JSON را با «دریافت» روی همین دستگاه دانلود کنید، سپس همان فایل دانلودشده را در بخش انتخاب فایل پایین‌تر برگزینید؛ ZIP در بازیابی JSON قابل انتخاب نیست. برای پاک‌کردن بک‌آپ قدیمی، دکمهٔ حذف را بزنید و نام کامل فایل را تأیید کنید؛ برنامه اجازه نمی‌دهد آخرین بک‌آپ باقی‌مانده حذف شود. این کار فایل‌های گزارش عملیاتی یا داده‌های اصلی را پاک نمی‌کند.
+      </div>
+      {notice && <div className="note" role="status">{notice}</div>}
+      {error && <div className="note warn-note" role="alert">{error}</div>}
+      {!loaded ? <div className="tiny muted">در حال خواندن فهرست…</div> : !files.length ? <div className="empty">هنوز فایل JSON یا ZIP روی این سیستم پیدا نشد.</div> : (
+        <div className="table-wrap" style={{ maxHeight: 240 }}>
+          <table className="data">
+            <thead><tr><th>فایل</th><th>حجم</th><th>تاریخ</th><th>عملیات</th></tr></thead>
+            <tbody>{files.map((item) => {
+              const check = checks[item.file];
+              return <tr key={`${item.kind}:${item.file}`}>
+                <td className="tiny mono">{item.file} <span className="chip muted">{item.kind.toUpperCase()}</span></td>
+                <td className="tiny">{(item.bytes / 1024).toFixed(0)} KB</td>
+                <td className="tiny">{new Date(item.modifiedAt).toLocaleString("fa-IR")}</td>
+                <td><div className="row" style={{ gap: 4 }}>
+                  {item.sha256 && <a className="btn tiny" href={`/api/backup-files?file=${encodeURIComponent(item.file)}`}>دریافت</a>}
+                  {item.kind === "json" && <button type="button" className="btn tiny ghost" onClick={() => void verify(item.file)}>بررسی جدول‌ها</button>}
+                  <button type="button" className="btn tiny danger" disabled={Boolean(deleting)} onClick={() => void removeBackup(item.file)}>{deleting === item.file ? "در حال حذف…" : "حذف بک‌آپ"}</button>
+                </div>
+                  {check && <div className="tiny" role={check.ok ? "status" : "alert"} style={{ color: check.ok ? "var(--green)" : "var(--amber)", marginTop: 4 }}>
+                    {check.counts ? `ساختار و چک‌سام سالم؛ ${Object.values(check.counts).reduce((sum, count) => sum + count, 0)} ردیف در ${Object.keys(check.counts).length} جدول. قرائت: ${check.counts.processReadings ?? 0}، گزارش: ${check.counts.reports ?? 0}، سرویس موتور: ${check.counts.motorServices ?? 0}.` : check.message}
+                  </div>}
+                </td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RecoveryBundlesPanel({ revision = 0 }: { revision?: number }) {
+  const { act, busy, toast } = useApp();
   const [bundles, setBundles] = useState<RecoveryBundle[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [verified, setVerified] = useState<Record<string, boolean>>({});
 
   const call = async (action: string, payload: Record<string, unknown> = {}) => {
     const res = await fetch("/api/actions", {
@@ -644,15 +724,16 @@ function RecoveryBundlesPanel() {
   const load = async () => {
     const result = await call("backup.bundle.files");
     setBundles((result.bundles as RecoveryBundle[]) ?? []);
+    setVerified({});
     setLoaded(true);
   };
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
-    // فقط یک‌بار هنگام بازشدن پنل
+    // با هر بک‌آپ کامل، فهرست همین‌جا تازه می‌شود.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [revision]);
 
   return (
     <div style={{ margin: "12px 0" }}>
@@ -666,12 +747,12 @@ function RecoveryBundlesPanel() {
         </div>
       </div>
       <div className="tiny muted" style={{ marginBottom: 6 }}>
-        پوشهٔ قابل‌انتقال شامل جدول‌های آرشیو، فایل‌های سرد و PDFهاست؛ نگه‌داری خودکار نامحدود است. با «آینهٔ بک‌آپ» آخرین بسته هم کپی می‌شود.
+        بستهٔ کامل شامل همهٔ جدول‌های ثبت‌شده (از جمله تاریخچهٔ قرائت‌ها، رکورد موتورهای اصلی، سرویس و گزارش‌ها)، جدول‌های آرشیو، فایل‌های سرد و PDF کاتالوگ‌های موجود است. PINها و رازهای ورود به مقصد منتقل نمی‌شوند و تنظیمات ورود مقصد حفظ می‌شود. برای انتقال به نصب تازه، پوشهٔ کامل بسته را زیر پوشهٔ Backups\\bundles مقصد کپی کنید؛ بعد ابتدا آزمون کنید و سپس بازیابی را بزنید. فایل‌های PDF/HTML خروجیِ گزارش، اگر لازم باشند، جداگانه نگهداری شوند.
       </div>
       {!loaded ? <div className="tiny muted">در حال خواندن بسته‌ها…</div> : !bundles.length ? <div className="empty">هنوز بستهٔ بازیابی ساخته نشده است.</div> : (
         <div className="table-wrap" style={{ maxHeight: 220 }}>
           <table className="data">
-            <thead><tr><th>بسته</th><th>حجم</th><th>سلامت</th><th></th></tr></thead>
+            <thead><tr><th>بسته</th><th>حجم</th><th>وضعیت</th><th>عملیات</th></tr></thead>
             <tbody>
               {bundles.map((bundle) => (
                 <tr key={bundle.name}>
@@ -680,23 +761,21 @@ function RecoveryBundlesPanel() {
                   <td className="tiny" style={{ color: bundle.complete ? "var(--green)" : "var(--amber)" }}>
                     {bundle.complete && bundle.warnings === 0 ? `${bundle.assets} فایل` : `نیازمند بررسی؛ ${bundle.warnings} هشدار`}
                   </td>
-                  <td>
+                  <td><div className="row" style={{ gap: 4 }}>
                     <button type="button" className="btn tiny ghost" disabled={busy} onClick={async () => {
                       const result = await call("backup.bundle.verify", { name: bundle.name });
                       const warnings = (result.warnings as string[]) ?? [];
-                      toast(result.ok ? (result.complete && warnings.length === 0 ? "بسته سالم است و checksum همهٔ محتواها درست است" : `ساختار/چک‌سام سالم؛ ${warnings.join(" | ")}`) : String(result.error ?? "بررسی بسته ناموفق بود"), result.ok && warnings.length === 0 ? "ok" : "error");
+                      const good = result.ok === true && result.complete === true && warnings.length === 0;
+                      setVerified((previous) => ({ ...previous, [bundle.name]: good }));
+                      toast(good ? `بسته سالم است؛ ${result.rows ?? bundle.rows} ردیف در ${Object.keys((result.tableCounts as object) ?? {}).length} جدول` : String(result.error ?? (warnings.length ? warnings.join(" | ") : "بسته ناقص است")), good ? "ok" : "error");
                     }}>آزمون</button>
-                    <button type="button" className="btn tiny ghost" disabled={busy} onClick={async () => {
-                      const hasWarnings = bundle.warnings > 0;
-                      const text = !hasWarnings
-                        ? `داده‌های جاری با «${bundle.name}» جایگزین شوند؟ پیش از بازیابی یک بستهٔ ایمنی ساخته می‌شود.`
-                        : `این بسته ${bundle.warnings} هشدار دربارهٔ PDF یا فایل آرشیو سرد دارد. بازیابی ممکن است این فایل‌های جانبی را ناقص برگرداند؛ ادامه می‌دهید؟`;
-                      if (!confirm(text)) return;
-                      await act("backup.bundle.restore", { name: bundle.name, allowIncomplete: hasWarnings });
-                      await load();
-                      await refresh();
-                    }}>بازیابی</button>
-                  </td>
+                    <button type="button" className="btn tiny danger" disabled={busy || !verified[bundle.name] || !bundle.complete || bundle.warnings > 0} onClick={async () => {
+                      if (!window.confirm(`هشدار: داده‌های فعلی این برنامه با ${bundle.rows} ردیف از بستهٔ ${bundle.name} جایگزین می‌شود. ابتدا از همهٔ کاربران دیگر بخواهید خارج شوند و از یک کپی مستقل از بسته مطمئن شوید. ادامه می‌دهید؟`)) return;
+                      if (!window.confirm("تأیید نهایی: پس از بررسی کامل checksum، تمام جدول‌های عملیاتی و آرشیوی جایگزین شوند؟")) return;
+                      const result = await act("backup.bundle.restore", { name: bundle.name, confirm: "RESTORE_FULL_BUNDLE" });
+                      if (result !== false) { setVerified({}); await load(); }
+                    }}>بازیابی کامل</button>
+                  </div></td>
                 </tr>
               ))}
             </tbody>
@@ -748,14 +827,33 @@ function SecurityPanel() {
     }
   };
 
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
   useEffect(() => {
-    void load();
+    const t = window.setTimeout(() => {
+      setNowMs(Date.now());
+      void load();
+    }, 0);
+    const tick = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => {
+      window.clearTimeout(t);
+      window.clearInterval(tick);
+    };
     // فقط یک‌بار در ورود به تب ادمین
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function deleteBackup(file: string) {
+    const confirmation = window.prompt(`حذف بک‌آپ برگشت‌پذیر نیست. برای ادامه، نام دقیق فایل را وارد کنید:\n${file}`);
+    if (confirmation !== file) return;
+    const result = await call("backup.delete", { file, confirm: confirmation });
+    if (result.ok !== true) { toast(String(result.error ?? "حذف بک‌آپ انجام نشد"), "error"); return; }
+    toast(String(result.message ?? "بک‌آپ حذف شد"), "ok");
+    await load();
+  }
+
   const ago = (ts: number) => {
-    const min = Math.round((Date.now() - ts) / 60000);
+    const min = Math.max(0, Math.round((nowMs - ts) / 60000));
     if (min < 60) return `${min} دقیقه پیش`;
     const h = Math.round(min / 60);
     if (h < 24) return `${h} ساعت پیش`;
@@ -819,9 +917,7 @@ function SecurityPanel() {
       )}
 
       <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-        <button type="button" className="btn tiny primary" disabled={busy} onClick={() => void act("backup.create")}>
-          <Icon name="save" size={12} /> بک‌آپ فوری
-        </button>
+        <BackupCreateButton compact />
         <button type="button" className="btn tiny" disabled={busy} onClick={async () => { await act("data.optimize"); void load(); }}>
           <Icon name="settings" size={12} /> بهینه‌سازی دیتابیس
         </button>
@@ -873,42 +969,23 @@ function SecurityPanel() {
               <tbody>
                 {files.map((f) => (
                   <tr key={f.file}>
-                    <td className="tiny mono">{f.file.replace("pumpstation-", "")}</td>
+                    <td className="tiny mono">{f.file} <span className="chip muted">{f.kind.toUpperCase()}</span></td>
                     <td className="tiny">{(f.bytes / 1024).toFixed(0)} KB</td>
                     <td className="tiny" style={{ color: f.sha256 ? "var(--green)" : "var(--amber)" }}>{f.sha256 ? "دارد" : "ندارد"}</td>
-                    <td>
-                      <button
+                    <td><div className="row">
+                      {f.sha256 && <a className="btn tiny" href={`/api/backup-files?file=${encodeURIComponent(f.file)}`}>دریافت</a>}
+                      {f.kind === "json" && <button
                         type="button"
                         className="btn tiny ghost"
                         disabled={busy}
-                        title="آزمون بازیابی این فایل (بدون اعمال تغییر)"
+                        title="بررسی چک‌سام و ساختار فایل؛ بازیابی واقعی نیست"
                         onClick={async () => {
                           const r = await call("backup.verify", { file: f.file });
-                          toast(r.checksumOk === true ? "فایل و چک‌سام سالم است" : r.checksumPresent ? "چک‌سام فایل ناسازگار است" : "فایل چک‌سام ندارد؛ بازیابی عادی متوقف می‌شود", r.checksumOk === true ? "ok" : "error");
+                          toast(r.checksumOk === true ? "چک‌سام و ساختار JSON مطابق است؛ آزمون بازیابی واقعی انجام نشده است" : r.checksumPresent ? "چک‌سام فایل ناسازگار است" : "فایل چک‌سام ندارد؛ یکپارچگی آن از مرجع جداگانه تأیید نشده است", r.checksumOk === true ? "ok" : "error");
                         }}
-                      >
-                        آزمون
-                      </button>
-                      <button
-                        type="button"
-                        className="btn tiny ghost"
-                        disabled={busy}
-                        title="بازیابی داده‌ها از این فایل"
-                        onClick={async () => {
-                          const verification = await call("backup.verify", { file: f.file });
-                          const checksumOk = verification.checksumOk === true;
-                          const proceed = checksumOk
-                            ? confirm(`داده‌های فعلی با محتوای «${f.file}» جایگزین شود؟ یک نسخهٔ ایمنی خودکار گرفته می‌شود.`)
-                            : confirm(`هشدار: ${verification.checksumPresent ? "چک‌سام با فایل نمی‌خواند" : "فایل .sha256 ندارد"}. بازیابی اجباری ریسک دارد. فقط اگر منشأ فایل را مطمئن می‌دانید ادامه دهید. فایل «${f.file}» بازیابی شود؟`);
-                          if (!proceed) return;
-                          await act("backup.restore_file", { file: f.file, ...(!checksumOk ? { force: true } : {}) });
-                          void load();
-                          await refresh();
-                        }}
-                      >
-                        بازیابی
-                      </button>
-                    </td>
+                      >آزمون</button>}
+                      <button type="button" className="btn tiny danger" disabled={busy} onClick={() => void deleteBackup(f.file)}>حذف</button>
+                    </div></td>
                   </tr>
                 ))}
                 {!files.length && <tr><td colSpan={4} className="tiny muted">فایلی موجود نیست.</td></tr>}
@@ -925,4 +1002,32 @@ function SecurityPanel() {
       </div>
     </Panel>
   );
+}
+
+/** Keep partial-success warnings visible; a generic transient success toast is
+ * not enough when the internal copy exists but the file backup failed. */
+function BackupCreateButton({ compact = false, onCreated }: { compact?: boolean; onCreated?: () => void }) {
+  const { call, busy, refresh } = useApp();
+  const pending = useRef(false);
+  const [result, setResult] = useState<{ message: string; warning: boolean } | null>(null);
+  async function create() {
+    if (pending.current) return;
+    pending.current = true; setResult(null);
+    try {
+      const data = await call("backup.create");
+      const warning = typeof data.warning === "string" && data.warning.length > 0;
+      setResult({ message: typeof data.message === "string" ? data.message : "نتیجهٔ بک‌آپ مشخص نیست؛ وضعیت را بررسی کنید.", warning });
+      onCreated?.();
+      await refresh();
+    } catch (error) {
+      onCreated?.();
+      setResult({ warning: true, message: `نتیجهٔ بک‌آپ را بررسی کنید؛ ممکن است نسخه‌ای ساخته شده باشد. ${error instanceof Error ? error.message : "خطای نامشخص"}` });
+    } finally { pending.current = false; }
+  }
+  return <div>
+    <button type="button" className={`btn ${compact ? "tiny " : ""}primary`} disabled={busy} onClick={() => void create()}>
+      <Icon name={compact ? "save" : "download"} size={13} /> {compact ? "بک‌آپ فوری" : "بک‌آپ هم‌اکنون"}
+    </button>
+    {result && <div role={result.warning ? "alert" : "status"} className={result.warning ? "note warn-note" : "note"}>{result.message}</div>}
+  </div>;
 }

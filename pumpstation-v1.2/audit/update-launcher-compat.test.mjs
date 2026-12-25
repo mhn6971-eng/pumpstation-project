@@ -5,7 +5,8 @@ const launcher = readFileSync(new URL("../launch-pumpstation.ps1", import.meta.u
 const runner = readFileSync(new URL("../scripts/update-runner.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
-assert.equal(packageJson.version, "1.4.33", "compatibility fix is packaged in release 1.4.33");
+assert.ok(packageJson.version.split(".").map(Number).reduce((n, part) => n * 1000 + part, 0) >= 1004033,
+  "compatibility fix must remain in release 1.4.33 and later");
 assert.match(launcher, /\$updateLaunch = -not \[string\]::IsNullOrWhiteSpace\(\$env:PUMPSTATION_UPDATE_STOP_TOKEN\)/);
 assert.match(launcher, /\$updaterRequestedPort = 0[\s\S]*\[int\]::TryParse\(\[string\]\$env:PORT/,
   "the updated launcher must capture the active updater's original health-check port before replacing PORT");

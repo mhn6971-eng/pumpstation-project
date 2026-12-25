@@ -6,8 +6,8 @@ import { dailyTotals } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { ensureSeed } from "@/db/seed";
 import PrintBar from "@/components/PrintBar";
-import { APP_NAME, APP_SUBTITLE, ORG_NAME } from "@/lib/domain";
-import { monthDaysOf, operationalDay, PERSIAN_MONTHS, pad } from "@/lib/jalali";
+import PrintHeader from "@/components/PrintHeader";
+import { faDigits, monthDaysOf, operationalDay, PERSIAN_MONTHS, pad } from "@/lib/jalali";
 
 export const dynamic = "force-dynamic";
 
@@ -40,23 +40,22 @@ export default async function TotalsPage({ searchParams }: { searchParams: Promi
 
   return (
     <main className="report-page">
-      <PrintBar title={`توتال ماهانه — ${PERSIAN_MONTHS[month - 1]} ${year}`} />
+      <PrintBar title={`توتال ماهانه — ${PERSIAN_MONTHS[month - 1]} ${year}`} totalsMonth={{ year, month }} />
       <div className="report-toolbar no-print" style={{ justifyContent: "center" }}>
         <Link className="btn tiny" href={`/totals?year=${prev.y}&month=${prev.m}`}>ماه قبل</Link>
         <span className="chip accent">{PERSIAN_MONTHS[month - 1]} {year}</span>
         <Link className="btn tiny" href={`/totals?year=${next.y}&month=${next.m}`}>ماه بعد</Link>
       </div>
       <article className="print-sheet">
-        <header className="print-head">
-          <div>
-            <div className="org">{ORG_NAME}</div>
-            <div className="print-sub">{APP_NAME} — {APP_SUBTITLE}</div>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo.jpg" alt={ORG_NAME} style={{ height: 64, width: "auto" }} />
-        </header>
+        <PrintHeader
+          reportNumber={`توتال-${faDigits(pad(month))} / ${faDigits(year)} / پمپاژ`}
+          reportDate={faDigits(op.day)}
+          recipient="مدیریت محترم بهره‌برداری و نگهداری"
+          subject={`توتال ماهانه دبی (m³) — ${PERSIAN_MONTHS[month - 1]} ${faDigits(year)}`}
+        />
         <h1 className="print-title">توتال ماهانه دبی (m³) — {PERSIAN_MONTHS[month - 1]} {year}</h1>
         <div className="print-meta">
+          <span><b>شماره گزارش:</b> توتال-{faDigits(pad(month))} / {faDigits(year)} / پمپاژ</span>
           <span><b>تعداد روزهای ثبت‌شده:</b> {table.filter((t) => t.value !== null).length} از {days}</span>
           <span><b>جمع کل:</b> {sum.toLocaleString("en-US")} m³</span>
           <span><b>ثبت‌کننده:</b> {user.label}</span>

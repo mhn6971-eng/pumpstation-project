@@ -1,3 +1,4 @@
+import "./synthetic-integration-guard.mjs";
 import { addDaysToDay } from "../src/lib/jalali.ts";
 const BASE = (process.env.BASE ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 const out = [];

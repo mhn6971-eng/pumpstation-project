@@ -10,8 +10,11 @@ import {
   setSessionCookie,
   startSession,
 } from "@/lib/auth";
-import { ensureSeed } from "@/db/seed";
+import { ensureSeed, getAllSettings } from "@/db/seed";
 import { clientAgent, clientIp, loginLockRemaining, logSecurityEvent, registerLoginFailure, registerLoginSuccess } from "@/lib/security";
+import { centralSessionFor, setCentralSession } from "@/lib/central-session";
+import { peerFetch } from "@/lib/peer-fetch";
+import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 import { errorResponse, jsonResponse, requestId } from "@/lib/errors";
 import { verifyPin } from "@/lib/pin";
 import { normalizeBackupCode, verifyTotp } from "@/lib/totp";
@@ -115,11 +118,41 @@ export async function POST(request: Request) {
     const session = await startSession(user, { ip, agent });
     await setSessionCookie(session.token);
 
+    let centralConnected = false;
+    if (process.env.PUMPSTATION_NODE_ROLE === "secondary") {
+      try {
+        const cfg = await getAllSettings();
+        const target = parseConfiguredPeerAddress(cfg.system1Address || process.env.PUMPSTATION_PRIMARY_URL || "");
+        if (target) {
+          const code = String(body.totp ?? "").trim();
+          const upstream = await peerFetch(new URL("/api/auth", target), {
+            method: "POST",
+            timeoutMs: 3500,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ key, pin, ...(code ? { totp: code } : {}) }),
+            expectedFingerprint: cfg.peerTlsFingerprint,
+          });
+          if (upstream.ok) {
+            const setCookie = upstream.headers.get("set-cookie") ?? "";
+            const cookie = setCookie.split(/,(?=\s*ps_session=)/i).map((part) => part.trim()).find((part) => part.startsWith("ps_session="))?.split(";")[0];
+            if (cookie) {
+              const upData = await upstream.json() as { expiresAt?: number };
+              setCentralSession(user.key, { cookie, expiresAt: Number(upData.expiresAt) || Date.now() + 8 * 60 * 60 * 1000 });
+              centralConnected = true;
+            }
+          }
+        }
+      } catch {
+        centralConnected = Boolean(centralSessionFor(user.key));
+      }
+    }
+
     return jsonResponse(
       {
         ok: true,
         user: session.user,
         expiresAt: session.expiresAt,
+        centralConnected,
         twoFactor: Boolean(row?.totpEnabled),
         backupCodesLeft: row?.totpEnabled ? (row.totpBackupCodes ?? []).length : undefined,
       },

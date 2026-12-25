@@ -109,9 +109,9 @@ export default function Login({ roster, weekday, day }: { roster: ShiftOption[];
             {busy ? "در حال ورود…" : "ورود به سامانه"}
           </button>
 
+          <small className="designer-credit">طراح برنامه: محسن نقی‌پور</small>
         </form>
       </div>
-      <small className="designer-credit">طراح: محسن نقی‌پور</small>
     </main>
   );
 }

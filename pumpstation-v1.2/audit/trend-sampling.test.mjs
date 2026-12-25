@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { sampleTrendPoints } from '../src/lib/trend-sampling.ts';
+const all = Array.from({ length: 8000 }, (_, i) => i);
+const sample = sampleTrendPoints(all, 5000);
+assert.equal(sample.length, 5000);
+assert.equal(sample[0], 0);
+assert.equal(sample.at(-1), 7999);
+assert.ok(sample.every((x, i) => !i || x > sample[i - 1]));
+assert.deepEqual(sampleTrendPoints([1, 2, 3], 5), [1, 2, 3]);
+assert.deepEqual(sampleTrendPoints([1, 2, 3, 4], 2), [1, 4]);
+assert.throws(() => sampleTrendPoints(all, 1), RangeError);
+assert.equal(all.length, 8000, 'sampling must not modify or delete original readings');
+console.log('PASS | long-range chart samples include both ends; original data remains unchanged');

@@ -1,3 +1,4 @@
+import "./synthetic-integration-guard.mjs";
 /**
  * سناریوهای فاجعه و بازیابی (نسخه ۱.۳)
  * اجرا: node audit/audit4.mjs   (سرور روی 127.0.0.1:3000)

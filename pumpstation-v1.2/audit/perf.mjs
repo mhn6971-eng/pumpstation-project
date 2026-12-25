@@ -17,7 +17,7 @@ await time("GET /api/history 14d", () => fetch(BASE + "/api/history?scope=proces
 await time("GET /api/history 90d", () => fetch(BASE + "/api/history?scope=process&tag=PIT-002&days=90", H).then((r) => r.json()));
 await time("GET /api/history 1y motor", () => fetch(BASE + "/api/history?scope=motor&tag=M-01&param=T1&days=365", H).then((r) => r.json()));
 await time("GET /api/history 10y motor", () => fetch(BASE + "/api/history?scope=motor&tag=M-01&param=T1&days=3650", H).then((r) => r.json()));
-await time("POST write (process.set)", () => fetch(BASE + "/api/actions", { method: "POST", headers: { "Content-Type": "application/json", cookie: A }, body: JSON.stringify({ action: "process.set", payload: { tag: "PIT-001", value: 4.2, day: "1405/08/13", intervalIndex: 5 } }) }).then((r) => r.json()));
+await time("POST write (process.set)", () => fetch(BASE + "/api/actions", { method: "POST", headers: { "Content-Type": "application/json", cookie: A }, body: JSON.stringify({ action: "process.set", payload: { tag: "PIT-001", value: 4.2, day: "1405/08/13", intervalIndex: 3 } }) }).then((r) => r.json()));
 const r = await fetch(BASE + "/api/state", H).then((x) => x.json());
 console.log("state payload size:", (JSON.stringify(r).length / 1024).toFixed(0), "KB; counts:", JSON.stringify(r.counts));
 // 10 concurrent users hitting state

@@ -17,7 +17,7 @@
  * بخورد، خروجی نوشته نمی‌شود (فایل قبلی دست‌نخورده می‌ماند).
  */
 import { execFileSync, execSync } from "node:child_process";
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { extractBundle } from "./extract-code-all.mjs";
@@ -26,7 +26,7 @@ const FA_NUM = ["۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
 const SECTIONS = [
   { title: "پیکربندی و نقشهٔ پروژه", files: [
-    "package.json", "package-lock.json", "CODE-MAP_FA.md", "next.config.ts", "tsconfig.json", "eslint.config.mjs",
+    "package.json", "package-lock.json", "CODE-MAP_FA.md", "docs/AI_MAINTENANCE_GUIDE_FA.md", "docs/UPDATE_REDESIGN_FA.md", "docs/SELECTED_BACKUP_FA.md", "docs/SECOND_ROOM_DRAFT_FA.md", "next.config.ts", "tsconfig.json", "eslint.config.mjs",
     "postcss.config.mjs", "drizzle.config.json", ".env.example", ".gitignore",
   ] },
   { title: "دیتابیس و مهاجرت‌ها", files: [
@@ -39,17 +39,18 @@ const SECTIONS = [
   { title: "کتابخانهٔ منطق (src/lib)", files: [
     "src/lib/version.ts", "src/lib/errors.ts", "src/lib/types.ts", "src/lib/log.ts",
     "src/lib/dblock.ts", "src/lib/pin.ts", "src/lib/secret.ts", "src/lib/totp.ts",
-    "src/lib/auth.ts", "src/lib/sessions.ts", "src/lib/security.ts", "src/lib/audit.ts",
-    "src/lib/jalali.ts", "src/lib/domain.ts", "src/lib/state.ts", "src/lib/motor-history.ts", "src/lib/reporting.ts",
-    "src/lib/backup.ts", "src/lib/backup-validation.ts", "src/lib/backup-bundle.ts", "src/lib/mirror.ts", "src/lib/archive.ts",
-    "src/lib/roster.ts", "src/lib/manual-report.ts", "src/lib/netbind.ts", "src/lib/sqlite-cloud.ts",
-    "src/lib/bot.ts", "src/lib/zip.ts", "src/lib/update-zip.ts", "src/lib/updater.ts",
+    "src/lib/auth.ts", "src/lib/sessions.ts", "src/lib/security.ts", "src/lib/audit.ts", "src/lib/central-session.ts", "src/lib/idempotency-lock.ts", "src/lib/offline-outbox.ts", "src/lib/peer-target.ts", "src/lib/sync-protocol.ts",
+    "src/lib/jalali.ts", "src/lib/shift-calendar.ts", "src/lib/hour-format.ts", "src/lib/domain.ts", "src/lib/state.ts", "src/lib/motor-history.ts", "src/lib/reporting.ts", "src/lib/trend-sampling.ts",
+    "src/lib/backup.ts", "src/lib/backup-validation.ts", "src/lib/restore-schedule-marker.ts", "src/lib/selected-backup.ts", "src/lib/backup-bundle.ts", "src/lib/mirror.ts", "src/lib/archive.ts",
+    "src/lib/roster.ts", "src/lib/backup-file.ts", "src/lib/manual-report.ts", "src/lib/netbind.ts", "src/lib/remote-browser-status.ts", "src/lib/sqlite-cloud.ts",
+    "src/lib/bot.ts", "src/lib/channel-report.ts", "src/lib/zip.ts", "src/lib/update-zip.ts", "src/lib/updater.ts",
   ] },
   { title: "مسیرهای API (src/app/api)", files: [
-    "src/app/api/auth/route.ts", "src/app/api/actions/route.ts", "src/app/api/state/route.ts",
-    "src/app/api/history/route.ts", "src/app/api/totals/route.ts",
-    "src/app/api/backups/[id]/route.ts", "src/app/api/mirror/route.ts",
-    "src/app/api/health/route.ts", "src/app/api/export/route.ts",
+    "src/app/api/auth/route.ts", "src/app/api/actions/route.ts", "src/app/api/state/route.ts", "src/app/api/alerts/history/route.ts",
+    "src/app/api/history/route.ts", "src/app/api/totals/route.ts", "src/app/api/shift-calendar/route.ts",
+    "src/app/api/backups/[id]/route.ts", "src/app/api/backups/selected/route.ts", "src/app/api/backups/safety/route.ts", "src/app/api/mirror/route.ts",
+    "src/app/api/health/route.ts", "src/app/api/remote-browser/route.ts", "src/app/api/export/route.ts",
+    "src/app/api/sync/connect/route.ts", "src/app/api/sync/push/route.ts", "src/app/api/sync/status/route.ts",
     "src/app/api/report-archives/route.ts", "src/app/api/admin/update/route.ts",
     "src/app/api/admin/update/stop/route.ts",
   ] },
@@ -64,28 +65,50 @@ const SECTIONS = [
     "src/components/MotorVisual.tsx", "src/components/MotorDetail.tsx",
     "src/components/AuxTab.tsx", "src/components/RegistryTab.tsx", "src/components/PmTab.tsx", "src/components/ServiceForm.tsx",
     "src/components/ReportsTab.tsx", "src/components/ReportsHub.tsx", "src/components/ChartModal.tsx",
-    "src/components/PrintBar.tsx", "src/components/AlertsTab.tsx", "src/components/ProblemsTab.tsx",
-    "src/components/TrainingTab.tsx", "src/components/AdminTab.tsx",
-    "src/components/TwoFactorPanel.tsx", "src/components/MirrorPanel.tsx", "src/components/UpdatePanel.tsx",
+    "src/components/PrintBar.tsx", "src/components/PrintHeader.tsx", "src/components/AlertsTab.tsx", "src/components/ProblemsTab.tsx",
+    "src/components/TrainingTab.tsx", "src/components/TechnicalGuides.tsx", "src/components/ShiftCalendar.tsx", "src/components/BackupInspection.tsx", "src/components/AdminTab.tsx",
+    "src/components/TwoFactorPanel.tsx", "src/components/MirrorPanel.tsx", "src/components/UpdatePanel.tsx", "src/components/SyncConflictReview.tsx",
   ] },
   { title: "اسکریپت‌های عملیاتی (scripts)", files: [
     "launch-pumpstation.ps1", "launch-pumpstation.vbs",
     "scripts/init-db.mjs", "scripts/doctor.mjs",
     "scripts/mirror-backup.mjs", "scripts/pg-init.mjs", "scripts/pg-dump.mjs",
-    "scripts/pg-import-json.mjs", "scripts/serve.mjs", "scripts/bulk-import.mjs", "scripts/update-runner.mjs",
-    "scripts/generate-code-all.mjs", "scripts/extract-code-all.mjs", "scripts/test-fresh-install.mjs", "scripts/stackblitz-warning.mjs",
+    "scripts/pg-import-json.mjs", "scripts/serve.mjs", "scripts/bulk-import.mjs", "scripts/update-runner.mjs", "scripts/update-transaction-model.mjs", "scripts/update-journal.mjs", "scripts/update-stage.mjs", "scripts/update-snapshot.mjs", "scripts/update-snapshot-restore.mjs", "scripts/update-process.mjs", "scripts/update-windows-process-observer.mjs", "scripts/update-layout.mjs", "scripts/update-rc1-single-layout.mjs", "scripts/inspect-rc1-installation.mjs", "scripts/update-swap-experimental.mjs", "scripts/update-fixture-coordinator.mjs", "scripts/update-fixture-prepare.mjs", "scripts/update-fixture-activation.mjs", "scripts/update-fixture-recovery.mjs", "scripts/recovery-bundle-import.mjs", "scripts/import-recovery-cli.mjs",
+    "scripts/generate-code-all.mjs", "scripts/extract-code-all.mjs", "scripts/package-update.py", "scripts/test-fresh-install.mjs", "scripts/stackblitz-warning.mjs",
   ] },
   { title: "آزمون‌های خودکار (audit)", files: [
     "audit/audit1.mjs", "audit/audit2.mjs", "audit/audit3.mjs", "audit/audit4.mjs",
     "audit/audit5.mjs", "audit/audit6.mjs", "audit/bulk.mjs", "audit/perf.mjs", "audit/conc.mjs",
-    "audit/db-inspect.mjs", "audit/jalali.test.mjs", "audit/updater.test.mjs", "audit/update-zip.test.mjs",
-    "audit/manual-report.test.mjs", "audit/build-compat.test.mjs", "audit/update-launcher-compat.test.mjs", "audit/windows-installer.test.mjs", "audit/probe.mjs", "audit/sess.mjs", "audit/writeperf.mjs",
+    "audit/central-session.test.mjs", "audit/idempotency-lock.test.mjs", "audit/sync-pull-gate.test.mjs", "audit/sync-protocol.test.mjs", "audit/offline-outbox-crypto.test.mjs", "audit/peer-target.test.mjs", "audit/safe-test-runner.test.mjs", "audit/synthetic-integration-guard.mjs", "audit/backup-zip.test.mjs", "audit/restore-schedule-marker.test.mjs", "audit/repair-form.test.mjs",
+    "audit/db-inspect.mjs", "audit/recovery-bundle-import.test.mjs", "audit/update-rc1-single-layout.test.mjs", "audit/inspect-rc1-installation.test.mjs", "audit/update-swap-experimental.test.mjs", "audit/update-fixture-coordinator.test.mjs", "audit/update-fixture-prepare.test.mjs", "audit/update-fixture-activation.test.mjs", "audit/update-fixture-crash.test.mjs", "audit/update-fixture-recovery.test.mjs", "audit/dblock.test.mjs", "audit/jalali.test.mjs", "audit/trend-sampling.test.mjs", "audit/persistence-fixture.test.mjs", "audit/current-changes-fixture.test.mjs", "audit/surge-limits.test.mjs", "audit/bale-response.test.mjs", "audit/channel-report.test.mjs", "audit/interval-capture.test.mjs", "audit/updater.test.mjs", "audit/update-zip.test.mjs",
+    "audit/manual-report.test.mjs", "audit/backup-file.test.mjs", "audit/remote-browser-status.test.mjs", "audit/print-header.test.mjs", "audit/maintenance-guide.test.mjs", "audit/build-compat.test.mjs", "audit/update-launcher-compat.test.mjs", "audit/update-safety.test.mjs", "audit/update-disabled-fixture.test.mjs", "audit/update-transaction-model.test.mjs", "audit/update-journal.test.mjs", "audit/update-stage.test.mjs", "audit/update-snapshot.test.mjs", "audit/update-snapshot-restore.test.mjs", "audit/update-process.test.mjs", "audit/update-windows-process-observer.test.mjs", "audit/update-layout.test.mjs", "audit/windows-installer.test.mjs", "audit/probe.mjs", "audit/sess.mjs", "audit/writeperf.mjs",
     "audit/README.md",
   ] },
   { title: "استقرار و CI", files: [
-    "deploy/Caddyfile", "deploy/nginx.conf", "../.github/workflows/ci.yml",
+    "deploy/Caddyfile", "deploy/Caddyfile.station.example", "deploy/nginx.conf", "../.github/workflows/ci.yml",
   ] },
 ];
+
+// Include all source files so a newly added import cannot be omitted from the
+// generated install bundle and fail only after extraction.
+const listedSource = new Set(SECTIONS.flatMap((section) => section.files));
+function collectSourceFiles(directory) {
+  const files = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...collectSourceFiles(absolute));
+    else if (entry.isFile() && /\.(?:ts|tsx|css|json|mjs)$/.test(entry.name)) files.push(absolute.replace(/\\/g, "/"));
+  }
+  return files;
+}
+const unlistedSource = [
+  ...collectSourceFiles("src"),
+  ...collectSourceFiles("scripts"),
+  ...collectSourceFiles("audit"),
+].filter((file) => !listedSource.has(file));
+const unlistedMigrations = readdirSync("drizzle").filter((file) => file.endsWith(".sql")).map((file) => `drizzle/${file}`).filter((file) => !listedSource.has(file));
+const generatedExtras = [...unlistedSource, ...unlistedMigrations];
+if (generatedExtras.length) SECTIONS.push({ title: "فایل‌های منبع/مهاجرت افزوده‌شده (خودکار)", files: generatedExtras });
 
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 const branch = execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" }).trim();
@@ -114,8 +137,8 @@ out += "این فایل، «نسخهٔ خوانا»ی کل کد برنامه ا�
 out += "ترتیب بخش‌ها همان ترتیب منطقی خواندن پروژه است. هر فایل با خط زیر جدا می‌شود:\n";
 out += "  ── FILE: <مسیر>  (<تعداد خط>) ──\n\n";
 out += "درج نشده‌اند: node_modules، .next، .data (داده/بک‌آپ/راز)، drizzle/meta (اسنپ‌شات\n";
-out += "خودکار)، public/ (لوگو، فونت، تصویر: باینری) و اسناد که\n";
-out += "فایل‌های جداگانه دارند (docs/*.md و docs/PROMPT_FINAL_FA.txt).\n";
+out += "خودکار)، public/ (لوگو، فونت، تصویر: باینری) و بیشتر اسناد جداگانه.\n";
+out += "راهنمای اصلی دستیار docs/AI_MAINTENANCE_GUIDE_FA.md در همین فایل هم آمده است.\n";
 out += "ریشهٔ ریپو (.batهای ویندوز) بیرون از محدودهٔ این بسته است.\n\n";
 out += "فهرست فایل‌ها:\n\n";
 entries.forEach((s, i) => {
@@ -145,7 +168,7 @@ try {
     const b = readFileSync(path.join(selfDir, f), "utf8");
     if (a !== b) throw new Error(`self-test: ${f} پس از استخراج با منبع فرق دارد`);
   }
-  for (const must of ["package.json", "package-lock.json", "CODE-MAP_FA.md", "src/components/PmTab.tsx", "drizzle/0005_megger_pi.sql", "drizzle/0006_alerts_open_unique.sql", "scripts/extract-code-all.mjs", "scripts/generate-code-all.mjs"]) {
+  for (const must of ["package.json", "package-lock.json", "CODE-MAP_FA.md", "src/components/PmTab.tsx", "drizzle/0005_megger_pi.sql", "drizzle/0006_alerts_open_unique.sql", "drizzle/0008_motor_service_report_link.sql", "scripts/extract-code-all.mjs", "scripts/generate-code-all.mjs"]) {
     if (!listed.has(must)) throw new Error(`self-test: ${must} در بسته نیست`);
   }
   for (const f of ["audit/audit5.mjs", "scripts/mirror-backup.mjs", "scripts/pg-init.mjs", "scripts/pg-dump.mjs", "scripts/pg-import-json.mjs"]) {

@@ -5,9 +5,12 @@ import { reports } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { ensureSeed } from "@/db/seed";
 import PrintBar from "@/components/PrintBar";
-import { APP_NAME, APP_SUBTITLE, MOTOR_POWER_KW, ORG_NAME, pumpTagOf } from "@/lib/domain";
+import PrintHeader from "@/components/PrintHeader";
+import { APP_NAME, MOTOR_POWER_KW, ORG_NAME, pumpTagOf } from "@/lib/domain";
 import { faDigits } from "@/lib/jalali";
-import { parseManualReport } from "@/lib/manual-report";
+import { displayMotorHours, displayServiceReason } from "@/lib/hour-format";
+import { INSPECTION_ITEMS, parseManualReport, reportLines } from "@/lib/manual-report";
+import { formatReportNumber } from "@/lib/report-number";
 import { REPORT_KINDS } from "@/lib/reporting";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +19,7 @@ type Any = Record<string, unknown>;
 const v = (x: unknown) => (x === null || x === undefined || x === "" ? "—" : String(x));
 const reportTag = (tag: unknown) => pumpTagOf(String(tag ?? ""));
 const reportText = (value: unknown) => String(value ?? "").replace(/M-(0[1-8])\b/g, "P-$1");
-const kindOf = (k: string) => (k === "service" ? "در حال سرویس" : k === "ready" ? "آماده به کار" : k === "motor_service" ? "سرویس موتور" : k === "motor_overhaul" ? "سرویس اورهال" : k === "pm" ? "PM" : "گزارش سرویس");
+const kindOf = (k: string) => (k === "on" ? "روشن" : k === "off" ? "خاموش" : k === "service" ? "در حال سرویس" : k === "ready" ? "آماده به کار" : k === "motor_service" ? "سرویس موتور" : k === "motor_overhaul" ? "سرویس اورهال" : k === "pm" ? "PM" : "گزارش سرویس");
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   await ensureSeed();
@@ -26,43 +29,52 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const row = (await db.select().from(reports).where(eq(reports.id, Number(id))).limit(1))[0];
   if (!row) notFound();
   const d = row.payload as Any;
+  const letterNumber = formatReportNumber(row.id, row.day);
+  if (row.kind === "repair_request") {
+    return <main className="report-page"><PrintBar title={`${reportText(row.title)} — شماره ${letterNumber}`} reportId={row.id} /><RepairRequestForm row={row} d={d} letterNumber={letterNumber} /></main>;
+  }
   const [opShift, opMembers] = row.operators.includes(" — ") ? row.operators.split(" — ") : [row.operators || row.shiftKey, ""];
+  const letterSubject = reportText(REPORT_KINDS[row.kind] ?? row.title);
 
   return (
     <main className="report-page">
-      <PrintBar title={`${reportText(row.title)} — نسخه ${row.id}`} />
+      <PrintBar title={`${reportText(row.title)} — شماره ${letterNumber}`} reportId={row.id} />
       <article className={`print-sheet${row.kind === "pm" ? " pm-landscape" : ""}`}>
-        <header className="print-head">
-          <div>
-            <div className="org">{ORG_NAME}</div>
-            <div className="print-sub">{APP_NAME} — {APP_SUBTITLE}</div>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo.jpg" alt={ORG_NAME} style={{ height: 64, width: "auto" }} />
-        </header>
+        <PrintHeader
+          reportNumber={letterNumber}
+          reportDate={faDigits(row.day)}
+          recipient="مدیریت محترم بهره‌برداری و نگهداری"
+          subject={`${letterSubject} (${faDigits(row.day)})`}
+        />
 
         <h1 className="print-title">{REPORT_KINDS[row.kind] ?? row.title}</h1>
         <div className="print-meta">
+          <span><b>شماره نامه / گزارش:</b> {letterNumber}</span>
           <span><b>تاریخ گزارش:</b> {row.day}{d.weekday ? ` — ${String(d.weekday)}` : ""}</span>
           <span><b>شیفت / اپراتورها:</b> {row.operators}</span>
           <span><b>زمان تولید:</b> {row.createdAt}</span>
-          <span><b>شماره نسخه:</b> {row.id}</span>
         </div>
         {d.empty === true && <div className="print-stamp">گزارشی ثبت نگردیده — داده‌ای برای این تاریخ وارد نشده است</div>}
 
         {row.kind === "daily" && <Daily d={d} />}
+        {row.kind === "handover" && <Handover d={d} />}
+        {row.kind === "monthly_operations" && <MonthlyOperations d={d} />}
+        {row.kind === "motor_hours" && <MotorHours d={d} />}
+        {row.kind === "monthly_totals" && <MonthlyTotals d={d} />}
         {row.kind === "aux" && <Aux d={d} />}
         {row.kind === "motor_service" && <MotorService d={d} />}
-        {row.kind === "motor_overhaul" && <Simple rows={[["پمپ", v(d.pumpTag ?? reportTag(d.tag))], ["تاریخ اورهال", v(d.day)], ["کارکرد هنگام اورهال (ساعت HMI)", v(d.hours)], ["انجام‌دهندگان", v(d.workers)], ["شیفت ثبت‌کننده", v(d.shiftLabel)], ["شرح عملیات و قطعات", v(d.note)]]} />}
+        {row.kind === "motor_overhaul" && <Simple rows={[["پمپ", v(d.pumpTag ?? reportTag(d.tag))], ["تاریخ اورهال", v(d.day)], ["کارکرد هنگام اورهال (ساعت HMI)", displayMotorHours(d.hours)], ["انجام‌دهندگان", v(d.workers)], ["شیفت ثبت‌کننده", v(d.shiftLabel)], ["شرح عملیات و قطعات", v(d.note)]]} />}
+        {row.kind === "motor_state" && <Simple rows={[["پمپ", v(d.pumpTag ?? reportTag(d.tag))], ["تاریخ", v(d.day)], ["رویداد", d.toState === "service" ? "شروع وضعیت سرویس" : "پایان وضعیت سرویس"], ["تغییر وضعیت", `${kindOf(String(d.fromState))} ← ${kindOf(String(d.toState))}`], ["زمان ثبت", v(d.changedAt)], ["شیفت / اپراتورها", v(d.shiftLabel)], ["شرح", v(d.reason)]]} />}
         {row.kind === "megger" && <Megger d={d} />}
-        {row.kind === "oil" && <Simple rows={[["پمپ", v(reportTag(d.tag))], ["تاریخ", v(d.day)], ["ساعت کارکرد", v(d.hours)], ["یادداشت", v(d.note)]]} />}
+        {row.kind === "oil" && <Simple rows={[["پمپ", v(reportTag(d.tag))], ["تاریخ", v(d.day)], ["ساعت کارکرد", displayMotorHours(d.hours)], ["یادداشت", v(d.note)]]} />}
         {row.kind === "pm" && <Pm d={d} />}
         {row.kind === "registry" && <Registry d={d} />}
         {row.kind === "trend" && <Trend d={d} />}
+        {row.kind === "assistant_manual" && <Simple rows={[["تجهیز مرتبط", v(d.equipmentTag)], ["خلاصه", v(d.summary)], ["شرح", v(d.details)]]} />}
 
-        <table className="sign-table" style={{ marginTop: 22 }}>
+        <table className="sign-table">
           <thead><tr><th style={{ width: "33%" }}>اپراتور</th><th style={{ width: "34%" }}>سرپرست ایستگاه پمپاژ</th><th style={{ width: "33%" }}>مدیر پروژه</th></tr></thead>
-          <tbody><tr><td><div style={{ height: 30 }}></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td></td><td></td></tr></tbody>
+          <tbody><tr><td><div className="signature-space"></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td></td><td></td></tr></tbody>
         </table>
         <div className="print-foot">{ORG_NAME} — {APP_NAME} — تولیدشده توسط {row.operators}</div>
       </article>
@@ -70,8 +82,66 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   );
 }
 
+function RepairRequestForm({ row, d, letterNumber }: { row: typeof reports.$inferSelect; d: Any; letterNumber: string }) {
+  const selected = new Set(Array.isArray(d.categories) ? d.categories.map(String) : []);
+  const categories = [["mechanical", "مکانیک"], ["electrical", "برق"], ["services", "خدمات"], ["other", "سایر"]] as const;
+  const statusLabel = d.status === "closed" ? "بسته (انجام شد)" : "باز (انجام نشده)";
+  return <article className="repair-request-sheet" dir="rtl">
+    <div className="repair-request-header"><PrintHeader reportNumber={letterNumber} reportDate={faDigits(String(d.requestDate ?? row.day))} /><div className="repair-request-heading"><b>درخواست تعمیرات و خدمات فنی</b></div><div className="repair-request-meta"><span>تاریخ: <b>{v(d.requestDate)}</b></span><span>شماره: <b>{letterNumber}</b></span><span>واحد درخواست‌کننده: <b>{v(d.requestingUnit)}</b></span><span>وضعیت: <b>{statusLabel}</b></span></div></div>
+    <div className="repair-request-device">تجهیز مرتبط: <b>{reportText(String(d.equipmentTag ?? ""))} — {v(d.equipmentName)}</b></div>
+    <div className="repair-request-grid">
+      <section className="repair-request-cell repair-request-categories"><h2>بخش موردنیاز تعمیرات</h2><div>{categories.map(([key, label]) => <div key={key} className="repair-request-choice"><span className="repair-request-box">{selected.has(key) ? "✓" : ""}</span><span>{label}{key === "other" && selected.has(key) && d.otherCategory ? `: ${v(d.otherCategory)}` : ""}</span></div>)}</div></section>
+      <section className="repair-request-cell"><h2>شرح درخواست</h2><div className="repair-request-description">{v(d.requestDescription)}</div><div className="repair-request-signature repair-request-requester-signature"><span>نام درخواست‌کننده: <b>{v(d.requesterName)}</b></span><span>تاریخ: <b>{v(d.requestDate)}</b></span><span>امضاء:</span></div></section>
+      <section className="repair-request-cell"><h2>شرح تعمیرات — تکمیل توسط واحد تعمیرات</h2><div className="repair-request-description repair-request-handwrite" aria-label="فضای خالی برای نوشتن شرح تعمیرات با خودکار" /><div className="repair-request-signature"><span>نام:</span><span>تاریخ:</span><span>امضاء:</span></div></section>
+    </div>
+    <div className="repair-request-bottom"><div>تحویل‌گیرنده:</div><div>سرپرست ایستگاه پمپاژ زیرزمینی:</div></div>
+  </article>;
+}
+
 function Simple({ rows }: { rows: [string, string][] }) {
   return <table><tbody>{rows.map(([k, val]) => <tr key={k}><th style={{ width: 160 }}>{k}</th><td>{val}</td></tr>)}</tbody></table>;
+}
+
+function MonthlyOperations({ d }: { d: Any }) {
+  const pumps = Array.isArray(d.pumpHours) ? d.pumpHours as Any[] : [];
+  const equipment = (d.equipment as Any) ?? {};
+  return <>
+    <h2>جمع ماهانهٔ کارکرد پمپ‌های اصلی — {v(d.month)}</h2>
+    <table><thead><tr><th>پمپ</th><th>موتور</th><th>کارکرد کل ماه (ساعت)</th><th>پوشش تاریخچه</th></tr></thead><tbody>
+      {pumps.map((pump, i) => <tr key={`${String(pump.pumpTag)}-${i}`}><td className="ltr">{v(pump.pumpTag)}</td><td className="ltr">{v(pump.motorTag)}</td><td className="ltr">{pump.hours === null || pump.hours === undefined ? "نامشخص" : Number(pump.hours).toLocaleString("fa-IR", { maximumFractionDigits: 2 })}</td><td>{pump.complete ? "کامل" : `${v(pump.knownDays)} از ${v(pump.monthDays)} روز`}</td></tr>)}
+    </tbody></table>
+    <h2>دبی کل ماهانه</h2><table><tbody><tr><th>جمع توتال‌های ثبت‌شدهٔ ماه</th><td>{d.monthlyFlow === null || d.monthlyFlow === undefined ? "نامشخص — توتالی برای این ماه ثبت نشده" : `${v(d.monthlyFlow)} m³`}</td></tr></tbody></table>
+    <h2>کارکرد ماهانهٔ تجهیزات جانبی (ورودی دستی)</h2>
+    <Simple rows={[["کمپرسور ۱ (ساعت)", v(equipment.compressor1)], ["کمپرسور ۲ (ساعت)", v(equipment.compressor2)], ["دیزل سولهٔ تهویه (ساعت)", v(equipment.dieselVentilation)], ["دیزل داخل تونل (ساعت)", v(equipment.dieselTunnel)]]} />
+    <p className="print-note">مقادیر پمپ‌ها و دبی از داده‌های ذخیره‌شده در برنامه گرفته شده‌اند. مقدار «نامشخص» یعنی پوشش تاریخچه برای محاسبهٔ دقیق کافی نبوده است.</p>
+  </>;
+}
+
+function MotorHours({ d }: { d: Any }) {
+  const monthly = ((d.monthly as Any[]) ?? []);
+  const daily = ((d.daily as Any[]) ?? []);
+  const stationTotal = Number(d.stationTotalHours ?? monthly.reduce((sum, item) => sum + Number(item.hours ?? 0), 0));
+  return <>
+    <h2>توتال کارکرد ماهانهٔ موتورهای اصلی — {v(d.month)}</h2>
+    <table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال ماه (ساعت)</th><th>بازهٔ محاسبه</th></tr></thead>
+      <tbody>{monthly.map((m, i) => <tr key={i}><td className="ltr">{v(m.pumpTag)}</td><td className="ltr">{v(m.tag)}</td><td className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td><td>{v(m.elapsedDays ?? m.knownDays)} از {v(m.monthDays)} روز</td></tr>)}
+        <tr><th colSpan={2}>جمع کل ایستگاه در ماه</th><td className="ltr"><b>{stationTotal.toFixed(2)} h</b></td><td>کل ۸ موتور</td></tr>
+      </tbody></table>
+    <h2>کارکرد روزانه از یکم تا آخر ماه</h2>
+    <table><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}<th>توتال روز</th></tr></thead>
+      <tbody>{daily.map((row, i) => <tr key={i}><td className="ltr">{v(row.day)}</td>{((row.motors as Any[]) ?? []).map((m, j) => <td key={j} className="ltr">{m.future || m.hours === null || m.hours === undefined ? "—" : `${Number(m.hours).toFixed(2)} h`}</td>)}<td className="ltr"><b>{row.future || row.totalHours === null || row.totalHours === undefined ? "—" : `${Number(row.totalHours).toFixed(2)} h`}</b></td></tr>)}</tbody></table>
+  </>;
+}
+
+function MonthlyTotals({ d }: { d: Any }) {
+  const rows = ((d.rows as Any[]) ?? []);
+  return <>
+    <h2>توتال ماهانه دبی (m³) — {v(d.monthLabel)}</h2>
+    <table><thead><tr><th style={{ width: 60 }}>روز</th><th>تاریخ</th><th>مقدار (m³)</th></tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}><td className="ltr">{v(r.d)}</td><td className="ltr">{v(r.day)}</td><td className="ltr"><b>{r.value === null || r.value === undefined ? "—" : Number(r.value).toLocaleString("en-US")}</b></td></tr>)}
+        <tr><th colSpan={2}>جمع کل {v(d.monthLabel)}</th><td className="ltr"><b>{Number(d.sum ?? 0).toLocaleString("en-US")} m³</b></td></tr>
+      </tbody></table>
+  </>;
 }
 
 function Daily({ d }: { d: Any }) {
@@ -80,38 +150,81 @@ function Daily({ d }: { d: Any }) {
   const motorsService = ((d.motorsService as string[]) ?? []).map(reportTag);
   const motorsOff = ((d.motorsOff as string[]) ?? []).map(reportTag);
   const manualReport = parseManualReport(String(d.note ?? ""));
-  const hasStar = process.some((p) => p.out);
+  const intervalLabels = (d.intervalLabels as string[] | undefined)
+    ?? (Array.isArray(process[0]?.byInterval) && process[0].byInterval.length === 6
+      ? ["۷ تا ۱۱", "۱۱ تا ۱۵", "۱۵ تا ۱۹", "۱۹ تا ۲۳", "۲۳ تا ۳", "۳ تا ۷"]
+      : ["۱۲:۰۰", "۱۸:۰۰", "۲۴:۰۰", "۰۶:۰۰"]);
+  const legacyValues = (p: Any): (number | null)[] => Array.isArray(p.legacyByInterval) ? p.legacyByInterval as (number | null)[] : [];
+  const hasLegacyValues = process.some((p) => legacyValues(p).some((x) => x !== null && x !== undefined));
+  const checks = manualReport.checks ?? Array.from({ length: 8 }, () => "00000000");
+  const winccHourly = Array.isArray(d.winccHourly) ? d.winccHourly as Array<{ targetId: string; hours: Record<string, number | null> }> : [];
+  const winccHourCols = Array.from({ length: 24 }, (_, i) => i + 1);
+  const formatTargetName = (targetId: string) => {
+    if (targetId === "total:TOTAL-FIT") return "TOTAL-FIT (دبی توتال)";
+    if (targetId.startsWith("process:")) return targetId.slice("process:".length);
+    if (targetId.startsWith("motor:")) {
+      const [, mTag, pKey] = targetId.split(":");
+      return `${reportTag(mTag)} / ${pKey}`;
+    }
+    return targetId;
+  };
   return (
     <>
       <h2>پارامترهای فرآیندی</h2>
       <table>
-        <thead><tr><th style={{ width: 80 }}>تگ</th><th>توضیح فارسی</th>{["۷-۱۱", "۱۱-۱۵", "۱۵-۱۹", "۱۹-۲۳", "۲۳-۳", "۳-۷"].map((h) => <th key={h} style={{ width: 54, textAlign: "center" }}>{h}</th>)}<th style={{ width: 80 }}>آخرین</th><th style={{ width: 50 }}>واحد</th></tr></thead>
+        <thead><tr><th style={{ width: 70 }}>تگ</th><th>توضیح فارسی</th>{intervalLabels.map((h) => <th key={h} style={{ width: 60, textAlign: "center" }}>ساعت {h}</th>)}<th style={{ width: 40 }}>واحد</th></tr></thead>
         <tbody>
           {process.map((p) => (
             <tr key={String(p.tag)}>
-              <td className="ltr">{v(p.tag)}</td><td>{v(p.label)}</td>
+              <td className="ltr">{v(p.tag)}</td><td>{v(p.label)}{p.out ? <span className="print-star"> *</span> : ""}</td>
               {((p.byInterval as (number | null)[]) ?? []).map((x, i) => <td key={i} className="ltr center">{x ?? "—"}</td>)}
-              <td className="ltr center"><b>{v(p.value)}</b>{p.out ? <span className="print-star"> *</span> : ""}</td><td>{v(p.unit)}</td>
+              <td>{v(p.unit)}</td>
             </tr>
           ))}
-          <tr><td className="ltr">TOTAL-FIT</td><td>توتال روزانه دبی</td><td colSpan={6}></td><td className="ltr center"><b>{v(d.total)}</b></td><td>m³</td></tr>
+          <tr><td className="ltr">TOTAL-FIT</td><td>توتال روزانه دبی</td><td colSpan={intervalLabels.length} className="ltr center"><b>{v(d.total)}</b></td><td>m³</td></tr>
         </tbody>
       </table>
-      {hasStar && <p className="print-note">* مقدار خارج از محدودهٔ ست‌پوینت؛ ثبت انجام شده و فقط برای اطلاع علامت‌گذاری شده است.</p>}
+      {hasLegacyValues && <>
+        <h2>ثبت‌های تاریخی با بازه‌های چهار ساعتهٔ قدیمی</h2>
+        <table><thead><tr><th>تگ</th><th>توضیح فارسی</th>{["۷ تا ۱۱", "۱۱ تا ۱۵", "۱۵ تا ۱۹", "۱۹ تا ۲۳", "۲۳ تا ۳", "۳ تا ۷"].map((h) => <th key={h}>ساعت {h}</th>)}</tr></thead>
+          <tbody>{process.filter((p) => legacyValues(p).some((x) => x !== null && x !== undefined)).map((p) => <tr key={`legacy-${String(p.tag)}`}><td className="ltr">{v(p.tag)}</td><td>{v(p.label)}</td>{Array.from({ length: 6 }, (_, i) => <td key={i} className="ltr center">{legacyValues(p)[i] ?? "—"}</td>)}</tr>)}</tbody>
+        </table>
+        <p className="print-note">قرائت‌های ثبت‌شده با برنامهٔ قبلی حفظ شده‌اند و در جدول جداگانه نمایش داده می‌شوند.</p>
+      </>}
+      {process.some((p) => p.out) && <p className="print-note">* آخرین مقدار ثبت‌شدهٔ این پارامتر خارج از ست‌پوینت است؛ محل ستاره به معنی خروج همهٔ ساعت‌ها نیست.</p>}
+
+      {winccHourly.length > 0 && <>
+        <h2>داده‌های ۲۴ ساعتهٔ واردشده از WinCC (ساعت ۱ تا ۲۴)</h2>
+        <table>
+          <thead><tr><th>تگ / پارامتر</th>{winccHourCols.map((h) => <th key={h} className="center ltr">{h}</th>)}</tr></thead>
+          <tbody>
+            {winccHourly.map((row) => (
+              <tr key={row.targetId}>
+                <td className="ltr small"><b>{formatTargetName(row.targetId)}</b></td>
+                {winccHourCols.map((h) => <td key={h} className="ltr center small">{row.hours?.[String(h)] ?? "—"}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>}
 
       <h2>وضعیت موتورهای اصلی</h2>
       <table><tbody>
-        <tr><th style={{ width: 160 }}>روشن</th><td className="ltr">{motorsOn.length ? motorsOn.join("، ") : "—"}</td></tr>
+        <tr><th style={{ width: 160 }}>تعداد موتورهای روشن</th><td><b>{faDigits(motorsOn.length)}</b> دستگاه{motorsOn.length ? ` — ${motorsOn.join("، ")}` : ""}</td></tr>
         <tr><th>خاموش / آماده به کار</th><td className="ltr">{motorsOff.join("، ") || "—"}</td></tr>
         <tr><th>در حال سرویس</th><td className="ltr">{motorsService.join("، ") || "—"}</td></tr>
       </tbody></table>
 
-      <h2>گزارش دستی اپراتور</h2>
-      <table><tbody>
-        <tr><th>شرح عملیات انجام‌شده</th></tr><tr><td>{v(manualReport.operations)}</td></tr>
-        <tr><th>اعلام خرابی / موارد نیازمند پیگیری</th></tr><tr><td>{v(manualReport.failures)}</td></tr>
-      </tbody></table>
+      <h2>چک‌لیست بازدید روزانهٔ پمپ‌ها</h2>
+      <p className="small">✓ یعنی بازدید انجام شده است؛ خانهٔ خالی به معنی تأیید سلامت نیست.</p>
+      <table className="inspection-print"><thead><tr><th>پمپ</th>{INSPECTION_ITEMS.map((name) => <th key={name}>{name}</th>)}</tr></thead><tbody>{checks.map((row, i) => <tr key={i}><td>P-{String(i + 1).padStart(2, "0")}</td>{INSPECTION_ITEMS.map((name, j) => <td key={name}>{row[j] === "1" ? "✓" : "—"}</td>)}</tr>)}</tbody></table>
 
+      <h2>گزارش دستی اپراتور — شرح عملیات انجام‌شده</h2>
+      <p className="print-para">{v(reportLines(manualReport.operations))}</p>
+      {manualReport.failures.trim() ? <>
+        <h2>عیب‌ها و موارد نیازمند پیگیری (سوابق پیشین)</h2>
+        <p className="print-para">{v(reportLines(manualReport.failures))}</p>
+      </> : null}
     </>
   );
 }
@@ -129,7 +242,7 @@ function Aux({ d }: { d: Any }) {
       <h2>گزارش‌های سرویس امروز</h2>
       {svc.length === 0 ? <p className="print-para">گزارشی ثبت نشده است.</p> : (
         <table><thead><tr><th style={{ width: 80 }}>تگ</th><th style={{ width: 100 }}>نوع</th><th>توضیحات</th><th style={{ width: 130 }}>زمان</th></tr></thead>
-          <tbody>{svc.map((s, i) => <tr key={i}><td className="ltr">{reportTag(s.tag)}</td><td>{kindOf(String(s.kind))}</td><td>{v(s.reason)}</td><td className="ltr small">{v(s.at)}</td></tr>)}</tbody></table>)}
+          <tbody>{svc.map((s, i) => <tr key={i}><td className="ltr">{reportTag(s.tag)}</td><td>{kindOf(String(s.kind))}</td><td>{v(displayServiceReason(s.reason, s.kind))}</td><td className="ltr small">{v(s.at)}</td></tr>)}</tbody></table>)}
     </>
   );
 }
@@ -140,14 +253,14 @@ function MotorService({ d }: { d: Any }) {
   const oil = d.oil as Any | null;
   return (
     <>
-      <Simple rows={[["پمپ", v(d.pumpTag ?? reportTag(d.tag))], ["تاریخ سرویس", v(d.day)], ["ساعت HMI هنگام سرویس", v(d.hours)], ["شیفت ثبت‌کننده", v(d.shiftLabel ?? d.workers)], ["یادداشت", v(d.note)]]} />
+      <Simple rows={[["پمپ", v(d.pumpTag ?? reportTag(d.tag))], ["تاریخ سرویس", v(d.day)], ["ساعت HMI هنگام سرویس", displayMotorHours(d.hours)], ["شیفت ثبت‌کننده", v(d.shiftLabel ?? d.workers)], ["یادداشت", v(d.note)]]} />
       <h2>قرائت ذغال‌ها (میلی‌متر)</h2>
       <table><thead><tr><th>فاز</th>{Array.from({ length: 8 }, (_, i) => <th key={i} className="center">برس {i + 1}</th>)}</tr></thead>
         <tbody>{["U", "V", "W"].map((ph) => <tr key={ph}><td className="ltr"><b>{ph}</b></td>{Array.from({ length: 8 }, (_, i) => <td key={i} className="ltr center">{brush[`${ph}${i + 1}`] ?? "—"}</td>)}</tr>)}</tbody></table>
       <h2>آخرین تست مگر</h2>
       {megger ? <Simple rows={[["تاریخ", v(megger.day)], [`استاتور U1/V1/W1 (${megger.unit || "MΩ"})`, `${v(megger.statorU)} / ${v(megger.statorV)} / ${v(megger.statorW)}`], [`رتور U1/V1/W1 (${megger.unit || "MΩ"})`, `${v(megger.rotorU)} / ${v(megger.rotorV)} / ${v(megger.rotorW)}`], ["دمای سیم‌پیچ", v(megger.windingTemp)], ["PI استاتور / رتور", (megger.piStatorU ?? megger.piStatorV ?? megger.piStatorW ?? megger.piRotor) != null ? `${v(megger.piStatorU)}/${v(megger.piStatorV)}/${v(megger.piStatorW)} | ${v(megger.piRotor)}` : v(megger.pi)], ["ولتاژ تست S/R", `${v(megger.testVoltage)} / ${v(megger.testVoltageRotor ?? megger.testVoltage)} V`]]} /> : <p className="print-para">ثبت نشده است.</p>}
       <h2>آخرین تعویض روغن پمپ</h2>
-      {oil ? <Simple rows={[["تاریخ", v(oil.day)], ["ساعت کارکرد", v(oil.hours)], ["یادداشت", v(oil.note)]]} /> : <p className="print-para">ثبت نشده است.</p>}
+      {oil ? <Simple rows={[["تاریخ", v(oil.day)], ["ساعت کارکرد", displayMotorHours(oil.hours)], ["یادداشت", v(oil.note)]]} /> : <p className="print-para">ثبت نشده است.</p>}
     </>
   );
 }
@@ -195,7 +308,7 @@ function Pm({ d }: { d: Any }) {
   };
   return (
     <div className={monthly ? "pm-print-form" : ""}>
-      <div className="pm-print-heading"><b>امور بهره‌برداری و نگهداری</b><span>طرح آبرسانی به کاشان</span><b>{pmHeading}</b><span>ایستگاه پمپاژ زیرزمینی</span></div>
+      <div className="pm-print-heading"><b>{pmHeading}</b></div>
       <table className="pm-meta"><tbody>
         <tr><th>تجهیز</th><td>{reportTag(d.tag)} — {reportText(d.name)}</td><th>مشخصات</th><td>{v(d.spec)}</td></tr>
         <tr><th>تاریخ بازدید</th><td>{v(d.day)}</td><th>تعداد دستگاه‌ها</th><td>{monthly ? "۸ موتور اصلی" : reportTag(d.tag)}</td></tr>
@@ -240,11 +353,11 @@ function Trend({ d }: { d: Any }) {
         </svg></>)}
       <h2>جدول مقادیر</h2>
       {shown.length === 0 ? <p className="print-para">داده‌ای در این بازه ثبت نشده است.</p> : (
-        <table><thead><tr><th style={{ width: 110 }}>{isCompare ? "موتور" : "تاریخ"}</th><th style={{ width: 110 }}>{isCompare ? "پارامتر" : d.grouped === "day" ? "نوع" : "بازه"}</th><th>مقدار ({v(d.unit)})</th><th style={{ width: 120 }}>شیفت / ثبت</th></tr></thead>
+        <table><thead><tr><th style={{ width: 110 }}>{isCompare ? "موتور" : "تاریخ"}</th><th style={{ width: 110 }}>{isCompare ? "پارامتر" : d.grouped === "day" ? "نوع" : "ساعت"}</th><th>مقدار ({v(d.unit)})</th><th style={{ width: 120 }}>شیفت / ثبت</th></tr></thead>
           <tbody>{shown.map((p, i) => (
             <tr key={i}>
               <td className="ltr">{isCompare ? reportTag(p.x) : v(p.day)}</td>
-              <td className="small">{isCompare ? v(d.label) : d.grouped === "day" ? "میانگین روزانه" : `بازه ${Number(p.interval) + 1}`}</td>
+              <td className="small">{isCompare ? v(d.label) : d.grouped === "day" ? "میانگین روزانه" : `ساعت ${v(p.slotLabel ?? Number(p.interval) + 1)}`}</td>
               <td className="ltr"><b>{v(p.y)}</b></td>
               <td className="small">{v(p.shift)}</td>
             </tr>
@@ -262,6 +375,97 @@ function Registry({ d }: { d: Any }) {
       <p className="print-para">محدوده: {d.scope === "all" ? "کل رجیستری" : d.scope === "category" ? `دستهٔ ${v(d.category)}` : d.scope === "single" ? "یک تجهیز" : "چند تجهیز انتخابی"} — {items.length} رکورد</p>
       <table><thead><tr><th style={{ width: 80 }}>تگ</th><th>نام</th><th>دسته</th><th>مشخصات</th><th>پلاک / قطعات</th><th>محل</th><th style={{ width: 80 }}>وضعیت</th><th style={{ width: 70 }}>آخرین PM</th></tr></thead>
         <tbody>{items.map((e) => <tr key={String(e.tag)}><td className="ltr">{reportTag(e.tag)}</td><td>{reportText(e.name)}</td><td className="small">{v(e.category)}</td><td className="small">{v(e.spec)}</td><td className="small">{[e.plate, e.partNumbers].filter(Boolean).join(" — ") || "—"}</td><td className="small">{v(e.location)}</td><td>{v(e.statusFa)}</td><td className="ltr small">{v(e.lastPm)}</td></tr>)}</tbody></table>
+    </>
+  );
+}
+
+function Handover({ d }: { d: Any }) {
+  const motorsSnapshot = Array.isArray(d.motorsSnapshot) ? d.motorsSnapshot as Any[] : [];
+  const openAlerts = Array.isArray(d.openAlerts) ? d.openAlerts as Any[] : [];
+  const resolvedToday = Array.isArray(d.resolvedTodayAlerts) ? d.resolvedTodayAlerts as Any[] : [];
+  const recentChat = Array.isArray(d.recentChat) ? d.recentChat as Any[] : [];
+  return (
+    <>
+      <h2>وضعیت پمپ‌ها و ساعات کارکرد در لحظهٔ تحویل شیفت</h2>
+      <table>
+        <thead>
+          <tr><th>پمپ</th><th>موتور</th><th>وضعیت فعلی</th><th>کارکرد کل (ساعت)</th><th>کارکرد از آخرین سرویس</th></tr>
+        </thead>
+        <tbody>
+          {motorsSnapshot.map((m, i) => (
+            <tr key={`${String(m.tag)}-${i}`}>
+              <td className="ltr"><b>{v(m.pumpTag)}</b></td>
+              <td className="ltr">{v(m.tag)}</td>
+              <td>{v(m.stateFa)}</td>
+              <td className="ltr">{Number(m.totalHours ?? 0).toLocaleString("en-US")} h</td>
+              <td className="ltr">{Number(m.hoursSinceService ?? 0).toLocaleString("en-US")} h</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>هشدارهای باز در لحظهٔ تحویل ({openAlerts.length})</h2>
+      {openAlerts.length === 0 ? (
+        <p className="print-para">در لحظهٔ تحویل شیفت هیچ هشدار بازی وجود ندارد.</p>
+      ) : (
+        <table>
+          <thead><tr><th>زمان</th><th>تگ</th><th>شدت</th><th>شرح</th><th>اقدام/تأیید</th></tr></thead>
+          <tbody>
+            {openAlerts.map((a, i) => (
+              <tr key={`${String(a.id)}-${i}`}>
+                <td className="ltr small">{v(a.at)}</td>
+                <td className="ltr">{reportTag(a.tag)}</td>
+                <td>{a.severity === "critical" ? "بحرانی" : "هشدار"}</td>
+                <td>{v(a.message)}</td>
+                <td className="small">{a.actedAt ? `اقدام: ${v(a.actedAt)}` : a.seenAt ? `دیده: ${v(a.seenAt)}` : "در انتظار پیگیری"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {resolvedToday.length > 0 && (
+        <>
+          <h2>هشدارهای برطرف‌شدهٔ امروز ({resolvedToday.length})</h2>
+          <table>
+            <thead><tr><th>تگ</th><th>شرح</th><th>زمان رفع</th></tr></thead>
+            <tbody>
+              {resolvedToday.map((a, i) => (
+                <tr key={`res-${String(a.id)}-${i}`}>
+                  <td className="ltr">{reportTag(a.tag)}</td>
+                  <td>{v(a.message)}</td>
+                  <td className="ltr small">{v(a.resolvedAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+
+      <Daily d={d} />
+
+      {recentChat.length > 0 && (
+        <>
+          <h2>خلاصهٔ مکاتبات دو سیستم در شیفت جاری</h2>
+          <table>
+            <thead><tr><th style={{ width: 95 }}>مبدأ</th><th style={{ width: 130 }}>زمان</th><th>متن پیام</th></tr></thead>
+            <tbody>
+              {recentChat.map((m, i) => (
+                <tr key={`chat-${i}`}>
+                  <td className="small">{m.fromSystem === 2 ? "سیستم ۲" : "سیستم ۱"} — {v(m.senderLabel)}</td>
+                  <td className="ltr small">{v(m.at)}</td>
+                  <td>{v(m.text)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+
+      <table className="sign-table" style={{ marginTop: 14 }}>
+        <thead><tr><th style={{ width: "50%" }}>امضای اپراتور تحویل‌دهندهٔ شیفت</th><th style={{ width: "50%" }}>امضای اپراتور تحویل‌گیرندهٔ شیفت</th></tr></thead>
+        <tbody><tr><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
+      </table>
     </>
   );
 }

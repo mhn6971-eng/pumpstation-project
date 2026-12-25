@@ -82,9 +82,14 @@ export default function ReportsTab({ initialView = "reports" }: { initialView?: 
                         <td className="mono tiny">{r.day}</td>
                         <td className="mono tiny">{r.createdAt}</td>
                         <td>
-                          <button type="button" className="btn tiny" onClick={() => window.open(`/report/${r.id}`, "_blank")}>
-                            بازکردن
-                          </button>
+                          <div className="row">
+                            <button type="button" className="btn tiny" onClick={() => window.open(`/report/${r.id}`, "_blank")}>
+                              بازکردن
+                            </button>
+                            <button type="button" className="btn tiny primary" disabled={busy} onClick={() => void act("report.send", { reportId: r.id })}>
+                              ارسال
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

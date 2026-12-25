@@ -99,7 +99,7 @@ export const PERSIAN_MONTHS = [
 
 export const WEEKDAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
 
-export const INTERVALS = [
+export const LEGACY_INTERVALS = [
   { start: 7, end: 11, label: "۷ تا ۱۱" },
   { start: 11, end: 15, label: "۱۱ تا ۱۵" },
   { start: 15, end: 19, label: "۱۵ تا ۱۹" },
@@ -107,6 +107,27 @@ export const INTERVALS = [
   { start: 23, end: 3, label: "۲۳ تا ۳" },
   { start: 3, end: 7, label: "۳ تا ۷" },
 ];
+
+export const INTERVALS = [
+  { hour: 12, label: "۱۲:۰۰" },
+  { hour: 18, label: "۱۸:۰۰" },
+  { hour: 24, label: "۲۴:۰۰" },
+  { hour: 6, label: "۰۶:۰۰" },
+];
+
+// Convert the old six 4-hour bins to the current four reporting instants by
+// selecting the legacy bin that contains each current instant. Original DB rows
+// are not rewritten; legacy-only bins 07–11 and 19–23 stay preserved but hidden.
+export const CURRENT_TO_LEGACY_INTERVAL = [1, 2, 4, 5] as const;
+export const LEGACY_TO_CURRENT_INTERVAL: readonly (number | null)[] = [null, 0, 1, null, 2, 3];
+export function currentIntervalForStored(index: number, legacy: boolean) {
+  if (!Number.isInteger(index)) return null;
+  return legacy ? LEGACY_TO_CURRENT_INTERVAL[index] ?? null : index >= 0 && index < INTERVALS.length ? index : null;
+}
+export function storedIntervalForCurrent(index: number, legacy: boolean) {
+  if (!Number.isInteger(index) || index < 0 || index >= INTERVALS.length) return null;
+  return legacy ? CURRENT_TO_LEGACY_INTERVAL[index] : index;
+}
 
 export function tehranParts(date = new Date()) {
   const fmt = new Intl.DateTimeFormat("en-US", {
@@ -143,6 +164,13 @@ export function faDigits(input: string | number) {
 }
 
 export function intervalIndexForHour(hour: number) {
+  if (hour >= 7 && hour < 18) return 0;
+  if (hour >= 18) return 1;
+  if (hour < 6) return 2;
+  return 3;
+}
+
+export function legacyIntervalIndexForHour(hour: number) {
   if (hour >= 7 && hour < 11) return 0;
   if (hour >= 11 && hour < 15) return 1;
   if (hour >= 15 && hour < 19) return 2;
@@ -152,11 +180,11 @@ export function intervalIndexForHour(hour: number) {
 }
 
 /** روز عملیاتی از ساعت ۷ صبح تا ۷ صبح روز بعد */
-export function operationalDay(now = new Date()) {
+export function operationalDay(now = new Date(), dayStartHour = 7) {
   const p = tehranParts(now);
   let dayNo = Math.floor(Date.UTC(p.gy, p.gm - 1, p.gd) / 86400000);
   let weekdayIndex = new Date(Date.UTC(p.gy, p.gm - 1, p.gd)).getUTCDay();
-  if (p.hour < 7) {
+  if (p.hour < dayStartHour) {
     dayNo -= 1;
     weekdayIndex = (weekdayIndex + 6) % 7;
   }
@@ -243,6 +271,27 @@ export function addDaysToDay(day: string, delta: number) {
   const date = new Date(Date.UTC(g.gy, g.gm - 1, g.gd) + delta * 86400000);
   const j = toJalaali(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
   return `${j.jy}/${pad(j.jm)}/${pad(j.jd)}`;
+}
+
+export function addMonthsToDay(day: string, months: number) {
+  const [jy, jm, jd] = day.split("/").map(Number);
+  const absolute = jy * 12 + (jm - 1) + months;
+  const nextJy = Math.floor(absolute / 12);
+  const nextJm = ((absolute % 12) + 12) % 12 + 1;
+  const nextJd = Math.min(jd, jalaaliMonthLength(nextJy, nextJm));
+  return `${nextJy}/${pad(nextJm)}/${pad(nextJd)}`;
+}
+
+export function addIntervalToDay(day: string, interval: number, unit: "day" | "week" | "month" | "year") {
+  if (unit === "day") return addDaysToDay(day, interval);
+  if (unit === "week") return addDaysToDay(day, interval * 7);
+  return addMonthsToDay(day, interval * (unit === "year" ? 12 : 1));
+}
+
+export function daysBetweenJalaliDays(from: string, to: string) {
+  const a = from.split("/").map(Number);
+  const b = to.split("/").map(Number);
+  return jalaaliDayNo(b[0], b[1], b[2]) - jalaaliDayNo(a[0], a[1], a[2]);
 }
 
 export function dayRangeBack(days: number, endDay: string) {

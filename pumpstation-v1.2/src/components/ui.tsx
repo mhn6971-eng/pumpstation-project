@@ -38,6 +38,7 @@ const paths: Record<string, string> = {
   plus: "M12 5v14M5 12h14",
   arrow: "M15 6l-6 6 6 6",
   download: "M12 4v10m0 0 4-4m-4 4-4-4M5 19h14",
+  upload: "M12 14V4m0 0 4 4m-4-4-4 4M5 19h14",
   database: "M12 4c4 0 7 1.2 7 2.7S16 9.4 12 9.4 5 8.2 5 6.7 8 4 12 4Zm7 2.7v10C19 18.2 16 19.4 12 19.4S5 18.2 5 16.7v-10",
   users: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 2.7-5 6-5s6 2 6 5m2-5c3 0 6 1.6 6 5",
   logout: "M15 12H4m0 0 4-4m-4 4 4 4M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6",
@@ -48,6 +49,7 @@ const paths: Record<string, string> = {
   save: "M5 4h11l3 3v13H5zM8 4v6h7V4M8 20v-6h8v6",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 4a9 9 0 0 0-.2-1.8l2-1.5-2-3.4-2.3 1a9 9 0 0 0-3.1-1.8L15 2H9l-.4 2.5a9 9 0 0 0-3.1 1.8l-2.3-1-2 3.4 2 1.5A9 9 0 0 0 3 12c0 .6.1 1.2.2 1.8l-2 1.5 2 3.4 2.3-1a9 9 0 0 0 3.1 1.8L9 22h6l.4-2.5a9 9 0 0 0 3.1-1.8l2.3 1 2-3.4-2-1.5c.1-.6.2-1.2.2-1.8Z",
   refresh: "M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4",
+  message: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V5Z",
 };
 
 export function Icon({ name, size = 15, className = "", style }: { name: keyof typeof paths | string; size?: number; className?: string; style?: CSSProperties }) {

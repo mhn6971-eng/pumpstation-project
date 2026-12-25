@@ -16,10 +16,10 @@ import { safeEqual, sign } from "@/lib/secret";
  *   • امکان پاک‌سازی دوره‌ای ردیف‌های کهنه (بدون رشد بی‌پایان)
  */
 
-/** عمر مطلق نشست: ۱۲ ساعت (هم‌تراز یک شیفت کاری) */
-export const SESSION_MS = 12 * 60 * 60 * 1000;
-/** اگر این مدت هیچ درخواستی از نشست نیاید، خودکار بسته می‌شود */
-export const IDLE_MS = 4 * 60 * 60 * 1000;
+/** نشست اتاق کنترل تا ۱ سال ماندگار است و هنگام فعالیت در سامانه تمدید خودکار می‌شود تا اپراتور با درخواست مکرر PIN روبه‌رو نشود. */
+export const SESSION_MS = 365 * 24 * 60 * 60 * 1000;
+/** مهلت بی‌فعالیتی نیز ۳۶۵ روز است؛ تا زمانی که کاربر داخل سامانه فعال است نشست منقضی نمی‌شود. */
+export const IDLE_MS = 365 * 24 * 60 * 60 * 1000;
 /** فاصلهٔ به‌روزرسانی «آخرین فعالیت» برای کم‌کردن نوشتن‌های اضافی */
 const TOUCH_MS = 60 * 1000;
 
@@ -95,7 +95,7 @@ export async function checkSession(raw: string | undefined): Promise<SessionChec
   const parsed = parseToken(raw);
   if (!parsed) return null;
   const now = Date.now();
-  if (parsed.exp <= now) return null;
+  if (parsed.exp <= now || parsed.at + SESSION_MS <= now) return null;
 
   const row = (await db.select().from(sessions).where(eq(sessions.id, parsed.sid)).limit(1))[0];
   if (!row) return null;
@@ -106,9 +106,16 @@ export async function checkSession(raw: string | undefined): Promise<SessionChec
     await revokeSession(parsed.sid, "بی‌استفاده ماندن");
     return null;
   }
-  if (now - row.lastSeenAt > TOUCH_MS) {
+  const needsRenew = row.expiresAt - now < SESSION_MS / 2;
+  if (now - row.lastSeenAt > TOUCH_MS || needsRenew) {
     try {
-      await db.update(sessions).set({ lastSeenAt: now }).where(eq(sessions.id, parsed.sid));
+      await db
+        .update(sessions)
+        .set({
+          lastSeenAt: now,
+          ...(needsRenew ? { expiresAt: now + SESSION_MS } : {}),
+        })
+        .where(eq(sessions.id, parsed.sid));
     } catch (error) {
       logEvent("warn", "sessions", "به‌روزرسانی آخرین فعالیت نشست ناموفق بود", error);
     }

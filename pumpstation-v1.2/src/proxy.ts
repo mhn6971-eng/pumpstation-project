@@ -124,7 +124,9 @@ export default function proxy(request: NextRequest) {
     // ZIP upload is the sole large-body exception; all other APIs retain the small limit.
     const isUpdateZipUpload = pathname === "/api/admin/update" && request.method === "POST" &&
       (request.headers.get("content-type") ?? "").toLowerCase().includes("multipart/form-data");
-    const bodyLimit = isUpdateZipUpload ? 110 * 1024 * 1024 : MAX_BODY_BYTES;
+    const isSelectedBackup = pathname === "/api/backups/selected" && request.method === "POST";
+    const isWinccImport = pathname === "/api/wincc-import" && request.method === "POST";
+    const bodyLimit = isUpdateZipUpload ? 110 * 1024 * 1024 : isWinccImport ? 55 * 1024 * 1024 : isSelectedBackup ? 25 * 1024 * 1024 : MAX_BODY_BYTES;
     const declared = Number(request.headers.get("content-length") ?? 0);
     if (declared > bodyLimit) {
       return NextResponse.json(

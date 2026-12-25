@@ -31,12 +31,10 @@ if (!usingPostgres && !buildPhase) requireLocalSqlite(dataDir);
  * (عامل اصلی خرابی فایل‌ها). در حالت PostgreSQL سرور خودش هم‌زمانی را مدیریت می‌کند.
  */
 if (!usingPostgres && !buildPhase && !(globalThis as { __psDbLocked?: boolean }).__psDbLocked) {
-  acquireDbLock(dataDir, { enforce: process.env.NODE_ENV === "production" });
-  (globalThis as { __psDbLocked?: boolean }).__psDbLocked = true;
-  const release = () => releaseDbLock(dataDir);
-  process.once("exit", release);
-  process.once("SIGTERM", release);
-  process.once("SIGINT", release);
+  const acquired = acquireDbLock(dataDir, { enforce: process.env.NODE_ENV === "production" });
+  (globalThis as { __psDbLocked?: boolean }).__psDbLocked = acquired;
+  // Do not unlink the lock on a signal or process-exit event. The async client
+  // must finish closing first; a crash leaves a stale lock for a later check.
 }
 
 const globalForDb = globalThis as typeof globalThis & {
@@ -93,7 +91,16 @@ export async function closeDb() {
     globalForDb.__pumpstationPool = undefined;
     return;
   }
-  if (pglite) await pglite.close();
+  if (pglite) {
+    await pglite.close();
+    // Only the process that acquired the lock may remove it, and only after
+    // PGlite reports a successful close. Failure deliberately leaves the lock.
+    if (!buildPhase && (globalThis as { __psDbLocked?: boolean }).__psDbLocked) {
+      releaseDbLock(dataDir);
+      (globalThis as { __psDbLocked?: boolean }).__psDbLocked = false;
+    }
+    globalForDb.__pumpstationPglite = undefined;
+  }
 }
 
 /** برای سازگاری با کدهای قبلی که `client.close()` را صدا می‌زنند */

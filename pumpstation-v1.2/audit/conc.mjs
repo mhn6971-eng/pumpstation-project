@@ -1,3 +1,4 @@
+import "./synthetic-integration-guard.mjs";
 const BASE = (process.env.BASE ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 const results = [];
 const check = (name, ok, detail = "") => {

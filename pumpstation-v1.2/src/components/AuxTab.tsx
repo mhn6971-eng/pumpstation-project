@@ -40,11 +40,16 @@ export default function AuxTab() {
         title="پایش تجهیزات جانبی"
         icon="gauge"
         hint="وضعیت فقط آماده به کار / در حال سرویس — با توضیحات"
-        actions={<button type="button" className="btn primary" disabled={busy} onClick={printReport}><Icon name="file" size={14} /> گزارش PDF این سربرگ</button>}
+        actions={
+          <div className="row">
+            <button type="button" className="btn" disabled={busy} onClick={() => void act("report.send", { kind: "aux", day: state.now.day })}><Icon name="bolt" size={14} /> ارسال گزارش این سربرگ</button>
+            <button type="button" className="btn primary" disabled={busy} onClick={printReport}><Icon name="file" size={14} /> گزارش PDF این سربرگ</button>
+          </div>
+        }
       >
         <div className="toolbar" style={{ marginBottom: 12 }}>
           <div className="search-wrap" style={{ maxWidth: 320 }}>
-            <input style={{ background: "#fff", color: "var(--text)", borderColor: "var(--line)" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجوی تگ، نام یا محل نصب…" />
+            <input style={{ background: "var(--panel)", color: "var(--text)", borderColor: "var(--line)" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجوی تگ، نام یا محل نصب…" />
             <span className="search-icon" style={{ color: "var(--dim)" }}><Icon name="search" size={15} /></span>
           </div>
           <div className="row" style={{ gap: 6 }}>

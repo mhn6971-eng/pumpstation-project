@@ -2,8 +2,14 @@ import { createHash } from "node:crypto";
 import { execFile as execFileCallback, spawn, spawnSync } from "node:child_process";
 import { promisify } from "node:util";
 import { createReadStream, existsSync, readFileSync } from "node:fs";
-import { appendFile, copyFile, cp, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { appendFile, copyFile, cp, mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+
+// DEFENSE IN DEPTH: the legacy updater lacks a proven Windows stop, exclusive
+// DB lease and crash recovery. No environment variable bypasses this guard.
+// It must exit before reading configuration, opening logs, or touching files.
+console.error("Legacy updater disabled: data-preserving in-place updates are not yet verified.");
+process.exit(1);
 
 const execFile = promisify(execFileCallback);
 const env = process.env;
@@ -130,18 +136,33 @@ async function launch() {
   if (!launcher || !existsSync(launcher)) throw new Error("راه‌انداز پایدار برنامه پیدا نشد؛ امکان راه‌اندازی خودکار امن نیست");
   const launchEnv = { ...env };
   for (const key of Object.keys(launchEnv)) if (key.startsWith("PS_UPDATE_")) delete launchEnv[key];
+  let command;
+  let args;
   if (launcherKind === "wscript") {
-    const proc = spawn("wscript.exe", [launcher], { cwd: path.dirname(launcher), detached: true, windowsHide: true, stdio: "ignore", env: launchEnv });
-    proc.unref();
-    return;
-  }
-  if (launcherKind === "powershell") {
+    command = "wscript.exe";
+    args = [launcher];
+  } else if (launcherKind === "powershell") {
     launchEnv.PUMPSTATION_LAUNCHER_HIDDEN = "1";
-    const proc = spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", launcher], { cwd: path.dirname(launcher), detached: true, windowsHide: true, stdio: "ignore", env: launchEnv });
-    proc.unref();
-    return;
+    command = "powershell.exe";
+    args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", launcher];
+  } else {
+    throw new Error("نوع راه‌انداز خودکار پشتیبانی نمی‌شود");
   }
-  throw new Error("نوع راه‌انداز خودکار پشتیبانی نمی‌شود");
+  await log(`Starting ${launcherKind} launcher; output follows in update log`);
+  const output = await open(logFile, "a");
+  try {
+    const proc = spawn(command, args, {
+      cwd: path.dirname(launcher), detached: true, windowsHide: true,
+      stdio: ["ignore", output.fd, output.fd], env: launchEnv,
+    });
+    await new Promise((resolve, reject) => {
+      proc.once("spawn", resolve);
+      proc.once("error", reject);
+    });
+    proc.unref();
+  } finally {
+    await output.close();
+  }
 }
 
 async function waitForHealth(expectedVersion, timeoutMs = 90_000) {
@@ -178,6 +199,24 @@ async function waitForHealth(expectedVersion, timeoutMs = 90_000) {
 }
 
 async function stopServer() {
+  // Capture the actual DB owner before requesting shutdown. An unresponsive
+  // health endpoint alone does not prove PGlite has closed its files.
+  let dbOwner;
+  try {
+    dbOwner = JSON.parse(await readFile(path.join(dbDir, ".pumpstation.lock"), "utf8")).pid;
+  } catch {
+    throw new Error("قفل مالک دیتابیس برای تأیید توقف ایمن پیدا نشد یا قابل‌خواندن نیست");
+  }
+  if (!Number.isInteger(dbOwner) || dbOwner <= 0 || dbOwner === process.pid) throw new Error("شناسهٔ مالک دیتابیس نامعتبر است");
+  const processAlive = () => {
+    try { process.kill(dbOwner, 0); return true; }
+    catch (error) {
+      if (error?.code === "ESRCH") return false;
+      // Access denied or an unknown error is not proof that the process is gone.
+      return true;
+    }
+  };
+  if (!processAlive()) throw new Error("مالک ثبت‌شدهٔ دیتابیس فعال نیست؛ توقف ایمن قابل تأیید نیست");
   const response = await fetch(`${baseUrl}/api/admin/update/stop`, {
     method: "POST",
     headers: { "x-pumpstation-update-token": token },
@@ -193,8 +232,10 @@ async function stopServer() {
     } catch { break; }
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
-  // Let any already accepted short database operation drain before taking the filesystem snapshot.
-  await new Promise((resolve) => setTimeout(resolve, 1_500));
+  // The DB owner must exit, not merely stop answering HTTP. Keep the update
+  // locked if shutdown is hung; never snapshot or restore a live PGlite tree.
+  while (processAlive() && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 300));
+  if (processAlive()) throw new Error(`پردازهٔ مالک دیتابیس (PID ${dbOwner}) هنوز فعال است؛ توقف ایمن تأیید نشد`);
   try {
     const responseAfter = await fetch(`${baseUrl}/api/health`, { cache: "no-store", signal: AbortSignal.timeout(1_000) });
     if (responseAfter.ok) throw new Error("سرور پس از درخواست توقف همچنان پاسخ می‌دهد");
@@ -324,7 +365,21 @@ async function main() {
   }
   const npmCommand = process.platform === "win32" ? process.execPath : "npm";
   const npmPrefixArgs = process.platform === "win32" ? [windowsNpmCli] : [];
-  await run(npmCommand, [...npmPrefixArgs, "ci", "--include=dev", "--no-audit", "--no-fund"], stageApp, "نصب وابستگی‌های نسخهٔ جدید");
+  // Offline-first for station PCs (Systems 1/2) that may have no internet:
+  // try npm's content-addressed cache with --offline first (honouring the
+  // optional PUMPSTATION_NPM_CACHE env var, e.g. an extracted
+  // offline-vendor/npm-cache); only if that fails, fall back to
+  // --prefer-offline which may use the network. npm ci itself always verifies
+  // the lockfile and cleans node_modules before installing, so a failed
+  // offline attempt leaves no half-installed tree for the retry.
+  const npmCacheArgs = typeof env.PUMPSTATION_NPM_CACHE === "string" && env.PUMPSTATION_NPM_CACHE.trim()
+    ? ["--cache", env.PUMPSTATION_NPM_CACHE.trim()] : [];
+  try {
+    await run(npmCommand, [...npmPrefixArgs, "ci", "--include=dev", "--offline", "--no-audit", "--no-fund", ...npmCacheArgs], stageApp, "نصب وابستگی‌های نسخهٔ جدید (آفلاین)");
+  } catch {
+    await log("Offline npm ci failed; retrying with --prefer-offline (network may be used).");
+    await run(npmCommand, [...npmPrefixArgs, "ci", "--include=dev", "--prefer-offline", "--no-audit", "--no-fund", ...npmCacheArgs], stageApp, "نصب وابستگی‌های نسخهٔ جدید");
+  }
   await run(npmCommand, [...npmPrefixArgs, "run", "build"], stageApp, "ساخت نسخهٔ جدید");
 
   await setStatus("restarting", `نسخهٔ ${expectedVersion} آماده شد؛ در حال قفل نوشتن‌های جدید و گرفتن نسخهٔ پشتیبان.`, { logPath: logFile });
@@ -374,9 +429,12 @@ async function main() {
   await clearStopToken().catch((error) => log(`WARN could not clear temporary stop token: ${error instanceof Error ? error.message : error}`));
 
   await rm(lockFile, { force: true });
-  await setStatus("complete", `به‌روزرسانی به نسخهٔ ${expectedVersion} انجام شد؛ داده‌ها حفظ و سرور دوباره راه‌اندازی شد.`, { logPath: logFile });
+  // Once writes are unlocked, never trigger DB rollback: users may already be
+  // writing new operational data. Treat status/cleanup failures as warnings.
+  await setStatus("complete", `به‌روزرسانی به نسخهٔ ${expectedVersion} انجام شد؛ داده‌ها حفظ و سرور دوباره راه‌اندازی شد.`, { logPath: logFile })
+    .catch((error) => log(`WARN update succeeded but status could not be written: ${error instanceof Error ? error.message : error}`));
   await log("Update completed and health-check passed");
-  await rm(stageRoot, { recursive: true, force: true });
+  await rm(stageRoot, { recursive: true, force: true }).catch((error) => log(`WARN stage cleanup failed: ${error instanceof Error ? error.message : error}`));
   await rm(localZip, { force: true }).catch(() => {});
 }
 
@@ -387,29 +445,39 @@ try {
   await log(`ERROR: ${message}`);
   let rollbackReady = true;
   if (appSwapped) {
-    try { await stopServer(); } catch { /* failed candidate may already be down */ }
+    try { await stopServer(); }
+    catch (stopError) {
+      // A failed request or health check does not prove the candidate is dead.
+      // Keep the data, app, backup and maintenance lock intact for inspection.
+      rollbackReady = false;
+      await log(`ROLLBACK SAFETY STOP: candidate shutdown could not be confirmed; automatic restore skipped: ${stopError instanceof Error ? stopError.message : stopError}`);
+    }
   }
-  if (migrationStarted && databaseBackedUp && !appLocalData) {
+  if (rollbackReady && migrationStarted && databaseBackedUp && !appLocalData) {
     try { await restoreDatabase(); }
     catch (rollbackError) {
       rollbackReady = false;
       await log(`DATABASE ROLLBACK ERROR: ${rollbackError instanceof Error ? rollbackError.message : rollbackError}`);
     }
   }
-  try { await restorePreviousApp(); }
-  catch (rollbackError) {
-    rollbackReady = false;
-    await log(`APPLICATION ROLLBACK ERROR: ${rollbackError instanceof Error ? rollbackError.message : rollbackError}`);
+  if (rollbackReady) {
+    try { await restorePreviousApp(); }
+    catch (rollbackError) {
+      rollbackReady = false;
+      await log(`APPLICATION ROLLBACK ERROR: ${rollbackError instanceof Error ? rollbackError.message : rollbackError}`);
+    }
   }
   if (appLocalData && existsSync(path.join(appDir, dataRelativeToApp))) switchDataRoot(path.join(appDir, dataRelativeToApp));
-  else if (appLocalData) switchDataRoot(originalDataPaths.dataRoot);
-  await rm(lockFile, { force: true }).catch(() => {});
+  else if (appLocalData && rollbackReady) switchDataRoot(originalDataPaths.dataRoot);
+  if (rollbackReady) await rm(lockFile, { force: true }).catch(() => {});
   if (serverStopped && rollbackReady) {
     try {
       await launch();
       const restoredVersion = JSON.parse(await readFile(path.join(appDir, "package.json"), "utf8")).version;
       if (await waitForHealth(restoredVersion, 90_000)) {
         await clearStopToken().catch((restartError) => log(`WARN could not clear rollback stop token: ${restartError instanceof Error ? restartError.message : restartError}`));
+      } else {
+        await log(`RESTART ERROR: restored app version ${restoredVersion} did not pass health-check`);
       }
     } catch (restartError) {
       await log(`RESTART ERROR: ${restartError instanceof Error ? restartError.message : restartError}`);
@@ -417,7 +485,10 @@ try {
   } else if (serverStopped) {
     await log("Automatic restart skipped because rollback was incomplete; inspect the diagnostic log before restarting.");
   }
-  await setStatus("failed", `به‌روزرسانی کامل نشد: ${message} نسخهٔ قبلی/پشتیبان برای بازیابی نگه داشته شد.`, { logPath: logFile });
-  await rm(stageRoot, { recursive: true, force: true }).catch(() => {});
+  const failureMessage = rollbackReady
+    ? `به‌روزرسانی کامل نشد: ${message} نسخهٔ قبلی/پشتیبان برای بازیابی نگه داشته شد.`
+    : `به‌روزرسانی کامل نشد: ${message} توقف امن یا بازگشت تأیید نشد؛ قفل نگهداشت، نسخهٔ قبلی و پشتیبان حفظ شدند. پیش از راه‌اندازی یا بازیابی، لاگ بررسی شود.`;
+  await setStatus("failed", failureMessage, { logPath: logFile });
+  if (rollbackReady) await rm(stageRoot, { recursive: true, force: true }).catch(() => {});
   process.exitCode = 1;
 }

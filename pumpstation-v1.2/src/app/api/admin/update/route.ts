@@ -119,13 +119,9 @@ function active(status: UpdateStatus) {
 }
 
 function checkRuntime() {
-  if (!enabled()) return "این نصب راه‌انداز پایدار ندارد؛ به‌روزرسانی ZIP در این شیوهٔ اجرا فعال نیست.";
-  if ((process.env.DATABASE_URL ?? "").trim()) return "به‌روزرسانی خودکار فقط برای پایگاه‌دادهٔ محلی PGlite فعال است؛ PostgreSQL سروری تغییر داده نشد.";
-  const kind = process.env.PUMPSTATION_LAUNCHER_KIND;
-  if (kind !== "wscript" && kind !== "powershell") return "نوع راه‌انداز نصب‌شده پشتیبانی نمی‌شود.";
-  if (!existsSync(process.env.PUMPSTATION_LAUNCHER ?? "")) return "فایل راه‌انداز پایدار پیدا نشد.";
-  if (!existsSync(path.join(appDir(), "package.json"))) return "پوشهٔ برنامهٔ فعال پیدا نشد.";
-  return "";
+  // The legacy updater cannot prove exclusive ownership or crash recovery.
+  // Fail closed for every configuration; no environment variable enables it.
+  return "به‌روزرسانی غیرفعال است تا حفاظت داده و توقف امن در ویندوز تکمیل و آزموده شود.";
 }
 
 declare global {
@@ -172,7 +168,7 @@ async function refreshProductionShortcutOnce() {
 export async function GET() {
   const user = await adminOnly();
   if (isDenied(user)) return user;
-  await refreshProductionShortcutOnce();
+  // Merely viewing a disabled updater must not rewrite the launcher/shortcuts.
   const currentVersion = currentAppVersion();
   return NextResponse.json({
     ok: true,
@@ -372,6 +368,8 @@ export async function POST(request: Request) {
 export async function DELETE() {
   const user = await adminOnly();
   if (isDenied(user)) return user;
+  const unavailable = checkRuntime();
+  if (unavailable) return NextResponse.json({ ok: false, error: unavailable }, { status: 409 });
   const status = visibleStatus();
   if (active(status)) return NextResponse.json({ ok: false, error: "به‌روزرسانی در حال اجراست و لغو نمی‌شود." }, { status: 409 });
   if (status.phase === "staged" && status.stageId && /^[0-9a-f-]{36}$/i.test(status.stageId)) {

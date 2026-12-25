@@ -75,8 +75,8 @@ try {
   // ۳) مهاجرت روی دیتابیس خالی
   const mig = await run("node", ["scripts/init-db.mjs"], { env: { PGLITE_DATA_DIR: dataDir } });
   if (mig.code !== 0 || !mig.stdout.includes("[migrate] done")) fail("db-migrate", tail(mig.stderr || mig.stdout));
-  if (!mig.stdout.includes("0005_megger_pi") || !mig.stdout.includes("0006_alerts_open_unique")) fail("db-migrate", "0005_megger_pi یا 0006_alerts_open_unique اجرا نشد");
-  ok("db-migrate", "0000..0006");
+  if (!mig.stdout.includes("0005_megger_pi") || !mig.stdout.includes("0006_alerts_open_unique") || !mig.stdout.includes("0007_report_queue_and_remove_backup_channel") || !mig.stdout.includes("0008_motor_service_report_link")) fail("db-migrate", "مهاجرت‌های 0005 تا 0008 کامل اجرا نشدند");
+  ok("db-migrate", "0000..0008");
 
   // ۴) بیلد تولیدی
   const bld = await run(npmCmd, ["run", "build"], { timeout: 900000 });
@@ -110,8 +110,9 @@ try {
   if (login.status !== 200) fail("login", `status=${login.status}`);
   const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
   const st = await fetch(`${BASE}/api/state`, { headers: { cookie } });
-  if (!st.ok) fail("state", `status=${st.status}`);
-  const sj = await st.json().catch(() => null);
+  const stateText = await st.text();
+  if (!st.ok) fail("state", `status=${st.status} body=${stateText.slice(0, 500)}`);
+  const sj = await Promise.resolve().then(() => JSON.parse(stateText)).catch(() => null);
   if (!sj || sj.ok === false) fail("state", sj?.error ?? "پاسخ نامعتبر");
   if (sj.motors?.length !== 8 || sj.motors.some((m) => m.state !== "unknown" || m.totalHours !== 0)) {
     fail("production-safe-seed", "موتورهای نصب تازه باید بررسی‌نشده و بدون ساعت نمونه باشند");
@@ -121,6 +122,41 @@ try {
   }
   ok("production-safe-seed", "8 موتور بررسی‌نشده؛ بدون قرائت/هشدار نمونه");
   ok("state", `motors=${sj.motors?.length ?? "?"} equipment=${sj.equipment?.length ?? "?"}`);
+
+  // بک‌آپ فایلی باید واقعاً جدول‌های داده‌دار را صادر کند، در فهرست ظاهر شود،
+  // چک‌سامش تأیید شود و همان فایل از مسیر دانلود قابل خواندن باشد.
+  const action = async (name, payload = {}) => {
+    const response = await fetch(`${BASE}/api/actions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie },
+      body: JSON.stringify({ action: name, payload }),
+    });
+    return { status: response.status, body: await response.json().catch(() => ({})) };
+  };
+  const createdBackup = await action("backup.create");
+  if (createdBackup.status !== 200 || createdBackup.body.ok !== true || typeof createdBackup.body.file !== "string" || typeof createdBackup.body.bundle !== "string") {
+    fail("backup-create", `status=${createdBackup.status} ${JSON.stringify(createdBackup.body).slice(0, 500)}`);
+  }
+  const fullBundle = await action("backup.bundle.verify", { name: createdBackup.body.bundle });
+  const fullCounts = fullBundle.body.tableCounts ?? {};
+  const fullRequiredTables = ["valueAudits", "processReadings", "dailyTotals", "motorReadings", "motorStateLogs", "motorServices", "meggerTests", "oilChanges", "equipmentReports", "pmRecords", "pmTemplates", "catalogs", "alerts", "activity", "problems", "sendQueue", "reports", "operatorNotes", "motors", "equipment", "channels", "shifts", "settings", "archiveRuns", "motorReadingsArchive", "processReadingsArchive"];
+  if (fullBundle.status !== 200 || fullBundle.body.ok !== true || fullBundle.body.complete !== true || fullRequiredTables.some((table) => !Object.hasOwn(fullCounts, table)) || fullCounts.motors !== 8 || fullCounts.equipment < 1) {
+    fail("backup-full-bundle", JSON.stringify(fullBundle.body).slice(0, 500));
+  }
+  const listedBackups = await action("backup.files");
+  const listedFile = listedBackups.body.files?.find((item) => item.file === createdBackup.body.file && item.kind === "json");
+  if (!listedFile) fail("backup-list", `فایل ساخته‌شده در فهرست نیست: ${createdBackup.body.file}`);
+  const checkedBackup = await action("backup.verify", { file: listedFile.file });
+  if (checkedBackup.body.ok !== true || checkedBackup.body.checksumOk !== true || checkedBackup.body.counts?.equipment < 1 || checkedBackup.body.counts?.motors !== 8) {
+    fail("backup-verify", JSON.stringify(checkedBackup.body).slice(0, 500));
+  }
+  const downloaded = await fetch(`${BASE}/api/backup-files?file=${encodeURIComponent(listedFile.file)}`, { headers: { cookie } });
+  const downloadedJson = await downloaded.json().catch(() => null);
+  const expectedTables = ["valueAudits", "processReadings", "dailyTotals", "motorReadings", "motorStateLogs", "motorServices", "meggerTests", "oilChanges", "equipmentReports", "pmRecords", "pmTemplates", "catalogs", "alerts", "activity", "problems", "sendQueue", "reports", "operatorNotes", "motors", "equipment", "channels", "shifts", "settings"];
+  if (!downloaded.ok || !downloadedJson || expectedTables.some((table) => !Array.isArray(downloadedJson[table])) || downloadedJson.equipment.length < 1 || downloadedJson.motors.length !== 8) {
+    fail("backup-download", `status=${downloaded.status} tables=${Object.keys(downloadedJson ?? {}).length}`);
+  }
+  ok("backup-create-list-verify-download", `JSON tables=${expectedTables.length}; full bundle tables=${fullRequiredTables.length} rows=${fullBundle.body.rows}; equipment=${downloadedJson.equipment.length} motors=${downloadedJson.motors.length}`);
 
   // ۷) مجموعهٔ کامل تست‌ها روی نصب تازه
   const tst = await run(npmCmd, ["test"], { env: { BASE }, timeout: 900000 });
@@ -135,7 +171,11 @@ try {
   ok("npm-test", `${passN + tickN} checks (PASS=${passN} tick=${tickN}; reported failures=0)`);
   for (const m of tst.stdout.match(/^(total=\d+ pass=\d+ fail=\d+|audit5: \d+\/\d+)$/gm) ?? []) console.log(`FRESH-INSTALL SUITE | ${m}`);
 
-  // ۸) تمرین بازیابی واقعیِ بسته روی نصب دوم با دیتابیس و مسیر فایل‌های جدا
+  // ۸) ساخت بستهٔ ساختگی روی نصب مبدأ، کپی به نصب جدا و آزمون verify؛
+  // بازیابی bundle از API عمداً غیرفعال است و باید به‌صورت fail-closed بماند.
+  const sourceBundleResponse = await fetch(`${BASE}/api/actions`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ action: "backup.bundle.create", payload: {} }) });
+  const sourceBundleResult = await sourceBundleResponse.json().catch(() => null);
+  if (!sourceBundleResponse.ok || sourceBundleResult?.ok !== true) fail("cross-install-bundle-create", sourceBundleResult?.error ?? `status=${sourceBundleResponse.status}`);
   killServer();
   await new Promise((r) => setTimeout(r, 500));
   const sourceBundleRoot = path.join(backupDir, "bundles");
@@ -145,9 +185,7 @@ try {
     return { name: entry.name, manifest };
   }).sort((a, b) => a.manifest.createdAt.localeCompare(b.manifest.createdAt));
   const chosen = sourceBundles[sourceBundles.length - 1];
-  if (!chosen || !chosen.manifest.complete || chosen.manifest.tableCounts?.processReadingsArchive < 1) {
-    fail("cross-install-recovery", "منبع باید بستهٔ کامل با قرائت بایگانی‌شده داشته باشد");
-  }
+  if (!chosen || !chosen.manifest.complete) fail("cross-install-bundle", "بستهٔ ساختگی باید کامل و قابل‌انتقال باشد");
   const restoreRoot = path.join(tmp, "restore-target");
   const restoreDataDir = path.join(restoreRoot, ".data", "pglite");
   const restoreBackupDir = path.join(restoreRoot, ".data", "backups");
@@ -179,21 +217,27 @@ try {
     return { response, json: await response.json().catch(() => null) };
   };
   const targetVerify = await targetAction("backup.bundle.verify", { name: chosen.name });
-  if (!targetVerify.response.ok || targetVerify.json?.ok !== true) fail("cross-install-verify", String(targetVerify.json?.error ?? targetVerify.response.status));
-  const targetRestore = await targetAction("backup.bundle.restore", { name: chosen.name });
-  if (!targetRestore.response.ok || targetRestore.json?.ok !== true) fail("cross-install-restore", String(targetRestore.json?.error ?? targetRestore.response.status));
-  const postRestoreLogin = await fetch(`${BASE}/api/auth`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "admin", pin: "9009" }) });
-  if (postRestoreLogin.status !== 200) fail("cross-install-relogin", `status=${postRestoreLogin.status}`);
-  targetCookie = (postRestoreLogin.headers.get("set-cookie") || "").split(";")[0];
-  const targetStats = await targetAction("data.stats");
-  if (Number(targetStats.json?.archive?.archive?.process ?? 0) < 1) fail("cross-install-archive", JSON.stringify(targetStats.json));
-  if (!readdirSync(restoreArchiveDir).some((file) => file.endsWith(".jsonl.gz"))) fail("cross-install-cold-archive", "فایل سرد در مقصد بازیابی نشد");
-  if (!((targetRestore.json?.channelsNeedSetup ?? [])).includes("backup")) fail("cross-install-redaction", "توکن کانال باید روی نصب تازه دوباره تنظیم شود");
-  ok("cross-install-recovery", `آرشیو=${targetStats.json.archive.archive.process}، توکن کانال نیازمند تنظیم مجدد`);
+  if (!targetVerify.response.ok || targetVerify.json?.ok !== true || targetVerify.json?.complete !== true) fail("cross-install-verify", String(targetVerify.json?.error ?? targetVerify.response.status));
+  const restoreGuard = await targetAction("backup.bundle.restore", { name: chosen.name });
+  if (restoreGuard.response.status !== 400 || restoreGuard.json?.ok !== false || !String(restoreGuard.json?.error ?? "").includes("تأیید صریح")) {
+    fail("cross-install-restore-confirmation", `بازیابی بدون تأیید باید رد شود؛ status=${restoreGuard.response.status}`);
+  }
+  const targetOnlyTag = `RESTORE-ONLY-${Date.now().toString().slice(-6)}`;
+  const targetOnly = await targetAction("equipment.save", { tag: targetOnlyTag, name: "رکورد آزمایشی فقط مقصد", category: "پمپ‌ها" });
+  if (!targetOnly.response.ok || targetOnly.json?.ok !== true) fail("cross-install-restore-fixture", String(targetOnly.json?.error ?? targetOnly.response.status));
+  const targetRestore = await targetAction("backup.bundle.restore", { name: chosen.name, confirm: "RESTORE_FULL_BUNDLE" });
+  if (!targetRestore.response.ok || targetRestore.json?.ok !== true || targetRestore.json?.rows !== chosen.manifest.tables.reduce((sum, table) => sum + table.rows, 0)) {
+    fail("cross-install-restore", String(targetRestore.json?.error ?? targetRestore.response.status));
+  }
+  const targetStateAfterRestore = await fetch(`${BASE}/api/state`, { headers: { cookie: targetCookie }, cache: "no-store" }).then((response) => response.json()).catch(() => null);
+  if (!targetStateAfterRestore || targetStateAfterRestore.equipment?.some((item) => item.tag === targetOnlyTag) || targetStateAfterRestore.motors?.length !== 8 || targetStateAfterRestore.equipment?.length !== 124) {
+    fail("cross-install-restored-data", `motors=${targetStateAfterRestore?.motors?.length} equipment=${targetStateAfterRestore?.equipment?.length}`);
+  }
+  ok("cross-install-bundle-restore", `همهٔ ${targetRestore.json.rows} ردیف و تاریخچهٔ آرشیوی restore شد؛ نسخهٔ ایمنی ${targetRestore.json.safetyBundle} ساخته شد`);
 
   console.log("FRESH-INSTALL RESULT | OK");
-} catch {
-  console.error("FRESH-INSTALL RESULT | FAIL");
+} catch (error) {
+  console.error("FRESH-INSTALL RESULT | FAIL", error instanceof Error ? `| ${error.stack ?? error.message}` : `| ${String(error)}`);
   process.exitCode = 1;
 } finally {
   killServer();

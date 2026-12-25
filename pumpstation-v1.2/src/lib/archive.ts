@@ -4,7 +4,7 @@ import { createWriteStream } from "node:fs";
 import { mkdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { createGzip } from "node:zlib";
-import { asc, inArray, lt, sql } from "drizzle-orm";
+import { asc, desc, inArray, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { archiveRuns, motorReadings, motorReadingsArchive, processReadings, processReadingsArchive } from "@/db/schema";
 import { addDaysToDay, jalaliNow, operationalDay } from "@/lib/jalali";
@@ -101,40 +101,37 @@ export async function archiveOlderThan(years: number, shiftKey: string): Promise
 
   let sha256: string;
   try {
-    // موتور
+    // Take the same transaction-scoped lock as reading writes before selecting
+    // each chunk. Otherwise a correction between SELECT and DELETE could be
+    // lost, or a new reading could duplicate an archived cell.
     for (;;) {
-      const rows = await db
-        .select()
-        .from(motorReadings)
-        .where(lt(motorReadings.day, cutoffDay))
-        .orderBy(asc(motorReadings.id))
-        .limit(CHUNK);
-      if (!rows.length) break;
-      for (const r of rows) await w.line({ t: "motor", ...r });
-      await db.transaction(async (tx) => {
-        await tx.insert(motorReadingsArchive).values(rows.map((r) => ({ ...r, id: r.id }))).onConflictDoNothing();
+      const moved = await db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext('pumpstation-readings-archive'))`);
+        const rows = await tx.select().from(motorReadings).where(lt(motorReadings.day, cutoffDay)).orderBy(asc(motorReadings.id)).limit(CHUNK);
+        if (!rows.length) return 0;
+        for (const r of rows) await w.line({ t: "motor", ...r });
+        // A conflicting ID must abort the transaction, not silently discard
+        // the live row. Delete only after every archive insert has succeeded.
+        await tx.insert(motorReadingsArchive).values(rows.map((r) => ({ ...r, id: r.id })));
         await tx.delete(motorReadings).where(inArray(motorReadings.id, rows.map((r) => r.id)));
+        return rows.length;
       });
-      motorRows += rows.length;
-      if (rows.length < CHUNK) break;
+      motorRows += moved;
+      if (moved < CHUNK) break;
     }
 
-    // فرایند
     for (;;) {
-      const rows = await db
-        .select()
-        .from(processReadings)
-        .where(lt(processReadings.day, cutoffDay))
-        .orderBy(asc(processReadings.id))
-        .limit(CHUNK);
-      if (!rows.length) break;
-      for (const r of rows) await w.line({ t: "process", ...r });
-      await db.transaction(async (tx) => {
-        await tx.insert(processReadingsArchive).values(rows.map((r) => ({ ...r, id: r.id }))).onConflictDoNothing();
+      const moved = await db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext('pumpstation-readings-archive'))`);
+        const rows = await tx.select().from(processReadings).where(lt(processReadings.day, cutoffDay)).orderBy(asc(processReadings.id)).limit(CHUNK);
+        if (!rows.length) return 0;
+        for (const r of rows) await w.line({ t: "process", ...r });
+        await tx.insert(processReadingsArchive).values(rows.map((r) => ({ ...r, id: r.id })));
         await tx.delete(processReadings).where(inArray(processReadings.id, rows.map((r) => r.id)));
+        return rows.length;
       });
-      processRows += rows.length;
-      if (rows.length < CHUNK) break;
+      processRows += moved;
+      if (moved < CHUNK) break;
     }
     sha256 = await w.close();
   } catch (error) {
@@ -186,7 +183,7 @@ export async function ensureYearlyArchive() {
   );
   if (hour < 3 || hour >= 5) return null;
   const op = operationalDay();
-  const last = (await db.select().from(archiveRuns).orderBy(asc(archiveRuns.id)).limit(1))[0];
-  if (last && last.at.slice(0, 10) === op.day) return null;
+  const last = (await db.select().from(archiveRuns).orderBy(desc(archiveRuns.id)).limit(1))[0];
+  if (last && last.at.slice(0, 4) === op.day.slice(0, 4)) return null;
   return archiveOlderThan(Number(process.env.ARCHIVE_AFTER_YEARS ?? 3), "system");
 }

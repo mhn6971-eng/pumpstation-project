@@ -5,7 +5,7 @@ import path from "node:path";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { backupMirrorRuns } from "@/db/schema";
-import { BACKUP_DIR, createInternalBackup, listFileBackups, writeFileBackup } from "./backup";
+import { BACKUP_DIR, createInternalBackup, listFileBackups, resolveBackupArtifact, writeFileBackup } from "./backup";
 import { copyLatestBundleTo } from "./backup-bundle";
 
 /**
@@ -67,22 +67,27 @@ async function mirrorLatestOnce(opts: { fresh?: boolean; actor?: string } = {}) 
   const at = new Date().toLocaleString("fa-IR", { timeZone: "Asia/Tehran" });
   const stamp = new Date().toISOString();
   let file = "";
+  let artifactPath = "";
   try {
     await ensureDir();
     if (opts.fresh) {
       const made = await writeFileBackup(`آینه ${opts.actor ?? "سیستم"}`);
+      artifactPath = made.file;
       file = path.basename(made.file);
     } else {
-      const latest = (await listFileBackups())[0];
+      const allFiles = await listFileBackups();
+      const latest = allFiles.find((item) => item.kind === "json") ?? allFiles[0];
       if (!latest) {
         const made = await writeFileBackup(`آینه ${opts.actor ?? "سیستم"}`);
+        artifactPath = made.file;
         file = path.basename(made.file);
       } else {
-        file = latest.file;
+        artifactPath = latest.file;
+        file = path.basename(latest.file);
       }
     }
 
-    const source = path.join(BACKUP_DIR, file);
+    const source = await resolveBackupArtifact(artifactPath);
     const destination = path.join(MIRROR_DIR, file);
     const info = await stat(source);
     await copyFile(/*turbopackIgnore: true*/ source, /*turbopackIgnore: true*/ destination);
@@ -116,7 +121,7 @@ async function mirrorLatestOnce(opts: { fresh?: boolean; actor?: string } = {}) 
       ok: true,
       error: "",
     });
-    return { ok: true as const, file, bytes: info.size, sha256: a, bundle: bundle?.name ?? null, bundleBytes: bundle?.bytes ?? 0, target: MIRROR_DIR, at };
+    return { ok: true as const, file, sourceFile: artifactPath, bytes: info.size, sha256: a, bundle: bundle?.name ?? null, bundleBytes: bundle?.bytes ?? 0, target: MIRROR_DIR, at };
   } catch (error) {
     const message = error instanceof Error ? error.message : "خطای نامشخص";
     await db

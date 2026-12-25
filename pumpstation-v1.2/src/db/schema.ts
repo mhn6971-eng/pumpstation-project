@@ -35,6 +35,7 @@ export const settings = pgTable("settings", {
   value: jsonb("value").$type<unknown>().notNull(),
 });
 
+
 /** رجیستری تجهیزات؛ موتورهای اصلی هم رکورد اینجا دارند (isMotor) */
 export const equipment = pgTable("equipment", {
   id: serial("id").primaryKey(),
@@ -126,6 +127,8 @@ export const motorServices = pgTable("motor_services", {
   shiftKey: text("shift_key").notNull(),
   shiftLabel: text("shift_label").default("").notNull(),
   serviceKind: text("service_kind").notNull().default("monthly"),
+  /** Direct link to the durable printable/sending report for this service record. */
+  reportId: integer("report_id").notNull().default(0),
 });
 
 /** تست مگر (مقاومت عایقی) — فقط ۴ آیتم قفل‌شده + ولتاژ تست */
@@ -264,10 +267,10 @@ export const reports = pgTable("reports", {
   payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
 });
 
-/** کانال‌های ارسال (بله/ایتا) */
+/** کانال ارسال گزارش در ایتا */
 export const channels = pgTable("channels", {
   key: text("key").primaryKey(),
-  provider: text("provider").notNull().default("bale"),
+  provider: text("provider").notNull().default("eitaa"),
   chatId: text("chat_id").notNull().default(""),
   token: text("token").notNull().default(""),
   enabled: boolean("enabled").notNull().default(false),
@@ -281,6 +284,8 @@ export const sendQueue = pgTable("send_queue", {
   status: text("status").notNull().default("pending"),
   attempts: integer("attempts").notNull().default(0),
   lastError: text("last_error").notNull().default(""),
+  /** UTC retry deadline for automatic delivery; empty means immediately eligible. */
+  nextAttemptAt: text("next_attempt_at").notNull().default(""),
   createdAt: text("created_at").notNull(),
   sentAt: text("sent_at").notNull().default(""),
   shiftKey: text("shift_key").notNull().default(""),

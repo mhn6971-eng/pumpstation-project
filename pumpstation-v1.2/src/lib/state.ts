@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   shifts,
@@ -8,6 +8,7 @@ import {
   processReadings,
   dailyTotals,
   motorReadings,
+  motorReadingsAll,
   motorServices,
   meggerTests,
   oilChanges,
@@ -26,9 +27,11 @@ import {
 } from "@/db/schema";
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { appendActivity } from "@/lib/audit";
-import { INTERVALS, jalaliNow, motorHoursAt, operationalDay } from "@/lib/jalali";
+import { INTERVALS, LEGACY_INTERVALS, currentIntervalForStored, daysBetweenJalaliDays, isValidJalaliDay, jalaliNow, motorHoursAt, operationalDay } from "@/lib/jalali";
+import { syncPeriodicMotorAlerts } from "@/lib/periodic-alerts";
+import { plannedShift } from "@/lib/shift-calendar";
 import { MOTORS, MOTOR_PARAMS, MOTOR_STATE_FA, PROCESS_PARAMS, STATUS_FA, type Severity } from "@/lib/domain";
-import type { AppState, MotorView, ProcessView } from "@/lib/types";
+import type { AppState, MotorView, PmReminderView, PmScheduleView, ProcessView, ShelvedAlertView } from "@/lib/types";
 
 type Threshold = { warnMin: number | null; warnMax: number | null; critMin: number | null; critMax: number | null };
 
@@ -56,11 +59,34 @@ export async function effectiveShift() {
     key = s.shiftOverride;
     auto = false;
   } else {
-    const op = operationalDay();
-    key = ["A", "B", "C"][((op.ordinal % 3) + 3) % 3];
+    key = plannedShift(operationalDay().day);
   }
   const row = (await db.select().from(shifts).where(eq(shifts.key, key)).limit(1))[0];
   return { key, label: row?.label ?? `شیفت ${key}`, role: row?.role ?? "operator", members: row?.members ?? [], auto };
+}
+
+// Each override is scoped to one operational day (07:00–07:00) and shift.
+// It never modifies the roster or the PIN, and previous days are retained.
+export async function withTemporaryMembers<T extends { key: string; members: string[] }>(shift: T, day = operationalDay().day): Promise<T> {
+  const key = `shiftMembers:${day}:${shift.key}`;
+  const row = (await db.select().from(settings).where(eq(settings.key, key)).limit(1))[0];
+  const old = row?.value;
+  const members = Array.isArray(old) && old.length && old.length <= 4 && old.every((m) => typeof m === "string" && m.trim() && m.length <= 80) ? [...old] as string[] : [...shift.members];
+  for (let slot = 0; slot < Math.min(2, shift.members.length); slot++) {
+    const record = (await db.select().from(settings).where(eq(settings.key, `shiftPerson:${day}:${shift.key}:${slot}`)).limit(1))[0]?.value as { member?: unknown; status?: unknown; replacement?: unknown } | undefined;
+    if (!record) {
+      const legacyKey = `shiftLeave:${day}:${shift.key}:${slot}:${encodeURIComponent(shift.members[slot])}`;
+      const legacy = (await db.select().from(settings).where(eq(settings.key, legacyKey)).limit(1))[0]?.value as { leave?: unknown } | undefined;
+      if (legacy?.leave === true) members[slot] = `${shift.members[slot]} (مرخصی)`;
+      continue;
+    }
+    if (record.member !== shift.members[slot]) continue;
+    if (record.status === "leave") members[slot] = `${shift.members[slot]} (مرخصی)`;
+    else if (record.status === "swap" && typeof record.replacement === "string" && record.replacement.trim()) members[slot] = record.replacement;
+    else if (record.status === "normal") members[slot] = shift.members[slot];
+  }
+  return { ...shift, members };
+
 }
 
 function latestPerParam(rows: { param: string; intervalIndex: number; value: number }[], selectedInterval: number) {
@@ -80,12 +106,22 @@ export async function buildState(input: { who: { key: string; label: string; rol
   const cfg = await getAllSettings();
   const op = operationalDay();
   const day = input.day && /^\d{4}\/\d{2}\/\d{2}$/.test(input.day) ? input.day : op.day;
-  const interval = typeof input.interval === "number" && input.interval >= 0 && input.interval <= 5 ? input.interval : op.intervalIndex;
+  const scheduleStartDay = String((cfg as unknown as { processIntervalsV2StartDay?: unknown }).processIntervalsV2StartDay ?? op.day);
+  const legacySchedule = day < scheduleStartDay;
+  // Keep one four-slot UI for every date. Legacy six-slot readings are mapped
+  // below without changing their stored rows or discarding legacy-only slots.
+  const intervalSchedule = INTERVALS;
+  const currentInterval = op.intervalIndex;
+  const liveInterval = op.intervalIndex;
+  const interval = typeof input.interval === "number" && Number.isInteger(input.interval) && input.interval >= 0 && input.interval < intervalSchedule.length
+    ? input.interval
+    : day === op.day ? currentInterval : 0;
 
-  const shift =
+  const shift = await withTemporaryMembers(
     input.who.role === "operator"
       ? { key: input.who.key, label: input.who.label, role: input.who.role, members: input.who.members, auto: false }
-      : await effectiveShift();
+      : await effectiveShift(), op.day,
+  );
   const thresholds = await getProcessThresholds();
 
   const [processRows, totalsRow, motorRowsAll, equipmentRows, noteRow, alertRows, logRows, reportRows, backupRows, problemRows, serviceRows, meggerRows, oilRows] =
@@ -105,8 +141,9 @@ export async function buildState(input: { who: { key: string; label: string; rol
       db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(80),
     ]);
 
-  const [motorStateRows, serviceLogs, auditRows, pmT, pmR, queueRows, channelRows, shiftRows, monthlyTotals] = await Promise.all([
+  const [motorStateRows, serviceLogs, auditRows, pmT, pmR, queueRows, channelRows, shiftRows, monthlyTotals, vibrationRows] = await Promise.all([
     db.select().from(motors).orderBy(motors.tag),
+    
     db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(120),
     db.select().from(valueAudits).orderBy(desc(valueAudits.id)).limit(60),
     db.select().from(pmTemplates).orderBy(pmTemplates.id),
@@ -115,26 +152,49 @@ export async function buildState(input: { who: { key: string; label: string; rol
     db.select().from(channels),
     db.select().from(shifts),
     db.select().from(dailyTotals).where(sql`${dailyTotals.day} like ${`${day.slice(0, 7)}/%`}`).orderBy(dailyTotals.day),
+    db.select().from(motorReadingsAll).where(inArray(motorReadingsAll.param, ["VIB-P-DE", "VIB-P-NDE", "VIB-M-DE", "VIB-M-NDE"])).orderBy(desc(motorReadingsAll.day)).limit(2000),
   ]);
 
+  const visibleProcessRows = legacySchedule
+    ? processRows.flatMap((row) => {
+        const mapped = currentIntervalForStored(row.intervalIndex, true);
+        return mapped === null ? [] : [{ ...row, intervalIndex: mapped }];
+      })
+    : processRows;
+  const visibleMotorRows = legacySchedule
+    ? motorRowsAll.flatMap((row) => {
+        const mapped = currentIntervalForStored(row.intervalIndex, true);
+        return mapped === null ? [] : [{ ...row, intervalIndex: mapped }];
+      })
+    : motorRowsAll;
+
   const process: ProcessView[] = PROCESS_PARAMS.map((p) => {
-    const rows = processRows.filter((r) => r.tag === p.tag);
+    const rows = visibleProcessRows.filter((r) => r.tag === p.tag);
     const exact = rows.find((r) => r.intervalIndex === interval);
     const earlier = rows.filter((r) => r.intervalIndex < interval).sort((a, b) => b.intervalIndex - a.intervalIndex)[0];
     const value = exact?.value ?? earlier?.value ?? null;
+    const otherReadings = rows.filter((r) => r.intervalIndex !== interval).map((r) => ({ intervalIndex: r.intervalIndex, value: r.value }));
+    const legacyReadings = legacySchedule
+      ? processRows.filter((r) => r.tag === p.tag && (r.intervalIndex === 0 || r.intervalIndex === 3))
+          .map((r) => ({ intervalLabel: LEGACY_INTERVALS[r.intervalIndex].label, value: r.value }))
+      : [];
     const t = thresholds[p.tag] ?? { warnMin: null, warnMax: null, critMin: null, critMax: null };
-    return { tag: p.tag, label: p.label, unit: p.unit, value, ...t, out: thresholdSeverity(value, t) !== "ok" };
+    return { tag: p.tag, label: p.label, unit: p.unit, value, exactValue: exact?.value ?? null, otherReadings, legacyReadings, ...t, out: thresholdSeverity(value, t) !== "ok" };
   });
 
-  const intervals = INTERVALS.map((it, index) => {
-    const tags = new Set(processRows.filter((r) => r.intervalIndex === index).map((r) => r.tag));
-    return { index, label: it.label, filled: tags.size, total: PROCESS_PARAMS.length, current: index === op.intervalIndex };
+  const intervals = intervalSchedule.map((it, index) => {
+    const tags = new Set(visibleProcessRows.filter((r) => r.intervalIndex === index).map((r) => r.tag));
+    return { index, label: it.label, filled: tags.size, total: PROCESS_PARAMS.length, current: day === op.day && index === currentInterval };
   });
 
   const runtimeNow = Date.now();
   const motorsView: MotorView[] = MOTORS.map((m) => {
     const stateRow = motorStateRows.find((r) => r.tag === m.tag);
-    const vals = latestPerParam(motorRowsAll.filter((r) => r.tag === m.tag), interval);
+    const motorRows = visibleMotorRows.filter((r) => r.tag === m.tag);
+    const vals = latestPerParam(motorRows, interval);
+    const exactRows = motorRows.filter((r) => r.intervalIndex === interval);
+    const exactValues: Record<string, number | null> = {};
+    for (const row of exactRows) exactValues[row.param] = row.value;
     const values: Record<string, number | null> = {};
     for (const p of MOTOR_PARAMS) values[p.key] = vals[p.key] ?? null;
     const num = (keys: string[]) => keys.map((k) => values[k]).filter((v): v is number => typeof v === "number");
@@ -186,12 +246,65 @@ export async function buildState(input: { who: { key: string; label: string; rol
       severity,
       alerts: motorAlerts,
       values,
+      exactValues,
       lastServiceDay: lastService?.day ?? "—",
       lastServiceWorkers: lastService?.workers ?? "—",
       lastMeggerDay: meggerRows.find((x) => x.tag === m.tag)?.day ?? "—",
+      lastVibrationDay: vibrationRows.find((x) => x.tag === m.tag)?.day ?? "—",
       lastOilDay: oilRows.find((x) => x.tag === m.tag)?.day ?? "—",
     };
   });
+
+  const alertsSynced = await syncPeriodicMotorAlerts({
+    motors: motorsView,
+    opDay: op.day,
+    meggerIntervalMonths: cfg.meggerIntervalMonths,
+    shiftKey: shift.key,
+  });
+  const finalAlertRows = alertsSynced
+    ? await db.select().from(alerts).where(eq(alerts.resolvedAt, "")).orderBy(desc(alerts.id)).limit(200)
+    : alertRows;
+
+  const rawShelved = (cfg as unknown as { shelvedAlerts?: Record<string, { untilMs?: unknown; untilAt?: unknown; reason?: unknown; by?: unknown; shelvedAt?: unknown }> }).shelvedAlerts ?? {};
+  const nowShelveMs = Date.now();
+  const shelvedAlerts: ShelvedAlertView[] = [];
+  const shelvedIdSet = new Set<number>();
+  for (const row of finalAlertRows) {
+    const entry = rawShelved[String(row.id)];
+    if (!entry || typeof entry.untilMs !== "number" || entry.untilMs <= nowShelveMs || row.actedAt || row.resolvedAt) continue;
+    shelvedIdSet.add(row.id);
+    shelvedAlerts.push({
+      id: row.id,
+      tag: row.tag,
+      param: row.param,
+      severity: (row.severity as Severity) ?? "warning",
+      message: row.message,
+      at: row.at,
+      untilMs: entry.untilMs,
+      untilAt: typeof entry.untilAt === "string" ? entry.untilAt : "",
+      reason: typeof entry.reason === "string" ? entry.reason : "",
+      by: typeof entry.by === "string" ? entry.by : "",
+      shelvedAt: typeof entry.shelvedAt === "string" ? entry.shelvedAt : "",
+    });
+  }
+  const visibleActiveAlerts = finalAlertRows.filter((a) => !shelvedIdSet.has(a.id));
+
+  const rawPmSchedules = (cfg as unknown as { pmSchedules?: Record<string, unknown> }).pmSchedules ?? {};
+  const validPmUnits = new Set(["day", "week", "month", "year"]);
+  const pmSchedules: PmScheduleView[] = Object.entries(rawPmSchedules).flatMap(([tag, raw]) => {
+    const value = raw as Partial<PmScheduleView> | null;
+    const equipmentRow = equipmentRows.find((e) => e.tag === tag && !e.deletedAt);
+    if (!equipmentRow || !value || !Number.isInteger(value.interval) || (value.interval ?? 0) < 1 || !validPmUnits.has(String(value.unit)) || !isValidJalaliDay(String(value.nextDueDay ?? ""))) return [];
+    const remindDays = Number.isInteger(value.remindDays) ? Math.max(0, Math.min(90, value.remindDays!)) : 7;
+    return [{ tag, interval: value.interval!, unit: value.unit as PmScheduleView["unit"], nextDueDay: value.nextDueDay!, remindDays }];
+  });
+  const today = operationalDay().day;
+  const pmReminders: PmReminderView[] = pmSchedules.flatMap((schedule) => {
+    const daysUntil = daysBetweenJalaliDays(today, schedule.nextDueDay);
+    if (daysUntil > schedule.remindDays) return [];
+    const equipmentRow = equipmentRows.find((e) => e.tag === schedule.tag)!;
+    return [{ tag: schedule.tag, name: equipmentRow.name, dueDay: schedule.nextDueDay, daysUntil, status: daysUntil < 0 ? "overdue" as const : daysUntil === 0 ? "due" as const : "upcoming" as const }];
+  }).sort((a, b) => a.daysUntil - b.daysUntil);
 
   const roster = ["A", "B", "C", "admin"]
     .map((k) => shiftRows.find((s) => s.key === k))
@@ -203,13 +316,16 @@ export async function buildState(input: { who: { key: string; label: string; rol
     db.select({ count: sql<number>`count(*)::int` }).from(alerts),
     db.select({ count: sql<number>`count(*)::int` }).from(motorServices),
   ]);
+  const hiddenRows = reportRows.length ? await db.select().from(settings).where(inArray(settings.key, reportRows.map((r) => `reportHidden:${r.id}`))) : [];
+  const hiddenIds = new Set(hiddenRows.filter((r) => r.value === true).map((r) => Number(r.key.slice("reportHidden:".length))));
+  const reportViews = reportRows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, day: r.day, shiftKey: r.shiftKey, operators: r.operators, createdAt: r.createdAt }));
   const readingCount = rcRows[0]?.count ?? 0;
   const alertCount = acRows[0]?.count ?? 0;
   const serviceCount = scRows[0]?.count ?? 0;
 
   return {
     me: input.who,
-    now: { day, weekday: op.weekday, monthLabel: op.monthLabel, time: op.time, intervalLabel: INTERVALS[interval].label, intervalIndex: interval },
+    now: { day, operationalDay: op.day, weekday: op.weekday, monthLabel: op.monthLabel, time: op.time, intervalLabel: intervalSchedule[interval].label, intervalIndex: interval, currentIntervalIndex: liveInterval },
     shift,
     motors: motorsView,
     process,
@@ -233,10 +349,12 @@ export async function buildState(input: { who: { key: string; label: string; rol
       descriptionAt: e.descriptionAt,
       descriptionBy: e.descriptionBy,
     })),
-    alerts: alertRows.map((a) => ({ ...a, severity: (a.severity as Severity) ?? "warning" })),
+    alerts: visibleActiveAlerts.map((a) => ({ ...a, severity: (a.severity as Severity) ?? "warning" })),
+    shelvedAlerts,
     serviceLogs,
     activity: logRows,
-    reports: reportRows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, day: r.day, shiftKey: r.shiftKey, operators: r.operators, createdAt: r.createdAt })),
+    reports: reportViews.filter((r) => !hiddenIds.has(r.id)),
+    hiddenReports: input.who.role === "admin" ? reportViews.filter((r) => hiddenIds.has(r.id)) : [],
     backups: backupRows.map((b) => ({ id: b.id, label: b.label, createdAt: b.createdAt, sizeBytes: b.sizeBytes })),
     problems: problemRows.map((p) => ({ id: p.id, at: p.at, shiftKey: p.shiftKey, text: p.text })),
     note: noteRow[0]?.text ?? "",
@@ -246,6 +364,8 @@ export async function buildState(input: { who: { key: string; label: string; rol
     oils: oilRows,
     pmTemplates: pmT.map((t) => ({ id: t.id, category: t.category, name: t.name, items: t.items ?? [] })),
     pmRecords: pmR.map((r) => ({ ...r, results: r.results ?? {} })),
+    pmSchedules,
+    pmReminders,
     queue: queueRows,
     channels: channelRows.map((c) => ({ key: c.key, provider: c.provider, chatId: c.chatId, hasToken: Boolean(c.token), enabled: c.enabled })),
     monthlyTotals: monthlyTotals.map((t) => ({ day: t.day, value: t.value })),

@@ -122,6 +122,12 @@ export const SAFETY_TAGS = [
 
 export type Settings = {
   serviceInterval: number;
+  meggerIntervalMonths: 6 | 12;
+  /** آدرس امن سیستم‌ها در شبکهٔ خصوصی (IP یا HTTPS://IP:PORT) */
+  system1Address: string;
+  system2Address: string;
+  /** اثر انگشت SHA-256 گواهی TLS همتا برای اعتماد امن و خودکار */
+  peerTlsFingerprint: string;
   vibWarn: number;
   vibCrit: number;
   windingWarn: number;
@@ -135,7 +141,11 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  serviceInterval: 1500,
+  serviceInterval: 1000,
+  meggerIntervalMonths: 12,
+  system1Address: "",
+  system2Address: "",
+  peerTlsFingerprint: "",
   vibWarn: 4.5,
   vibCrit: 7.1,
   windingWarn: 80,
@@ -302,17 +312,16 @@ export function serviceTone(pct: number): "ok" | "warn" | "crit" {
 }
 
 /* ---------------------------------------------------------------------------
- * محدودهٔ فیزیکی مقادیر (H4 در گزارش بازبینی)
- * مقدار بیرون از این محدوده یعنی خطای تایپ اپراتور، نه یک اندازه‌گیری واقعی.
+ * فشارها محدودیت ورود دارند؛ برای LT بازهٔ ۰ تا ۵۰۰ فقط مرجع نمایشی است.
+ * حدود هشدار و بحرانی مستقل و قابل تنظیم‌اند.
  * ------------------------------------------------------------------------- */
 export const PROCESS_LIMITS: Record<string, [number, number]> = {
   "PIT-001": [0, 40],        // فشار تونل / مکش (bar)
   "PIT-002": [0, 40],        // فشار خط رانش (bar)
-  "PIT-003": [0, 10],        // فشار سرچ تانک ۱ (bar)
-  "PIT-004": [0, 10],        // فشار سرچ تانک ۲ (bar)
-  "FIT-001": [0, 800],       // دبی لحظه‌ای (L/s)
-  "LT-01": [0, 400],         // ارتفاع مخزن تصفیه‌خانه ۱ (cm)
-  "LT-02": [0, 400],         // ارتفاع مخزن تصفیه‌خانه ۲ (cm)
+  "PIT-003": [0, 30],        // محدودهٔ مجاز ورود فشار سرچ تانک ۱ (bar)
+  "PIT-004": [0, 30],        // محدودهٔ مجاز ورود فشار سرچ تانک ۲ (bar)
+  "LT-01": [0, 500],         // ارتفاع مخزن تصفیه‌خانه ۱ (cm)
+  "LT-02": [0, 500],         // ارتفاع مخزن تصفیه‌خانه ۲ (cm)
 };
 
 /** محدودهٔ مجاز بر اساس نوع پارامتر موتور */

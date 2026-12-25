@@ -4,7 +4,7 @@ const cookie = (r.headers.get("set-cookie") || "").split(";")[0];
 const ts = [];
 for (let i = 0; i < 10; i++) {
   const t = Date.now();
-  const res = await fetch(`${BASE}/api/actions`, { method: "POST", headers: { "Content-Type": "application/json", cookie }, body: JSON.stringify({ action: "process.set", payload: { tag: "PIT-001", value: 3 + i / 10, day: "1405/08/13", intervalIndex: 5 } }) });
+  const res = await fetch(`${BASE}/api/actions`, { method: "POST", headers: { "Content-Type": "application/json", cookie }, body: JSON.stringify({ action: "process.set", payload: { tag: "PIT-001", value: 3 + i / 10, day: "1405/08/13", intervalIndex: 3 } }) });
   const body = await res.json().catch(() => ({}));
   ts.push({ ms: Date.now() - t, status: res.status, err: body?.error });
 }

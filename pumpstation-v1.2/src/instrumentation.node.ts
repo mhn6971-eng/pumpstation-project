@@ -10,6 +10,40 @@ export async function registerNode() {
   if (process.env.NODE_ENV === "production") {
     const { ensureSeed } = await import("@/db/seed");
     await ensureSeed();
+    const runtime = globalThis as typeof globalThis & {
+      __pumpstationQueueTimer?: NodeJS.Timeout;
+      __pumpstationWinccOsTimer?: NodeJS.Timeout;
+    };
+    if (!runtime.__pumpstationQueueTimer) {
+      const runQueue = async () => {
+        try {
+          const { processPendingReports } = await import("@/lib/report-queue");
+          await processPendingReports();
+        } catch (error) {
+          await recordEvent({ level: "warn", source: "send-queue", message: "پردازش خودکار صف گزارش ناموفق بود", detail: error });
+        }
+      };
+      const timer = setInterval(() => void runQueue(), 30_000);
+      timer.unref();
+      runtime.__pumpstationQueueTimer = timer;
+      const firstRun = setTimeout(() => void runQueue(), 5_000);
+      firstRun.unref();
+    }
+    if (process.env.PUMPSTATION_NODE_ROLE !== "secondary" && !runtime.__pumpstationWinccOsTimer) {
+      const runWinccPoll = async () => {
+        try {
+          const { executeWinccOsPollBatch } = await import("@/lib/wincc-os-service");
+          await executeWinccOsPollBatch({ isAuto: true, userKey: "system", respectSchedule: true });
+        } catch (error) {
+          await recordEvent({ level: "warn", source: "wincc-os", message: "پایش خودکار پوشهٔ WinCC/OS ناموفق بود", detail: error });
+        }
+      };
+      const osTimer = setInterval(() => void runWinccPoll(), 60_000);
+      osTimer.unref();
+      runtime.__pumpstationWinccOsTimer = osTimer;
+      const firstOsRun = setTimeout(() => void runWinccPoll(), 15_000);
+      firstOsRun.unref();
+    }
   }
 
   process.on("unhandledRejection", (reason) => {
