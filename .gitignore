@@ -14,3 +14,4 @@ offline-vendor/
 # کاتالوگ PDF موتور ۱۸۰۰ کیلووات زیمنس (۴۲ مگابایت) فقط داخل ZIPهای توزیع در Google Drive نگه‌داری می‌شود، نه در Git
 pumpstation-v1.2/public/equipment-catalogs/*.pdf
 Pumpstation-App-Update-*.zip
+Pumpstation-System2-Update-*.zip
