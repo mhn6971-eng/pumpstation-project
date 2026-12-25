@@ -49,6 +49,44 @@ function Get-InstallRoot {
   return Join-Path $local 'Programs\Pumpstation'
 }
 
+function Get-ExistingInstallRoot {
+  $script:PsInstallCandidates = @()
+  function Add-PsInstallCandidate([string]$Path) {
+    try {
+      if ([string]::IsNullOrWhiteSpace($Path)) { return }
+      $full = [IO.Path]::GetFullPath($Path)
+      if ($script:PsInstallCandidates -contains $full) { return }
+      if (Test-Path -LiteralPath (Join-Path $full 'config\install.json') -PathType Leaf) { $script:PsInstallCandidates += $full }
+    } catch { }
+  }
+  Add-PsInstallCandidate $env:PUMPSTATION_HOME
+  try { Add-PsInstallCandidate (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation') } catch { }
+  try {
+    foreach ($profileDir in @(Get-ChildItem -LiteralPath 'C:\Users' -Directory -ErrorAction SilentlyContinue)) {
+      if ($profileDir.Name -in @('Public', 'Default', 'Default User', 'All Users')) { continue }
+      Add-PsInstallCandidate (Join-Path $profileDir.FullName 'AppData\Local\Programs\Pumpstation')
+    }
+  } catch { }
+  if ($env:ProgramData) { Add-PsInstallCandidate (Join-Path $env:ProgramData 'Pumpstation') }
+  $searchRoots = @()
+  try { $scriptDrive = [IO.Path]::GetPathRoot($PSScriptRoot); if ($scriptDrive) { $searchRoots += $scriptDrive } } catch { }
+  foreach ($driveRoot in @('C:\', 'D:\', 'E:\')) { if (Test-Path -LiteralPath $driveRoot) { $searchRoots += $driveRoot } }
+  foreach ($rootPath in @($searchRoots | Select-Object -Unique)) {
+    foreach ($baseName in @('Pumpstation', 'PUMPSTATION', 'Programs\Pumpstation')) {
+      $basePath = Join-Path $rootPath $baseName
+      if (-not (Test-Path -LiteralPath $basePath -PathType Container)) { continue }
+      try {
+        foreach ($found in @(Get-ChildItem -LiteralPath $basePath -Recurse -Depth 5 -Filter 'install.json' -File -ErrorAction SilentlyContinue)) {
+          if ($found.Directory.Name -eq 'config') { Add-PsInstallCandidate $found.Directory.Parent.FullName }
+        }
+      } catch { }
+    }
+  }
+  if ($script:PsInstallCandidates.Count -eq 0) { return $null }
+  if ($script:PsInstallCandidates.Count -gt 1) { Write-Host ("Found existing Pumpstation installations: {0}" -f ($script:PsInstallCandidates -join '; ')) -ForegroundColor Yellow }
+  return $script:PsInstallCandidates[0]
+}
+
 function Get-DependencyFingerprint([string]$LockFile) {
   $lockText = Get-Content -LiteralPath $LockFile -Raw
   $topVersionRegex = [regex]::new('(?m)^(\s*"version"\s*:\s*")[^"]*(")')
@@ -256,11 +294,13 @@ try {
   $targetVersion = [string]$sourcePackage.version
   if ([string]::IsNullOrWhiteSpace($targetVersion)) { throw 'Target application version could not be read.' }
 
-  $installRoot = Get-InstallRoot
-  $configPath = Join-Path $installRoot 'config\install.json'
-  if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
-    throw "Existing Pumpstation installation was not found at $configPath. Use install-windows.bat for a fresh installation."
+  $installRoot = Get-ExistingInstallRoot
+  if ([string]::IsNullOrWhiteSpace($installRoot)) {
+    $localFallback = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation'
+    throw "Existing Pumpstation installation was not found at $(Join-Path $localFallback 'config\install.json') (also searched other user profiles, ProgramData, and Pumpstation folders on fixed drives). If Pumpstation is installed under a different Windows user or folder, set PUMPSTATION_HOME to that installation folder and run again, or use install-windows.bat for a fresh installation."
   }
+  $configPath = Join-Path $installRoot 'config\install.json'
+  Write-Host ("Using existing installation: {0}" -f $installRoot) -ForegroundColor Green
   $config = [IO.File]::ReadAllText($configPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
   $currentVersion = [string]$config.appVersion
   $appDir = [IO.Path]::GetFullPath([string]$config.appDir)
