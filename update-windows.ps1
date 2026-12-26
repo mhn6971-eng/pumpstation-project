@@ -60,14 +60,7 @@ function Get-ExistingInstallRoot {
     } catch { }
   }
   Add-PsInstallCandidate $env:PUMPSTATION_HOME
-  try { Add-PsInstallCandidate (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation') } catch { }
-  try {
-    foreach ($profileDir in @(Get-ChildItem -LiteralPath 'C:\Users' -Directory -ErrorAction SilentlyContinue)) {
-      if ($profileDir.Name -in @('Public', 'Default', 'Default User', 'All Users')) { continue }
-      Add-PsInstallCandidate (Join-Path $profileDir.FullName 'AppData\Local\Programs\Pumpstation')
-    }
-  } catch { }
-  if ($env:ProgramData) { Add-PsInstallCandidate (Join-Path $env:ProgramData 'Pumpstation') }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
   # Folders near this script (ZIP extracted inside/near the install root)
   try {
     $cursorPath = $PSScriptRoot
@@ -82,6 +75,15 @@ function Get-ExistingInstallRoot {
       } catch { }
     }
   } catch { }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  try { Add-PsInstallCandidate (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation') } catch { }
+  try {
+    foreach ($profileDir in @(Get-ChildItem -LiteralPath 'C:\Users' -Directory -ErrorAction SilentlyContinue)) {
+      if ($profileDir.Name -in @('Public', 'Default', 'Default User', 'All Users')) { continue }
+      Add-PsInstallCandidate (Join-Path $profileDir.FullName 'AppData\Local\Programs\Pumpstation')
+    }
+  } catch { }
+  if ($env:ProgramData) { Add-PsInstallCandidate (Join-Path $env:ProgramData 'Pumpstation') }
   $searchRoots = @()
   try { $scriptDrive = [IO.Path]::GetPathRoot($PSScriptRoot); if ($scriptDrive) { $searchRoots += $scriptDrive } } catch { }
   foreach ($driveRoot in @('C:\', 'D:\', 'E:\')) { if (Test-Path -LiteralPath $driveRoot) { $searchRoots += $driveRoot } }
@@ -94,16 +96,18 @@ function Get-ExistingInstallRoot {
       $queue = New-Object System.Collections.Generic.Queue[object]
       $queue.Enqueue([pscustomobject]@{ Path = $rootPath; Depth = 0 })
       $visitedDirs = 0
-      while ($queue.Count -gt 0 -and $visitedDirs -lt 30000) {
+      $scanDeadline = (Get-Date).AddSeconds(45)
+      while ($queue.Count -gt 0 -and $visitedDirs -lt 8000 -and (Get-Date) -lt $scanDeadline) {
         $queueItem = $queue.Dequeue()
         $currentDir = [string]$queueItem.Path
         $currentDepth = [int]$queueItem.Depth
         $visitedDirs++
+        if ($visitedDirs % 2000 -eq 0) { Write-Host ("Searching drives for existing installation... ({0} folders checked)" -f $visitedDirs) -ForegroundColor DarkGray }
         if (Test-Path -LiteralPath (Join-Path $currentDir 'config\install.json') -PathType Leaf) {
           Add-PsInstallCandidate $currentDir
           if ($script:PsInstallCandidates.Count -gt 0) { break }
         }
-        if ($currentDepth -ge 6) { continue }
+        if ($currentDepth -ge 4) { continue }
         try {
           foreach ($childDir in @(Get-ChildItem -LiteralPath $currentDir -Directory -ErrorAction SilentlyContinue)) {
             if ($childDir.Name -in @('node_modules', '.next', '.git')) { continue }
