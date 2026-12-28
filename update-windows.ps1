@@ -76,6 +76,42 @@ function Get-ExistingInstallRoot {
     }
   } catch { }
   if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  # Running Pumpstation server process reveals the exact app folder
+  try {
+    $runningNodes = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue)
+    foreach ($nodeProc in $runningNodes) {
+      $cmdLine = [string]$nodeProc.CommandLine
+      if ($cmdLine -match 'serve\.mjs') {
+        $serveMatch = [regex]::Match($cmdLine, '"([^"]*\\scripts\\serve\.mjs)"')
+        if (-not $serveMatch.Success) { $serveMatch = [regex]::Match($cmdLine, '(\S*\\scripts\\serve\.mjs)') }
+        if ($serveMatch.Success) {
+          $foundAppDir = Split-Path -Parent (Split-Path -Parent $serveMatch.Groups[1].Value)
+          Add-PsInstallCandidate $foundAppDir
+          try { Add-PsInstallCandidate (Split-Path -Parent $foundAppDir) } catch { }
+        }
+      }
+    }
+  } catch { }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  # Desktop/Start Menu shortcut points at the install root
+  try {
+    $shellCom = New-Object -ComObject WScript.Shell
+    $shortcutPaths = @(
+      (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pumpstation.lnk'),
+      (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Pumpstation.lnk')
+    )
+    foreach ($shortcutPath in $shortcutPaths) {
+      try {
+        if (Test-Path -LiteralPath $shortcutPath -PathType Leaf) {
+          $shortcut = $shellCom.CreateShortcut($shortcutPath)
+          if ($shortcut.WorkingDirectory) { Add-PsInstallCandidate ([string]$shortcut.WorkingDirectory) }
+          $shortcutArgs = [string]$shortcut.Arguments
+          if ($shortcutArgs -match '"([^"]+\.vbs)"') { Add-PsInstallCandidate (Split-Path -Parent $Matches[1]) }
+        }
+      } catch { }
+    }
+  } catch { }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
   try { Add-PsInstallCandidate (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation') } catch { }
   try {
     foreach ($profileDir in @(Get-ChildItem -LiteralPath 'C:\Users' -Directory -ErrorAction SilentlyContinue)) {
@@ -96,8 +132,8 @@ function Get-ExistingInstallRoot {
       $queue = New-Object System.Collections.Generic.Queue[object]
       $queue.Enqueue([pscustomobject]@{ Path = $rootPath; Depth = 0 })
       $visitedDirs = 0
-      $scanDeadline = (Get-Date).AddSeconds(45)
-      while ($queue.Count -gt 0 -and $visitedDirs -lt 8000 -and (Get-Date) -lt $scanDeadline) {
+      $scanDeadline = (Get-Date).AddSeconds(90)
+      while ($queue.Count -gt 0 -and $visitedDirs -lt 20000 -and (Get-Date) -lt $scanDeadline) {
         $queueItem = $queue.Dequeue()
         $currentDir = [string]$queueItem.Path
         $currentDepth = [int]$queueItem.Depth
@@ -114,9 +150,12 @@ function Get-ExistingInstallRoot {
             try {
               if ($PSScriptRoot -and $PSScriptRoot.Length -gt 3 -and $childDir.FullName.StartsWith($PSScriptRoot, [StringComparison]::OrdinalIgnoreCase)) { continue }
             } catch { }
+            Add-PsInstallCandidate $childDir.FullName
             $queue.Enqueue([pscustomobject]@{ Path = $childDir.FullName; Depth = $currentDepth + 1 })
           }
+          if ($script:PsInstallCandidates.Count -gt 0) { break }
         } catch { }
+        if ($script:PsInstallCandidates.Count -gt 0) { break }
       }
     } catch { }
   }
