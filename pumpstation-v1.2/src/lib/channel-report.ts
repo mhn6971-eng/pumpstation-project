@@ -63,53 +63,59 @@ function readable(value: unknown): string {
   return String(value);
 }
 
-const CHANNEL_REPORT_CSS = `
-@page{size:A4 portrait;margin:5mm 6mm}
+const CHANNEL_REPORT_CSS = `@page{size:A4 portrait;margin:5mm 6mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-html,body{margin:0;padding:0;background:#fff;color:#10202e;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:9px;line-height:1.3}
+html,body{margin:0;padding:0;background:#fff;color:#10202e;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:11px;line-height:1.5}
 .doc{width:100%;max-width:none;margin:0 auto;padding:4mm;border:1.5px solid #0b2745}
-header.doc-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:5px;border-bottom:1.5px solid #0b2745;padding-bottom:3px;margin-bottom:3px;line-height:1.25}
-header.doc-head .org-col{display:grid;justify-items:start;gap:1px}
-header.doc-head .org-logo{height:28px;width:auto}
-header.doc-head .org{font-size:9.5px;font-weight:700;color:#0b2745}
-header.doc-head .org-sub{font-size:8px;color:#355166}
+header.doc-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:6px;border-bottom:2px solid #0b2745;padding-bottom:5px;margin-bottom:4px;line-height:1.35}
+header.doc-head .org-col{display:grid;justify-items:start;gap:2px}
+header.doc-head .org-logo{height:42px;width:auto}
+header.doc-head .org{font-size:13px;font-weight:700;color:#0b2745}
+header.doc-head .org-sub{font-size:10.5px;color:#355166}
 header.doc-head .center-col{text-align:center;color:#0b2745}
-header.doc-head .center-col b{display:block;font-size:10.5px;margin:0}
-header.doc-head .center-col .sub{font-size:9px;font-weight:700;color:#0b2745}
-header.doc-head .center-col .tunnel{font-size:8.2px;color:#355166}
-header.doc-head .meta-col{justify-self:end;text-align:start;font-size:8.5px;line-height:1.4;color:#0b2745}
-.letter-head{display:grid;gap:1px;padding:2px 2px 3px;margin-bottom:3px;border-bottom:1px solid #cbd5e1;font-size:8.8px;color:#0b2745}
-h1.doc-title{font-size:11px;text-align:center;margin:2px 0 3px;padding:3px 6px;background:#eef4f9;color:#0b2745;border-radius:4px;border:1px solid #d5e2ee}
-.meta-bar{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:8.5px;color:#29455a;background:#f8fbfd;border:1px solid #dbe5ef;border-radius:4px;padding:3px 6px;margin:0 0 3px}
-h2{font-size:9.5px;color:#0b2745;margin:4px 0 2px;padding-inline-start:5px;border-inline-start:3px solid #0e7490;break-after:avoid;page-break-after:avoid}
-table{width:100%;border-collapse:collapse;margin:2px 0 4px;font-size:8.4px;border:1px solid #4d677d}
+header.doc-head .center-col b{display:block;font-size:15px;margin:0}
+header.doc-head .center-col .sub{font-size:12px;font-weight:700;color:#0b2745}
+header.doc-head .center-col .tunnel{font-size:10.5px;color:#355166}
+header.doc-head .meta-col{justify-self:end;text-align:start;font-size:11.5px;line-height:1.5;color:#0b2745}
+.letter-head{display:grid;gap:2px;padding:3px 2px 4px;margin-bottom:4px;border-bottom:1px solid #cbd5e1;font-size:11.5px;line-height:1.5;color:#0b2745}
+h1.doc-title{font-size:16px;text-align:center;margin:4px 0 5px;padding:7px;background:#eef4f9;color:#0b2745;border-radius:4px;border:1px solid #d5e2ee}
+.meta-bar{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;line-height:1.5;color:#29455a;background:#f8fbfd;border:1px solid #dbe5ef;border-radius:4px;padding:6px 9px;margin:0 0 5px}
+h2{font-size:13.5px;color:#0b2745;margin:8px 0 3px;padding-inline-start:6px;border-inline-start:3px solid #0e7490;break-after:avoid;page-break-after:avoid}
+table{width:100%;border-collapse:collapse;margin:3px 0 7px;font-size:11px;line-height:1.45;border:1px solid #4d677d}
+table.dense{font-size:8.2px;line-height:1.22}
+table.dense th,table.dense td{padding:1.2px 3.5px}
 thead{display:table-header-group}
 tr{break-inside:avoid;page-break-inside:avoid}
-th,td{border:1px solid #9ab0c2;padding:2px 4px;text-align:center;vertical-align:middle}
+th,td{border:1px solid #9ab0c2;padding:4.5px 6px;text-align:center;vertical-align:middle}
 th{background:#0b2745;color:#fff;font-weight:700}
 tbody th{background:#e8f0f7;color:#0b2745;text-align:start;width:26%}
 tbody tr:nth-child(even) td{background:#f3f7fb}
 td.text-start{text-align:start}
 td.ltr{direction:ltr;font-variant-numeric:tabular-nums}
-.checklist{table-layout:fixed;font-size:8px}
-.checklist th{padding:2px 2px;font-size:7.6px;line-height:1.15;white-space:normal}
-.checklist th:first-child{width:38px}
-.checklist td{padding:1.5px 2px;line-height:1.15}
+.checklist{table-layout:fixed;font-size:9px}
+.checklist th{padding:2.4px 2px;font-size:8.5px;line-height:1.22;white-space:normal}
+.checklist th:first-child{width:44px}
+.checklist td{padding:2.2px 2px;line-height:1.25}
 .checklist td:first-child{font-weight:700;background:#eef4f9;color:#0b2745;direction:ltr}
+.megger-table{font-size:11px}
+.megger-table th{font-size:10px;padding:5px 4px}
+.megger-table td{padding:5px 4px}
 .checked{color:#15803d;font-weight:700;background:#f0fdf4 !important}
 .unchecked{color:#b91c1c;font-weight:700}
-.st{display:inline-block;padding:0.5px 5px;border-radius:999px;border:1px solid #94a3b8;font-size:8px;background:#fff;white-space:nowrap}
+.st{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid #94a3b8;font-size:10px;background:#fff;white-space:nowrap}
 .st-ok{border-color:#15803d;color:#14532d;background:#f0fdf4}
 .st-warn{border-color:#b45309;color:#92400e;background:#fffbeb}
-.para-box{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 4px;padding:4px 6px;border:1px dashed #9ab0c2;border-radius:4px;background:#fbfdff;min-height:18px;text-align:start;font-size:8.6px;line-height:1.35}
-.note{color:#475569;font-size:8px;margin:1.5px 0 3px}
-.warn-note{color:#7f1d1d;font-size:8.5px;font-weight:700;border:1.5px dashed #b91c1c;background:#fff5f5;padding:3px 6px;border-radius:4px;text-align:center;margin:3px 0}
+.para-box{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 6px;padding:6px 9px;border:1px dashed #9ab0c2;border-radius:4px;background:#fbfdff;min-height:28px;text-align:start;font-size:11px;line-height:1.5}
+.note{color:#475569;font-size:10px;margin:2px 0 4px;line-height:1.45}
+.warn-note{color:#7f1d1d;font-size:11px;font-weight:700;border:1.5px dashed #b91c1c;background:#fff5f5;padding:6px 8px;border-radius:4px;text-align:center;margin:4px 0}
 .scroll{overflow-x:auto}
-.sign-table{margin-top:4px}
-.sign-table td{height:20px;vertical-align:bottom;font-size:8.5px}
-.doc-foot{margin-top:3px;padding-top:2px;border-top:1px solid #dbe5ef;font-size:7.8px;color:#64748b;text-align:center}
+.sign-table{margin-top:5px}
+.sign-table td{height:36px;vertical-align:bottom;font-size:11px}
+.doc-foot{margin-top:6px;padding-top:4px;border-top:1px solid #dbe5ef;font-size:10px;color:#64748b;text-align:center}
 @media print{
-  .doc{max-width:none;padding:4mm;break-inside:avoid-page;page-break-inside:avoid}
+  .doc{max-width:none;padding:4mm;display:flex;flex-direction:column;min-height:calc(297mm - 10mm);break-inside:avoid-page;page-break-inside:avoid}
+  .doc>*{flex:0 0 auto}
+  .fill-spacer{flex:1 1 auto !important;min-height:0}
   .scroll{overflow:visible}
 }
 `;
@@ -122,7 +128,7 @@ function docLetterhead(reportNumber: string, reportDate: string, subject: string
 
 function signFooter(operators: string): string {
   const [opShift, opMembers] = operators.includes(" — ") ? operators.split(" — ") : [operators || "—", ""];
-  return `<table class="sign-table"><thead><tr><th style="width:34%">امضای اپراتور</th><th style="width:33%">امضای سرپرست پمپاژخانه</th><th style="width:33%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td><b>${escape(opShift)}</b>${opMembers ? `<br>${escape(opMembers)}` : ""}</td><td></td><td></td></tr></tbody></table>`;
+  return `<div class="fill-spacer"></div><table class="sign-table"><thead><tr><th style="width:34%">امضای اپراتور</th><th style="width:33%">امضای سرپرست پمپاژخانه</th><th style="width:33%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td><b>${escape(opShift)}</b>${opMembers ? `<br>${escape(opMembers)}` : ""}</td><td></td><td></td></tr></tbody></table>`;
 }
 
 function renderRepairRequestReport(report: ChannelSnapshot): string {
@@ -158,7 +164,7 @@ function renderMeggerReport(report: ChannelSnapshot): string {
   const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r10), w.u10))}</td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${w.a.pi === null ? "—" : escape(w.a.pi)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
   const tableHtml = (group: string, voltage: unknown) => `<h2>برگهٔ تست مقاومت عایقی (مگر) — ${escape(group)}${
     numOrNull(voltage) !== null ? ` <span class="ltr">(${escape(numOrNull(voltage))} VDC)</span>` : ""
-  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>مقاومت ۱۰ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
+  }</h2><table class="checklist megger-table"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>مقاومت ۱۰ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
   const guide = MEGGER_GUIDE_LINES.map((line) => `<li>${escape(line)}</li>`).join("");
   const humidity = numOrNull(data.humidity);
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>تاریخ تست:</b> ${escape(report.day)}</span><span><b>شیفت / اپراتورها:</b> ${escape(report.operators)}</span><span><b>دمای سیم‌پیچ هنگام تست:</b> ${temp === null ? "—" : `${escape(temp)} °C`}</span>${humidity === null ? "" : `<span><b>رطوبت محیط:</b> ${escape(humidity)}٪</span>`}<span><b>وضعیت رطوبت سیم‌پیچ:</b> ${escape(MOISTURE_FA[moisture])}</span><span><b>نتیجهٔ کلی:</b> ${escape(overall)}</span></div>${tableHtml("استاتور", data.testVoltage)}${tableHtml("رتور", data.testVoltageRotor)}${data.note ? `<div class="para-box"><b>توضیحات:</b> ${escape(data.note)}</div>` : ""}<h2>راهنمای ارزیابی مقاومت عایقی</h2><div class="para-box"><ul style="margin:0;padding-inline-start:14px">${guide}</ul></div>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
@@ -200,14 +206,14 @@ function renderMotorHoursReport(report: ChannelSnapshot): string {
     return `<tr><td class="ltr">${escape(row.day)}</td>${cells}</tr>`;
   }).join("");
   const footerTotals = monthly.map((m) => `<td class="ltr"><b>${escape(formatMotorHoursCompact(Number(m.hours ?? 0)))}</b></td>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}</tbody></table><h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}</tr></thead><tbody>${dailyRows}<tr><th>جمع ماه هر موتور</th>${footerTotals}</tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table class="dense"><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}</tbody></table><h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2><div class="scroll"><table class="dense"><thead><tr><th>تاریخ</th>${headers}</tr></thead><tbody>${dailyRows}<tr><th>جمع ماه هر موتور</th>${footerTotals}</tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderMonthlyTotalsReport(report: ChannelSnapshot): string {
   const data = obj(report.payload);
   const letterNo = formatReportNumber(report.id, report.day);
   const rows = list(data.rows).map(obj).map((r) => `<tr><td class="ltr">${escape(r.d)}</td><td class="ltr">${escape(r.day)}</td><td class="ltr"><b>${r.value === null || r.value === undefined ? "—" : escape(Number(r.value).toLocaleString("en-US"))}</b></td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.monthLabel)}</span><span><b>ثبت‌شده:</b> ${escape(data.count)} از ${escape(data.days)} روز</span><span><b>جمع کل:</b> ${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</span></div><table><thead><tr><th>روز</th><th>تاریخ</th><th>مقدار توتال دبی (m³)</th></tr></thead><tbody>${rows}<tr><th colspan="2">جمع کل ${escape(data.monthLabel)}</th><td class="ltr"><b>${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</b></td></tr></tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.monthLabel)}</span><span><b>ثبت‌شده:</b> ${escape(data.count)} از ${escape(data.days)} روز</span><span><b>جمع کل:</b> ${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</span></div><table class="dense"><thead><tr><th>روز</th><th>تاریخ</th><th>مقدار توتال دبی (m³)</th></tr></thead><tbody>${rows}<tr><th colspan="2">جمع کل ${escape(data.monthLabel)}</th><td class="ltr"><b>${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</b></td></tr></tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderRegistryReport(report: ChannelSnapshot): string {
@@ -215,7 +221,7 @@ function renderRegistryReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const items = list(data.items).map(obj);
   const rows = items.map((e) => `<tr><td class="ltr">${escape(e.tag)}</td><td class="text-start">${escape(e.name)}</td><td>${escape(e.category)}</td><td>${escape(e.spec)}</td><td>${escape(e.statusFa)}</td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>دامنه:</b> ${escape(data.scope)}</span><span><b>تعداد تجهیزات:</b> ${escape(items.length)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span></div><table><thead><tr><th>تگ</th><th>نام تجهیز</th><th>دسته</th><th>مشخصات</th><th>وضعیت</th></tr></thead><tbody>${rows || '<tr><td colspan="5">—</td></tr>'}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>دامنه:</b> ${escape(data.scope)}</span><span><b>تعداد تجهیزات:</b> ${escape(items.length)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span></div><table class="dense"><thead><tr><th>تگ</th><th>نام تجهیز</th><th>دسته</th><th>مشخصات</th><th>وضعیت</th></tr></thead><tbody>${rows || '<tr><td colspan="5">—</td></tr>'}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderTrendReport(report: ChannelSnapshot): string {
@@ -224,7 +230,7 @@ function renderTrendReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const points = list(data.points).slice(0, 200).map(obj);
   const rows = points.map((p) => `<tr><td class="ltr">${escape(p.day || p.x)}</td><td>${escape(p.slotLabel ?? p.x)}</td><td class="ltr"><b>${escape(p.y)}</b></td><td>${escape(p.shift)}</td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>بازه:</b> ${escape(data.from)} تا ${escape(data.to)}</span><span><b>میانگین:</b> ${escape(stats.avg)}</span><span><b>کمینه/بیشینه:</b> ${escape(stats.min)} / ${escape(stats.max)}</span></div><table><thead><tr><th>تاریخ</th><th>بازه / تجهیز</th><th>مقدار (${escape(data.unit)})</th><th>شیفت / توضیح</th></tr></thead><tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>بازه:</b> ${escape(data.from)} تا ${escape(data.to)}</span><span><b>میانگین:</b> ${escape(stats.avg)}</span><span><b>کمینه/بیشینه:</b> ${escape(stats.min)} / ${escape(stats.max)}</span></div><table class="dense"><thead><tr><th>تاریخ</th><th>بازه / تجهیز</th><th>مقدار (${escape(data.unit)})</th><th>شیفت / توضیح</th></tr></thead><tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 export function renderChannelReport(report: ChannelSnapshot): string {
@@ -268,12 +274,12 @@ export function renderChannelReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const header = docLetterhead(letterNo, faDigits(report.day), pump(report.title));
   const meta = `<div class="meta-bar"><span><b>شماره:</b> ${escape(letterNo)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span><span><b>شیفت:</b> ${escape(report.operators)}</span><span><b>زمان تولید:</b> ${escape(report.createdAt)}</span></div>`;
-  const processSection = `<h2>پارامترهای فرآیندی</h2><div class="scroll"><table><thead><tr><th style="width:68px">تگ</th><th>پارامتر</th>${slotLabels.map((label) => `<th>ساعت ${escape(label)}</th>`).join("")}<th style="width:42px">واحد</th></tr></thead><tbody>${processRows}<tr><td class="ltr">TOTAL-FIT</td><td class="text-start"><b>توتال روزانه دبی</b></td><td class="ltr" colspan="${slotCount}"><b>${escape(d.total)}</b></td><td>m³</td></tr></tbody></table></div><p class="note">* ستاره به معنی خارج‌بودن آخرین مقدار ثبت‌شده از ست‌پوینت است.</p>`;
+  const processSection = `<h2>پارامترهای فرآیندی</h2><div class="scroll"><table class="dense"><thead><tr><th style="width:68px">تگ</th><th>پارامتر</th>${slotLabels.map((label) => `<th>ساعت ${escape(label)}</th>`).join("")}<th style="width:42px">واحد</th></tr></thead><tbody>${processRows}<tr><td class="ltr">TOTAL-FIT</td><td class="text-start"><b>توتال روزانه دبی</b></td><td class="ltr" colspan="${slotCount}"><b>${escape(d.total)}</b></td><td>m³</td></tr></tbody></table></div><p class="note">* ستاره به معنی خارج‌بودن آخرین مقدار ثبت‌شده از ست‌پوینت است.</p>`;
   const legacyProcess = process.filter((p) => list(p.legacyByInterval).some((value) => value !== null && value !== undefined));
   const legacyReadingsSection = legacyProcess.length
     ? `<h2>ثبت‌های تاریخی با بازه‌های چهار ساعتهٔ قدیمی</h2><div class="scroll"><table><thead><tr><th>تگ</th><th>پارامتر</th>${["۷ تا ۱۱", "۱۱ تا ۱۵", "۱۵ تا ۱۹", "۱۹ تا ۲۳", "۲۳ تا ۳", "۳ تا ۷"].map((label) => `<th>${label}</th>`).join("")}</tr></thead><tbody>${legacyProcess.map((p) => `<tr><td dir="ltr">${escape(p.tag)}</td><td class="text-start">${escape(p.label)}</td>${Array.from({ length: 6 }, (_, i) => `<td>${escape(list(p.legacyByInterval)[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="note">این جزئیات تاریخی جداگانه حفظ شده‌اند؛ ثبت‌های روزهای قدیمی در پایگاه داده تغییر یا حذف نشده‌اند.</p>`
     : "";
-  const motorSection = `<h2>وضعیت موتورهای اصلی</h2><table><tbody><tr><th>تعداد موتورهای روشن</th><td class="text-start"><b>${escape(list(d.motorsOn).length)}</b> — ${escape(joined(d.motorsOn))}</td></tr><tr><th>خاموش / آماده</th><td class="text-start ltr">${escape(joined(d.motorsOff))}</td></tr><tr><th>در سرویس</th><td class="text-start ltr">${escape(joined(d.motorsService))}</td></tr></tbody></table>`;
+  const motorSection = `<h2>وضعیت موتورهای اصلی</h2><table class="dense"><tbody><tr><th>تعداد موتورهای روشن</th><td class="text-start"><b>${escape(list(d.motorsOn).length)}</b> — ${escape(joined(d.motorsOn))}</td></tr><tr><th>خاموش / آماده</th><td class="text-start ltr">${escape(joined(d.motorsOff))}</td></tr><tr><th>در سرویس</th><td class="text-start ltr">${escape(joined(d.motorsService))}</td></tr></tbody></table>`;
   const legacyFailures = note.failures.trim() ? `<h2>عیب‌ها و موارد پیگیری (سوابق پیشین)</h2><div class="para-box">${escape(reportLines(note.failures))}</div>` : "";
   const manualSection = `<h2>گزارش دستی اپراتور</h2><div class="para-box"><b>شرح عملیات انجام‌شده:</b>\n${escape(reportLines(note.operations))}</div>${legacyFailures}`;
   const auxiliarySection = `<h2>تجهیزات جانبی</h2><div class="scroll"><table><thead><tr><th>تگ</th><th>نام</th><th>دسته</th><th>وضعیت</th><th>توضیح</th></tr></thead><tbody>${equipmentRows || '<tr><td colspan="5">—</td></tr>'}</tbody></table></div><h2>گزارش‌های سرویس</h2><div class="scroll"><table><thead><tr><th>تگ</th><th>شرح</th><th>اپراتور</th><th>زمان</th></tr></thead><tbody>${services || '<tr><td colspan="4">—</td></tr>'}</tbody></table></div>`;

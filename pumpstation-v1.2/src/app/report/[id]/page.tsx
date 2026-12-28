@@ -74,6 +74,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         {row.kind === "trend" && <Trend d={d} />}
         {row.kind === "assistant_manual" && <Simple rows={[["تجهیز مرتبط", v(d.equipmentTag)], ["خلاصه", v(d.summary)], ["شرح", v(d.details)]]} />}
 
+        <div className="print-fill-spacer" aria-hidden="true" />
         <table className="sign-table">
           <thead><tr><th style={{ width: "34%" }}>امضای اپراتور</th><th style={{ width: "33%" }}>امضای سرپرست پمپاژخانه</th><th style={{ width: "33%" }}>امضای مدیر پروژه</th></tr></thead>
           <tbody><tr><td><div className="signature-space"></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
@@ -124,11 +125,11 @@ function MotorHours({ d }: { d: Any }) {
   const daily = ((d.daily as Any[]) ?? []);
   return <>
     <h2>توتال کارکرد ماهانهٔ موتورهای اصلی — {v(d.month)}</h2>
-    <table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال ماه (ساعت)</th><th>بازهٔ محاسبه</th></tr></thead>
+    <table className="dense-print"><thead><tr><th>پمپ</th><th>موتور</th><th>توتال ماه (ساعت)</th><th>بازهٔ محاسبه</th></tr></thead>
       <tbody>{monthly.map((m, i) => <tr key={i}><td className="ltr">{v(m.pumpTag)}</td><td className="ltr">{v(m.tag)}</td><td className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td><td>{v(m.elapsedDays ?? m.knownDays)} از {v(m.monthDays)} روز</td></tr>)}
       </tbody></table>
     <h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2>
-    <table><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}</tr></thead>
+    <table className="dense-print"><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}</tr></thead>
       <tbody>{daily.map((row, i) => <tr key={i}><td className="ltr">{v(row.day)}</td>{((row.motors as Any[]) ?? []).map((m, j) => <td key={j} className="ltr">{m.future || m.hours === null || m.hours === undefined ? "—" : `${Number(m.hours).toFixed(2)} h`}</td>)}</tr>)}
         <tr><th>جمع ماه هر موتور</th>{monthly.map((m, i) => <td key={i} className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td>)}</tr>
       </tbody></table>
@@ -139,7 +140,7 @@ function MonthlyTotals({ d }: { d: Any }) {
   const rows = ((d.rows as Any[]) ?? []);
   return <>
     <h2>توتال ماهانه دبی (m³) — {v(d.monthLabel)}</h2>
-    <table><thead><tr><th style={{ width: 60 }}>روز</th><th>تاریخ</th><th>مقدار (m³)</th></tr></thead>
+    <table className="dense-print"><thead><tr><th style={{ width: 60 }}>روز</th><th>تاریخ</th><th>مقدار (m³)</th></tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i}><td className="ltr">{v(r.d)}</td><td className="ltr">{v(r.day)}</td><td className="ltr"><b>{r.value === null || r.value === undefined ? "—" : Number(r.value).toLocaleString("en-US")}</b></td></tr>)}
         <tr><th colSpan={2}>جمع کل {v(d.monthLabel)}</th><td className="ltr"><b>{Number(d.sum ?? 0).toLocaleString("en-US")} m³</b></td></tr>
       </tbody></table>
@@ -173,7 +174,7 @@ function Daily({ d }: { d: Any }) {
   return (
     <>
       <h2>پارامترهای فرآیندی</h2>
-      <table>
+      <table className="dense-print">
         <thead><tr><th style={{ width: 70 }}>تگ</th><th>توضیح فارسی</th>{intervalLabels.map((h) => <th key={h} style={{ width: 60, textAlign: "center" }}>ساعت {h}</th>)}<th style={{ width: 40 }}>واحد</th></tr></thead>
         <tbody>
           {process.map((p) => (
@@ -197,7 +198,7 @@ function Daily({ d }: { d: Any }) {
 
       {winccHourly.length > 0 && <>
         <h2>داده‌های ۲۴ ساعتهٔ واردشده از WinCC (ساعت ۱ تا ۲۴)</h2>
-        <table>
+        <table className="dense-print">
           <thead><tr><th>تگ / پارامتر</th>{winccHourCols.map((h) => <th key={h} className="center ltr">{h}</th>)}</tr></thead>
           <tbody>
             {winccHourly.map((row) => (
@@ -211,7 +212,7 @@ function Daily({ d }: { d: Any }) {
       </>}
 
       <h2>وضعیت موتورهای اصلی</h2>
-      <table><tbody>
+      <table className="dense-print"><tbody>
         <tr><th style={{ width: 160 }}>تعداد موتورهای روشن</th><td><b>{faDigits(motorsOn.length)}</b> دستگاه{motorsOn.length ? ` — ${motorsOn.join("، ")}` : ""}</td></tr>
         <tr><th>خاموش / آماده به کار</th><td className="ltr">{motorsOff.join("، ") || "—"}</td></tr>
         <tr><th>در حال سرویس</th><td className="ltr">{motorsService.join("، ") || "—"}</td></tr>
@@ -415,7 +416,7 @@ function Trend({ d }: { d: Any }) {
         </svg></>)}
       <h2>جدول مقادیر</h2>
       {shown.length === 0 ? <p className="print-para">داده‌ای در این بازه ثبت نشده است.</p> : (
-        <table><thead><tr><th style={{ width: 110 }}>{isCompare ? "موتور" : "تاریخ"}</th><th style={{ width: 110 }}>{isCompare ? "پارامتر" : d.grouped === "day" ? "نوع" : "ساعت"}</th><th>مقدار ({v(d.unit)})</th><th style={{ width: 120 }}>شیفت / ثبت</th></tr></thead>
+        <table className="dense-print"><thead><tr><th style={{ width: 110 }}>{isCompare ? "موتور" : "تاریخ"}</th><th style={{ width: 110 }}>{isCompare ? "پارامتر" : d.grouped === "day" ? "نوع" : "ساعت"}</th><th>مقدار ({v(d.unit)})</th><th style={{ width: 120 }}>شیفت / ثبت</th></tr></thead>
           <tbody>{shown.map((p, i) => (
             <tr key={i}>
               <td className="ltr">{isCompare ? reportTag(p.x) : v(p.day)}</td>
@@ -435,7 +436,7 @@ function Registry({ d }: { d: Any }) {
   return (
     <>
       <p className="print-para">محدوده: {d.scope === "all" ? "کل رجیستری" : d.scope === "category" ? `دستهٔ ${v(d.category)}` : d.scope === "single" ? "یک تجهیز" : "چند تجهیز انتخابی"} — {items.length} رکورد</p>
-      <table><thead><tr><th style={{ width: 80 }}>تگ</th><th>نام</th><th>دسته</th><th>مشخصات</th><th>پلاک / قطعات</th><th>محل</th><th style={{ width: 80 }}>وضعیت</th><th style={{ width: 70 }}>آخرین PM</th></tr></thead>
+      <table className="dense-print"><thead><tr><th style={{ width: 80 }}>تگ</th><th>نام</th><th>دسته</th><th>مشخصات</th><th>پلاک / قطعات</th><th>محل</th><th style={{ width: 80 }}>وضعیت</th><th style={{ width: 70 }}>آخرین PM</th></tr></thead>
         <tbody>{items.map((e) => <tr key={String(e.tag)}><td className="ltr">{reportTag(e.tag)}</td><td>{reportText(e.name)}</td><td className="small">{v(e.category)}</td><td className="small">{v(e.spec)}</td><td className="small">{[e.plate, e.partNumbers].filter(Boolean).join(" — ") || "—"}</td><td className="small">{v(e.location)}</td><td>{v(e.statusFa)}</td><td className="ltr small">{v(e.lastPm)}</td></tr>)}</tbody></table>
     </>
   );
