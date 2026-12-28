@@ -41,7 +41,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   return (
     <main className="report-page">
       <PrintBar title={`${reportText(row.title)} — شماره ${letterNumber}`} reportId={row.id} />
-      <article className={`print-sheet${row.kind === "pm" ? " pm-landscape" : ""}`}>
+      <article className={`print-sheet${row.kind === "pm" ? " pm-portrait" : ""}`}>
         <PrintHeader
           reportNumber={letterNumber}
           reportDate={faDigits(row.day)}

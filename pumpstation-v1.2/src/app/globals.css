@@ -2086,7 +2086,7 @@ textarea.input {
 }
 
 .print-sheet {
-  width: min(1150px, 100%);
+  width: min(820px, 100%);
   margin: 0 auto;
   background: #fff;
   color: #10202e;
@@ -2345,8 +2345,8 @@ textarea.input {
 .pm-matrix td span { white-space: nowrap; }
 .pm-notes th { background: #e7edf2 !important; color: #10202e !important; }
 .pm-notes td { min-height: 28px; }
-@page pmLandscape { size: A4 landscape; margin: 9mm; }
-.pm-landscape { page: pmLandscape; }
+@page pmPortrait { size: A4 portrait; margin: 6mm 7mm; }
+.pm-portrait { page: pmPortrait; }
 
 .repair-form-editor { padding: 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--panel-2); }
 .repair-form-editor > .toolbar { align-items: flex-start; flex-wrap: wrap; }
@@ -2492,14 +2492,18 @@ textarea.input {
     -webkit-print-color-adjust: exact;
   }
   @page {
-    size: A4 landscape;
+    size: A4 portrait;
     margin: 5mm 6mm;
   }
   .print-sheet {
     border: 1.5px solid #0b2745;
     padding: 3mm 4mm;
     box-shadow: none;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
   }
+  .pm-matrix th, .pm-matrix td { min-width: 0 !important; }
+  .pm-matrix { font-size: 7.5px !important; }
 }
 
 /* App-only theme: the report page is a separate document and never receives

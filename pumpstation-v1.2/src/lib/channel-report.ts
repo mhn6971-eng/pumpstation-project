@@ -64,7 +64,7 @@ function readable(value: unknown): string {
 }
 
 const CHANNEL_REPORT_CSS = `
-@page{size:A4 landscape;margin:5mm 6mm}
+@page{size:A4 portrait;margin:5mm 6mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;padding:0;background:#fff;color:#10202e;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:9px;line-height:1.3}
 .doc{width:100%;max-width:none;margin:0 auto;padding:4mm;border:1.5px solid #0b2745}
@@ -109,7 +109,7 @@ td.ltr{direction:ltr;font-variant-numeric:tabular-nums}
 .sign-table td{height:20px;vertical-align:bottom;font-size:8.5px}
 .doc-foot{margin-top:3px;padding-top:2px;border-top:1px solid #dbe5ef;font-size:7.8px;color:#64748b;text-align:center}
 @media print{
-  .doc{max-width:none;padding:4mm}
+  .doc{max-width:none;padding:4mm;break-inside:avoid-page;page-break-inside:avoid}
   .scroll{overflow:visible}
 }
 `;
