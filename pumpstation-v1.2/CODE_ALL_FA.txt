@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.65   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: fff1621
-تاریخ تولید: 2026-12-28   |   287 فایل   |   48,215 خط
+نسخهٔ برنامه: 1.4.66   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 8a3e82c
+تاریخ تولید: 2026-12-28   |   287 فایل   |   48,229 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   348 خط
+     CHANGES-LOG-FA.txt                                   358 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -122,7 +122,7 @@
      src/app/not-found.tsx                                14 خط
      src/app/report/[id]/page.tsx                         534 خط
      src/app/totals/page.tsx                              80 خط
-     src/app/globals.css                                  2736 خط
+     src/app/globals.css                                  2740 خط
      src/proxy.ts                                         157 خط
      src/instrumentation.ts                               32 خط
      src/instrumentation.node.ts                          72 خط
@@ -380,7 +380,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.65",
+  "version": "1.4.66",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -392,13 +392,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.65",
+  "version": "1.4.66",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.65",
+      "version": "1.4.66",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7563,7 +7563,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (348 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (358 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7578,6 +7578,16 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.66: همهٔ گزارش‌ها عمودی (A4 پرتره) و تک‌صفحه‌ای
+------------------------------------------------------------------------------
+- درخواست کاربر: گزارش‌ها عمودی باشند نه افقی؛ همهٔ گزارش‌ها عمودی و در یک صفحه جا شوند، دو صفحه نشوند.
+- تغییرات:
+  - برگ چاپ: `@page` پیش‌فرض از A4 landscape به A4 portrait تغییر کرد؛ عرض پیش‌نمایش برگ به تناسب A4 عمودی (820px) برگشت و برای برگ چاپ در چاپ `break-inside: avoid` گذاشته شد تا روی یک صفحه بماند. قاب دور برگه حفظ شده است.
+  - PDF کانال: CSS کانال از A4 landscape به A4 portrait تغییر کرد و سند در چاپ تک‌صفحه‌ای (`break-inside: avoid`) شد.
+  - فرم PM: صفحهٔ اختصاصی PM از افقی به عمودی (pmPortrait) تغییر کرد تا آن هم مثل بقیهٔ گزارش‌ها عمودی چاپ شود؛ جدول ماتریس ماهانه در چاپ ستون‌ها را فشرده می‌کند تا در عرض عمودی جا شود.
+  - استثنای قبلی حفظ شد: فرم درخواست تعمیرات همان A5 landscape قبلی می‌ماند (فرم است، نه گزارش).
+- وضعیت آزمون‌ها: typecheck/lint/build، تست‌های مرتبط و اسموک اختصاصی در حال اجرا. بستهٔ آپدیت 1.4.66 با همان آپدیتر تأییدشده.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.65: هر سه امضا در همهٔ خروجی‌ها + A4 افقی قاب‌دار + همگام‌سازی ساعت کارکرد داشبورد و گزارش ماهانه
 ------------------------------------------------------------------------------
@@ -15708,7 +15718,7 @@ function readable(value: unknown): string {
 }
 
 const CHANNEL_REPORT_CSS = `
-@page{size:A4 landscape;margin:5mm 6mm}
+@page{size:A4 portrait;margin:5mm 6mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;padding:0;background:#fff;color:#10202e;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:9px;line-height:1.3}
 .doc{width:100%;max-width:none;margin:0 auto;padding:4mm;border:1.5px solid #0b2745}
@@ -15753,7 +15763,7 @@ td.ltr{direction:ltr;font-variant-numeric:tabular-nums}
 .sign-table td{height:20px;vertical-align:bottom;font-size:8.5px}
 .doc-foot{margin-top:3px;padding-top:2px;border-top:1px solid #dbe5ef;font-size:7.8px;color:#64748b;text-align:center}
 @media print{
-  .doc{max-width:none;padding:4mm}
+  .doc{max-width:none;padding:4mm;break-inside:avoid-page;page-break-inside:avoid}
   .scroll{overflow:visible}
 }
 `;
@@ -19638,7 +19648,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   return (
     <main className="report-page">
       <PrintBar title={`${reportText(row.title)} — شماره ${letterNumber}`} reportId={row.id} />
-      <article className={`print-sheet${row.kind === "pm" ? " pm-landscape" : ""}`}>
+      <article className={`print-sheet${row.kind === "pm" ? " pm-portrait" : ""}`}>
         <PrintHeader
           reportNumber={letterNumber}
           reportDate={faDigits(row.day)}
@@ -20211,7 +20221,7 @@ export default async function TotalsPage({ searchParams }: { searchParams: Promi
   );
 }
 
-── FILE: src/app/globals.css  (2736 خط) ──
+── FILE: src/app/globals.css  (2740 خط) ──
 
 @import "tailwindcss";
 
@@ -22301,7 +22311,7 @@ textarea.input {
 }
 
 .print-sheet {
-  width: min(1150px, 100%);
+  width: min(820px, 100%);
   margin: 0 auto;
   background: #fff;
   color: #10202e;
@@ -22560,8 +22570,8 @@ textarea.input {
 .pm-matrix td span { white-space: nowrap; }
 .pm-notes th { background: #e7edf2 !important; color: #10202e !important; }
 .pm-notes td { min-height: 28px; }
-@page pmLandscape { size: A4 landscape; margin: 9mm; }
-.pm-landscape { page: pmLandscape; }
+@page pmPortrait { size: A4 portrait; margin: 6mm 7mm; }
+.pm-portrait { page: pmPortrait; }
 
 .repair-form-editor { padding: 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--panel-2); }
 .repair-form-editor > .toolbar { align-items: flex-start; flex-wrap: wrap; }
@@ -22707,14 +22717,18 @@ textarea.input {
     -webkit-print-color-adjust: exact;
   }
   @page {
-    size: A4 landscape;
+    size: A4 portrait;
     margin: 5mm 6mm;
   }
   .print-sheet {
     border: 1.5px solid #0b2745;
     padding: 3mm 4mm;
     box-shadow: none;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
   }
+  .pm-matrix th, .pm-matrix td { min-width: 0 !important; }
+  .pm-matrix { font-size: 7.5px !important; }
 }
 
 /* App-only theme: the report page is a separate document and never receives
