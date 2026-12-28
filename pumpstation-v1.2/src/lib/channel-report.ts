@@ -50,6 +50,11 @@ const fieldLabels: Record<string, string> = {
   statorUCapNf: "ظرفیت خازنی استاتور U1 (nF)", statorVCapNf: "ظرفیت خازنی استاتور V1 (nF)", statorWCapNf: "ظرفیت خازنی استاتور W1 (nF)",
   rotorUCapNf: "ظرفیت خازنی رتور U (nF)", rotorVCapNf: "ظرفیت خازنی رتور V (nF)", rotorWCapNf: "ظرفیت خازنی رتور W (nF)",
   humidity: "رطوبت محیط حین تست (%)",
+  statorU10: "مقاومت ۱۰ دقیقه استاتور U1", statorV10: "مقاومت ۱۰ دقیقه استاتور V1", statorW10: "مقاومت ۱۰ دقیقه استاتور W1",
+  rotorU10: "مقاومت ۱۰ دقیقه رتور U", rotorV10: "مقاومت ۱۰ دقیقه رتور V", rotorW10: "مقاومت ۱۰ دقیقه رتور W",
+  statorU10Unit: "واحد ۱۰ دقیقه استاتور U1", statorV10Unit: "واحد ۱۰ دقیقه استاتور V1", statorW10Unit: "واحد ۱۰ دقیقه استاتور W1",
+  rotorU10Unit: "واحد ۱۰ دقیقه رتور U", rotorV10Unit: "واحد ۱۰ دقیقه رتور V", rotorW10Unit: "واحد ۱۰ دقیقه رتور W",
+  piRotorV: "PI رتور V", piRotorW: "PI رتور W",
 };
 function readable(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -141,19 +146,19 @@ function renderMeggerReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const temp = numOrNull(data.windingTemp);
   const windings = [
-    { group: "استاتور", title: "U1", r30: data.statorU30, u30: data.statorU30Unit, r60: data.statorU, u60: data.statorU60Unit ?? data.unit, dar: data.statorUDar, cap: data.statorUCapNf, pi: data.piStatorU },
-    { group: "استاتور", title: "V1", r30: data.statorV30, u30: data.statorV30Unit, r60: data.statorV, u60: data.statorV60Unit ?? data.unit, dar: data.statorVDar, cap: data.statorVCapNf, pi: data.piStatorV },
-    { group: "استاتور", title: "W1", r30: data.statorW30, u30: data.statorW30Unit, r60: data.statorW, u60: data.statorW60Unit ?? data.unit, dar: data.statorWDar, cap: data.statorWCapNf, pi: data.piStatorW },
-    { group: "رتور", title: "U", r30: data.rotorU30, u30: data.rotorU30Unit, r60: data.rotorU, u60: data.rotorU60Unit ?? data.unit, dar: data.rotorUDar, cap: data.rotorUCapNf, pi: data.piRotor },
-    { group: "رتور", title: "V", r30: data.rotorV30, u30: data.rotorV30Unit, r60: data.rotorV, u60: data.rotorV60Unit ?? data.unit, dar: data.rotorVDar, cap: data.rotorVCapNf, pi: null },
-    { group: "رتور", title: "W", r30: data.rotorW30, u30: data.rotorW30Unit, r60: data.rotorW, u60: data.rotorW60Unit ?? data.unit, dar: data.rotorWDar, cap: data.rotorWCapNf, pi: null },
-  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) as number | null }, temp) }));
+    { group: "استاتور", title: "U1", r30: data.statorU30, u30: data.statorU30Unit, r60: data.statorU, u60: data.statorU60Unit ?? data.unit, r10: data.statorU10, u10: data.statorU10Unit, dar: data.statorUDar, cap: data.statorUCapNf, pi: data.piStatorU },
+    { group: "استاتور", title: "V1", r30: data.statorV30, u30: data.statorV30Unit, r60: data.statorV, u60: data.statorV60Unit ?? data.unit, r10: data.statorV10, u10: data.statorV10Unit, dar: data.statorVDar, cap: data.statorVCapNf, pi: data.piStatorV },
+    { group: "استاتور", title: "W1", r30: data.statorW30, u30: data.statorW30Unit, r60: data.statorW, u60: data.statorW60Unit ?? data.unit, r10: data.statorW10, u10: data.statorW10Unit, dar: data.statorWDar, cap: data.statorWCapNf, pi: data.piStatorW },
+    { group: "رتور", title: "U", r30: data.rotorU30, u30: data.rotorU30Unit, r60: data.rotorU, u60: data.rotorU60Unit ?? data.unit, r10: data.rotorU10, u10: data.rotorU10Unit, dar: data.rotorUDar, cap: data.rotorUCapNf, pi: data.piRotor },
+    { group: "رتور", title: "V", r30: data.rotorV30, u30: data.rotorV30Unit, r60: data.rotorV, u60: data.rotorV60Unit ?? data.unit, r10: data.rotorV10, u10: data.rotorV10Unit, dar: data.rotorVDar, cap: data.rotorVCapNf, pi: data.piRotorV },
+    { group: "رتور", title: "W", r30: data.rotorW30, u30: data.rotorW30Unit, r60: data.rotorW, u60: data.rotorW60Unit ?? data.unit, r10: data.rotorW10, u10: data.rotorW10Unit, dar: data.rotorWDar, cap: data.rotorWCapNf, pi: data.piRotorW },
+  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) as number | null }, temp) }));
   const moisture = worstMoisture(windings.map((w) => w.a));
   const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
-  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
+  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${w.a.pi === null ? "—" : escape(w.a.pi)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
   const tableHtml = (group: string, voltage: unknown) => `<h2>برگهٔ تست مقاومت عایقی (مگر) — ${escape(group)}${
     numOrNull(voltage) !== null ? ` <span class="ltr">(${escape(numOrNull(voltage))} VDC)</span>` : ""
-  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
+  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
   const guide = MEGGER_GUIDE_LINES.map((line) => `<li>${escape(line)}</li>`).join("");
   const signs = `<table class="sign-table"><thead><tr><th style="width:50%">امضای سرپرست پمپاژخانه</th><th style="width:50%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td></td><td></td></tr></tbody></table>`;
   const humidity = numOrNull(data.humidity);
@@ -186,7 +191,6 @@ function renderMotorHoursReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const monthly = list(data.monthly).map(obj);
   const daily = list(data.daily).map(obj);
-  const stationTotal = Number(data.stationTotalHours ?? monthly.reduce((sum, item) => sum + Number(item.hours ?? 0), 0));
   const summaryRows = monthly.map((m) => `<tr><td class="ltr">${escape(m.pumpTag)}</td><td class="ltr">${escape(m.tag)}</td><td class="ltr"><b>${escape(formatMotorHoursCompact(Number(m.hours ?? 0)))}</b></td><td>${escape(m.elapsedDays ?? m.knownDays)} از ${escape(m.monthDays)} روز</td></tr>`).join("");
   const headers = list(daily[0]?.motors).map((m) => `<th>${escape(obj(m).pumpTag)}</th>`).join("");
   const dailyRows = daily.map((row) => {
@@ -194,11 +198,10 @@ function renderMotorHoursReport(report: ChannelSnapshot): string {
       const entry = obj(m);
       return `<td class="ltr">${entry.future || entry.hours === null || entry.hours === undefined ? "—" : `${escape(formatMotorHoursCompact(Number(entry.hours)))}${entry.partial ? " *" : ""}`}</td>`;
     }).join("");
-    const rowTotal = row.future || row.totalHours === null || row.totalHours === undefined ? "—" : escape(formatMotorHoursCompact(Number(row.totalHours)));
-    return `<tr><td class="ltr">${escape(row.day)}</td>${cells}<td class="ltr"><b>${rowTotal}</b></td></tr>`;
+    return `<tr><td class="ltr">${escape(row.day)}</td>${cells}</tr>`;
   }).join("");
   const footerTotals = monthly.map((m) => `<td class="ltr"><b>${escape(formatMotorHoursCompact(Number(m.hours ?? 0)))}</b></td>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span><span><b>توتال کل ایستگاه:</b> ${escape(formatMotorHoursCompact(stationTotal))}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}<tr><th colspan="2">جمع کل ایستگاه در ماه</th><td class="ltr"><b>${escape(formatMotorHoursCompact(stationTotal))}</b></td><td>${escape(stationTotal.toFixed(2))} ساعت</td></tr></tbody></table><h2>کارکرد روزانه از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}<th>توتال روز</th></tr></thead><tbody>${dailyRows}<tr><th>توتال ماه</th>${footerTotals}<td class="ltr"><b>${escape(formatMotorHoursCompact(stationTotal))}</b></td></tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}</tbody></table><h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}</tr></thead><tbody>${dailyRows}<tr><th>جمع ماه هر موتور</th>${footerTotals}</tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderMonthlyTotalsReport(report: ChannelSnapshot): string {

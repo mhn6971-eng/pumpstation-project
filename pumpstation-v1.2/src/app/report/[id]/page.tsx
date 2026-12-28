@@ -129,16 +129,16 @@ function MonthlyOperations({ d }: { d: Any }) {
 function MotorHours({ d }: { d: Any }) {
   const monthly = ((d.monthly as Any[]) ?? []);
   const daily = ((d.daily as Any[]) ?? []);
-  const stationTotal = Number(d.stationTotalHours ?? monthly.reduce((sum, item) => sum + Number(item.hours ?? 0), 0));
   return <>
     <h2>توتال کارکرد ماهانهٔ موتورهای اصلی — {v(d.month)}</h2>
     <table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال ماه (ساعت)</th><th>بازهٔ محاسبه</th></tr></thead>
       <tbody>{monthly.map((m, i) => <tr key={i}><td className="ltr">{v(m.pumpTag)}</td><td className="ltr">{v(m.tag)}</td><td className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td><td>{v(m.elapsedDays ?? m.knownDays)} از {v(m.monthDays)} روز</td></tr>)}
-        <tr><th colSpan={2}>جمع کل ایستگاه در ماه</th><td className="ltr"><b>{stationTotal.toFixed(2)} h</b></td><td>کل ۸ موتور</td></tr>
       </tbody></table>
-    <h2>کارکرد روزانه از یکم تا آخر ماه</h2>
-    <table><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}<th>توتال روز</th></tr></thead>
-      <tbody>{daily.map((row, i) => <tr key={i}><td className="ltr">{v(row.day)}</td>{((row.motors as Any[]) ?? []).map((m, j) => <td key={j} className="ltr">{m.future || m.hours === null || m.hours === undefined ? "—" : `${Number(m.hours).toFixed(2)} h`}</td>)}<td className="ltr"><b>{row.future || row.totalHours === null || row.totalHours === undefined ? "—" : `${Number(row.totalHours).toFixed(2)} h`}</b></td></tr>)}</tbody></table>
+    <h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2>
+    <table><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}</tr></thead>
+      <tbody>{daily.map((row, i) => <tr key={i}><td className="ltr">{v(row.day)}</td>{((row.motors as Any[]) ?? []).map((m, j) => <td key={j} className="ltr">{m.future || m.hours === null || m.hours === undefined ? "—" : `${Number(m.hours).toFixed(2)} h`}</td>)}</tr>)}
+        <tr><th>جمع ماه هر موتور</th>{monthly.map((m, i) => <td key={i} className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td>)}</tr>
+      </tbody></table>
   </>;
 }
 
@@ -279,14 +279,14 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
   const fmt = (value: unknown, unit: unknown) => formatReading(numOrNull(value), unit);
   const temp = numOrNull(megger.windingTemp);
   const windings = [
-    { r30: megger.statorU30, u30: megger.statorU30Unit, r60: megger.statorU, u60: megger.statorU60Unit ?? megger.unit, dar: megger.statorUDar, cap: megger.statorUCapNf, pi: megger.piStatorU },
-    { r30: megger.statorV30, u30: megger.statorV30Unit, r60: megger.statorV, u60: megger.statorV60Unit ?? megger.unit, dar: megger.statorVDar, cap: megger.statorVCapNf, pi: megger.piStatorV },
-    { r30: megger.statorW30, u30: megger.statorW30Unit, r60: megger.statorW, u60: megger.statorW60Unit ?? megger.unit, dar: megger.statorWDar, cap: megger.statorWCapNf, pi: megger.piStatorW },
-    { r30: megger.rotorU30, u30: megger.rotorU30Unit, r60: megger.rotorU, u60: megger.rotorU60Unit ?? megger.unit, dar: megger.rotorUDar, cap: megger.rotorUCapNf, pi: megger.piRotor },
-    { r30: megger.rotorV30, u30: megger.rotorV30Unit, r60: megger.rotorV, u60: megger.rotorV60Unit ?? megger.unit, dar: megger.rotorVDar, cap: megger.rotorVCapNf, pi: null },
-    { r30: megger.rotorW30, u30: megger.rotorW30Unit, r60: megger.rotorW, u60: megger.rotorW60Unit ?? megger.unit, dar: megger.rotorWDar, cap: megger.rotorWCapNf, pi: null },
+    { r30: megger.statorU30, u30: megger.statorU30Unit, r60: megger.statorU, u60: megger.statorU60Unit ?? megger.unit, r10: megger.statorU10, u10: megger.statorU10Unit, dar: megger.statorUDar, cap: megger.statorUCapNf, pi: megger.piStatorU },
+    { r30: megger.statorV30, u30: megger.statorV30Unit, r60: megger.statorV, u60: megger.statorV60Unit ?? megger.unit, r10: megger.statorV10, u10: megger.statorV10Unit, dar: megger.statorVDar, cap: megger.statorVCapNf, pi: megger.piStatorV },
+    { r30: megger.statorW30, u30: megger.statorW30Unit, r60: megger.statorW, u60: megger.statorW60Unit ?? megger.unit, r10: megger.statorW10, u10: megger.statorW10Unit, dar: megger.statorWDar, cap: megger.statorWCapNf, pi: megger.piStatorW },
+    { r30: megger.rotorU30, u30: megger.rotorU30Unit, r60: megger.rotorU, u60: megger.rotorU60Unit ?? megger.unit, r10: megger.rotorU10, u10: megger.rotorU10Unit, dar: megger.rotorUDar, cap: megger.rotorUCapNf, pi: megger.piRotor },
+    { r30: megger.rotorV30, u30: megger.rotorV30Unit, r60: megger.rotorV, u60: megger.rotorV60Unit ?? megger.unit, r10: megger.rotorV10, u10: megger.rotorV10Unit, dar: megger.rotorVDar, cap: megger.rotorVCapNf, pi: megger.piRotorV },
+    { r30: megger.rotorW30, u30: megger.rotorW30Unit, r60: megger.rotorW, u60: megger.rotorW60Unit ?? megger.unit, r10: megger.rotorW10, u10: megger.rotorW10Unit, dar: megger.rotorWDar, cap: megger.rotorWCapNf, pi: megger.piRotorW },
   ];
-  const assessed = windings.map((w) => assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp));
+  const assessed = windings.map((w) => assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp));
   const moisture = worstMoisture(assessed);
   const overall = assessed.some((a) => a.result === "مردود") ? "مردود" : assessed.some((a) => a.result === "مرزی") ? "مرزی" : assessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
   const darOf = (w: (typeof windings)[number], a: (typeof assessed)[number]) => (a.dar === null ? "—" : String(a.dar));
@@ -295,9 +295,11 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
     ["استاتور U1/V1/W1 (۱ دقیقه)", `${fmt(megger.statorU, megger.statorU60Unit ?? megger.unit)} / ${fmt(megger.statorV, megger.statorV60Unit ?? megger.unit)} / ${fmt(megger.statorW, megger.statorW60Unit ?? megger.unit)}`],
     ["استاتور U1/V1/W1 (۳۰ ثانیه)", `${fmt(megger.statorU30, megger.statorU30Unit)} / ${fmt(megger.statorV30, megger.statorV30Unit)} / ${fmt(megger.statorW30, megger.statorW30Unit)}`],
     ["DAR استاتور U1/V1/W1", `${darOf(windings[0], assessed[0])} / ${darOf(windings[1], assessed[1])} / ${darOf(windings[2], assessed[2])}`],
+    ["PI استاتور U1/V1/W1 (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[0].pi ?? "—"} / ${assessed[1].pi ?? "—"} / ${assessed[2].pi ?? "—"}`],
     ["رتور U/V/W (۱ دقیقه)", `${fmt(megger.rotorU, megger.rotorU60Unit ?? megger.unit)} / ${fmt(megger.rotorV, megger.rotorV60Unit ?? megger.unit)} / ${fmt(megger.rotorW, megger.rotorW60Unit ?? megger.unit)}`],
     ["رتور U/V/W (۳۰ ثانیه)", `${fmt(megger.rotorU30, megger.rotorU30Unit)} / ${fmt(megger.rotorV30, megger.rotorV30Unit)} / ${fmt(megger.rotorW30, megger.rotorW30Unit)}`],
     ["DAR رتور U/V/W", `${darOf(windings[3], assessed[3])} / ${darOf(windings[4], assessed[4])} / ${darOf(windings[5], assessed[5])}`],
+    ["PI رتور U/V/W (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[3].pi ?? "—"} / ${assessed[4].pi ?? "—"} / ${assessed[5].pi ?? "—"}`],
     ["ظرفیت خازنی استاتور (nF)", `${v(megger.statorUCapNf)} / ${v(megger.statorVCapNf)} / ${v(megger.statorWCapNf)}`],
     ["ظرفیت خازنی رتور (nF)", `${v(megger.rotorUCapNf)} / ${v(megger.rotorVCapNf)} / ${v(megger.rotorWCapNf)}`],
     ["دمای سیم‌پیچ هنگام تست", temp === null ? "—" : `${temp} °C`],
@@ -311,13 +313,13 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
 function Megger({ d }: { d: Any }) {
   const temp = numOrNull(d.windingTemp);
   const windings = [
-    { group: "استاتور", title: "U1", r30: d.statorU30, u30: d.statorU30Unit, r60: d.statorU, u60: d.statorU60Unit ?? d.unit, dar: d.statorUDar, cap: d.statorUCapNf, pi: d.piStatorU },
-    { group: "استاتور", title: "V1", r30: d.statorV30, u30: d.statorV30Unit, r60: d.statorV, u60: d.statorV60Unit ?? d.unit, dar: d.statorVDar, cap: d.statorVCapNf, pi: d.piStatorV },
-    { group: "استاتور", title: "W1", r30: d.statorW30, u30: d.statorW30Unit, r60: d.statorW, u60: d.statorW60Unit ?? d.unit, dar: d.statorWDar, cap: d.statorWCapNf, pi: d.piStatorW },
-    { group: "رتور", title: "U", r30: d.rotorU30, u30: d.rotorU30Unit, r60: d.rotorU, u60: d.rotorU60Unit ?? d.unit, dar: d.rotorUDar, cap: d.rotorUCapNf, pi: d.piRotor },
-    { group: "رتور", title: "V", r30: d.rotorV30, u30: d.rotorV30Unit, r60: d.rotorV, u60: d.rotorV60Unit ?? d.unit, dar: d.rotorVDar, cap: d.rotorVCapNf, pi: null },
-    { group: "رتور", title: "W", r30: d.rotorW30, u30: d.rotorW30Unit, r60: d.rotorW, u60: d.rotorW60Unit ?? d.unit, dar: d.rotorWDar, cap: d.rotorWCapNf, pi: null },
-  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp) }));
+    { group: "استاتور", title: "U1", r30: d.statorU30, u30: d.statorU30Unit, r60: d.statorU, u60: d.statorU60Unit ?? d.unit, r10: d.statorU10, u10: d.statorU10Unit, dar: d.statorUDar, cap: d.statorUCapNf, pi: d.piStatorU },
+    { group: "استاتور", title: "V1", r30: d.statorV30, u30: d.statorV30Unit, r60: d.statorV, u60: d.statorV60Unit ?? d.unit, r10: d.statorV10, u10: d.statorV10Unit, dar: d.statorVDar, cap: d.statorVCapNf, pi: d.piStatorV },
+    { group: "استاتور", title: "W1", r30: d.statorW30, u30: d.statorW30Unit, r60: d.statorW, u60: d.statorW60Unit ?? d.unit, r10: d.statorW10, u10: d.statorW10Unit, dar: d.statorWDar, cap: d.statorWCapNf, pi: d.piStatorW },
+    { group: "رتور", title: "U", r30: d.rotorU30, u30: d.rotorU30Unit, r60: d.rotorU, u60: d.rotorU60Unit ?? d.unit, r10: d.rotorU10, u10: d.rotorU10Unit, dar: d.rotorUDar, cap: d.rotorUCapNf, pi: d.piRotor },
+    { group: "رتور", title: "V", r30: d.rotorV30, u30: d.rotorV30Unit, r60: d.rotorV, u60: d.rotorV60Unit ?? d.unit, r10: d.rotorV10, u10: d.rotorV10Unit, dar: d.rotorVDar, cap: d.rotorVCapNf, pi: d.piRotorV },
+    { group: "رتور", title: "W", r30: d.rotorW30, u30: d.rotorW30Unit, r60: d.rotorW, u60: d.rotorW60Unit ?? d.unit, r10: d.rotorW10, u10: d.rotorW10Unit, dar: d.rotorWDar, cap: d.rotorWCapNf, pi: d.piRotorW },
+  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp) }));
   const moisture = worstMoisture(windings.map((w) => w.a));
   const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
   const table = (group: string, voltage: unknown) => {
@@ -325,8 +327,8 @@ function Megger({ d }: { d: Any }) {
     const volt = numOrNull(voltage);
     return (<>
       <h2>برگهٔ تست مقاومت عایقی (مگر) — {group}{volt !== null ? <span className="ltr"> ({volt} VDC)</span> : null}</h2>
-      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
-        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{w.a.pi === null ? "—" : w.a.pi}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
     </>);
   };
   return (

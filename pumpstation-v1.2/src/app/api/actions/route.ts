@@ -50,6 +50,7 @@ import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 import { buildMonthlyTotalsPayload, buildMotorHoursPayload, buildOperationalPayload, buildRegistryPayload, buildShiftHandoverPayload, buildTrendPayload, createReport, latestMotorRecords, normalizeRange, REPORT_KINDS } from "@/lib/reporting";
 import { addDaysToDay, addIntervalToDay, INTERVALS, isValidJalaliDay, jalaliNow, operationalDay, parseStoredInstant, storedIntervalForCurrent } from "@/lib/jalali";
 import { motorLifetimeHours, motorOnTimeMs, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
+import { computePi, toMohm } from "@/lib/megger-assessment";
 import { sendBotText } from "@/lib/bot";
 import { processPendingReports } from "@/lib/report-queue";
 import { persistReportFolderById } from "@/lib/report-files";
@@ -562,20 +563,24 @@ async function handlePost(request: Request) {
         const mu = (v: unknown) => (v === "GΩ" ? "GΩ" : "MΩ");
         const humidity = optNum(p.humidity);
         if (humidity !== null && (humidity < 0 || humidity > 100)) throw badRequest("رطوبت محیط باید بین ۰ تا ۱۰۰ باشد");
-        const buildWinding = (r60: unknown, r30: unknown, u60: unknown, u30: unknown, dar: unknown, cap: unknown) => {
+        const buildWinding = (r60: unknown, r30: unknown, u60: unknown, u30: unknown, dar: unknown, cap: unknown, r10: unknown, u10: unknown, manualPi: unknown) => {
           const r60v = optNum(r60);
           const r30v = optNum(r30);
+          const r10v = optNum(r10);
           const u60n = mu(u60);
           const u30n = mu(u30);
+          const u10n = mu(u10);
           const manualDar = optNum(dar);
-          return { r60: r60v, r30: r30v, u60: u60n, u30: u30n, dar: manualDar, cap: optNum(cap) };
+          // PI خودکار: مقاومت ۱۰ دقیقه ÷ مقاومت ۱ دقیقه (اگر PI دستی قدیمی فرستاده شده باشد همان ملاک است)
+          const pi = optNum(manualPi) ?? computePi(toMohm(r60v, u60n), toMohm(r10v, u10n));
+          return { r60: r60v, r30: r30v, r10: r10v, u60: u60n, u30: u30n, u10: u10n, dar: manualDar, pi, cap: optNum(cap) };
         };
-        const sU = buildWinding(p.statorU, p.statorU30, p.statorU60Unit ?? p.unit, p.statorU30Unit, p.statorUDar, p.statorUCapNf);
-        const sV = buildWinding(p.statorV, p.statorV30, p.statorV60Unit ?? p.unit, p.statorV30Unit, p.statorVDar, p.statorVCapNf);
-        const sW = buildWinding(p.statorW, p.statorW30, p.statorW60Unit ?? p.unit, p.statorW30Unit, p.statorWDar, p.statorWCapNf);
-        const rU = buildWinding(p.rotorU, p.rotorU30, p.rotorU60Unit ?? p.unit, p.rotorU30Unit, p.rotorUDar, p.rotorUCapNf);
-        const rV = buildWinding(p.rotorV, p.rotorV30, p.rotorV60Unit ?? p.unit, p.rotorV30Unit, p.rotorVDar, p.rotorVCapNf);
-        const rW = buildWinding(p.rotorW, p.rotorW30, p.rotorW60Unit ?? p.unit, p.rotorW30Unit, p.rotorWDar, p.rotorWCapNf);
+        const sU = buildWinding(p.statorU, p.statorU30, p.statorU60Unit ?? p.unit, p.statorU30Unit, p.statorUDar, p.statorUCapNf, p.statorU10, p.statorU10Unit, p.piStatorU);
+        const sV = buildWinding(p.statorV, p.statorV30, p.statorV60Unit ?? p.unit, p.statorV30Unit, p.statorVDar, p.statorVCapNf, p.statorV10, p.statorV10Unit, p.piStatorV);
+        const sW = buildWinding(p.statorW, p.statorW30, p.statorW60Unit ?? p.unit, p.statorW30Unit, p.statorWDar, p.statorWCapNf, p.statorW10, p.statorW10Unit, p.piStatorW);
+        const rU = buildWinding(p.rotorU, p.rotorU30, p.rotorU60Unit ?? p.unit, p.rotorU30Unit, p.rotorUDar, p.rotorUCapNf, p.rotorU10, p.rotorU10Unit, p.piRotor);
+        const rV = buildWinding(p.rotorV, p.rotorV30, p.rotorV60Unit ?? p.unit, p.rotorV30Unit, p.rotorVDar, p.rotorVCapNf, p.rotorV10, p.rotorV10Unit, p.piRotorV);
+        const rW = buildWinding(p.rotorW, p.rotorW30, p.rotorW60Unit ?? p.unit, p.rotorW30Unit, p.rotorWDar, p.rotorWCapNf, p.rotorW10, p.rotorW10Unit, p.piRotorW);
         const rec = {
           tag, day, testVoltage, testVoltageRotor, unit, humidity,
           statorU: sU.r60, statorV: sV.r60, statorW: sW.r60,
@@ -590,11 +595,15 @@ async function handlePost(request: Request) {
           rotorUDar: rU.dar, rotorVDar: rV.dar, rotorWDar: rW.dar,
           statorUCapNf: sU.cap, statorVCapNf: sV.cap, statorWCapNf: sW.cap,
           rotorUCapNf: rU.cap, rotorVCapNf: rV.cap, rotorWCapNf: rW.cap,
+          statorU10: sU.r10, statorV10: sV.r10, statorW10: sW.r10,
+          rotorU10: rU.r10, rotorV10: rV.r10, rotorW10: rW.r10,
+          statorU10Unit: sU.u10, statorV10Unit: sV.u10, statorW10Unit: sW.u10,
+          rotorU10Unit: rU.u10, rotorV10Unit: rV.u10, rotorW10Unit: rW.u10,
           windingTemp: optNum(p.windingTemp), pi: optNum(p.pi),
-          piStatorU: optNum(p.piStatorU), piStatorV: optNum(p.piStatorV), piStatorW: optNum(p.piStatorW), piRotor: optNum(p.piRotor),
+          piStatorU: sU.pi, piStatorV: sV.pi, piStatorW: sW.pi, piRotor: rU.pi, piRotorV: rV.pi, piRotorW: rW.pi,
           workers: "", note: str(p.note, 1000), at: jalaliNow(), shiftKey: recShift.shiftKey,
         };
-        if ([sU.r60, sV.r60, sW.r60, rU.r60, rV.r60, rW.r60, sU.r30, sV.r30, sW.r30, rU.r30, rV.r30, rW.r30, sU.cap, sV.cap, sW.cap, rU.cap, rV.cap, rW.cap, humidity, rec.windingTemp, rec.pi, rec.piStatorU, rec.piStatorV, rec.piStatorW, rec.piRotor].every((v) => v === null)) throw badRequest("حداقل یک مقدار تست را وارد کنید");
+        if ([sU.r60, sV.r60, sW.r60, rU.r60, rV.r60, rW.r60, sU.r30, sV.r30, sW.r30, rU.r30, rV.r30, rW.r30, sU.r10, sV.r10, sW.r10, rU.r10, rV.r10, rW.r10, sU.cap, sV.cap, sW.cap, rU.cap, rV.cap, rW.cap, humidity, rec.windingTemp, rec.pi, rec.piStatorU, rec.piStatorV, rec.piStatorW, rec.piRotor, rec.piRotorV, rec.piRotorW].every((v) => v === null)) throw badRequest("حداقل یک مقدار تست را وارد کنید");
         const id = (await db.insert(meggerTests).values(rec).returning({ id: meggerTests.id }))[0].id;
         const rid = await createReport({ kind: "megger", day, shift: recShift.shift, title: `تست مگر ${tag} — ${day}`, payload: { ...rec, meggerId: id, shiftLabel: `${recShift.shift.label} — ${recShift.shift.members.join(" و ")}`, generatedAt: jalaliNow() } });
         await logActivity(shiftKey, "ثبت تست مگر", `${tag} — ${testVoltage}/${testVoltageRotor} V (${recShift.shift.label})`);

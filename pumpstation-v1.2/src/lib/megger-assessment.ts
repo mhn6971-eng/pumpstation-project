@@ -49,17 +49,26 @@ export function correctTo40(mohm: number | null, tempC: number | null | undefine
   return mohm * Math.pow(0.5, (40 - tempC) / 10);
 }
 
+/** PI = مقاومت ۱۰ دقیقه ÷ مقاومت ۱ دقیقه (هر دو مگااهم)، گرد‌شده به دو رقم اعشار. */
+export function computePi(r60Mohm: number | null, r10Mohm: number | null): number | null {
+  if (r60Mohm === null || r10Mohm === null || r60Mohm <= 0) return null;
+  return Math.round((r10Mohm / r60Mohm) * 100) / 100;
+}
+
 export type WindingAssessmentInput = {
   r30: number | null;
   r30Unit: unknown;
   r60: number | null;
   r60Unit: unknown;
+  r10?: number | null;
+  r10Unit?: unknown;
   dar?: number | null;
   pi?: number | null;
 };
 
 export type WindingAssessment = {
   dar: number | null;
+  pi: number | null;
   correctedMohm: number | null;
   ir: IrState;
   moisture: MoistureState;
@@ -70,13 +79,14 @@ export function assessWinding(w: WindingAssessmentInput, tempC: number | null | 
   const r30Mohm = toMohm(w.r30, w.r30Unit);
   const r60Mohm = toMohm(w.r60, w.r60Unit);
   const dar = w.dar !== null && w.dar !== undefined && Number.isFinite(w.dar) ? w.dar : computeDar(r30Mohm, r60Mohm);
+  const pi = w.pi !== null && w.pi !== undefined && Number.isFinite(w.pi) ? w.pi : computePi(r60Mohm, toMohm(w.r10 ?? null, w.r10Unit));
   const correctedMohm = correctTo40(r60Mohm, tempC);
   const ir: IrState =
     correctedMohm === null ? "unknown" : correctedMohm >= 1000 ? "excellent" : correctedMohm >= 100 ? "in-range" : "out-of-range";
 
   let moisture: MoistureState = "unknown";
   if (dar !== null) moisture = dar >= 1.6 ? "dry" : dar >= 1.25 ? "borderline" : "wet";
-  else if (w.pi !== null && w.pi !== undefined && Number.isFinite(w.pi)) moisture = w.pi >= 2 ? "dry" : w.pi >= 1.5 ? "borderline" : "wet";
+  else if (pi !== null) moisture = pi >= 2 ? "dry" : pi >= 1.5 ? "borderline" : "wet";
   else if (correctedMohm !== null && correctedMohm < 100) moisture = "wet";
 
   let result: MeggerResult = "نامشخص";
@@ -85,7 +95,7 @@ export function assessWinding(w: WindingAssessmentInput, tempC: number | null | 
     else if (moisture === "borderline") result = "مرزی";
     else result = "قابل قبول";
   }
-  return { dar, correctedMohm, ir, moisture, result };
+  return { dar, pi, correctedMohm, ir, moisture, result };
 }
 
 /** بدترین وضعیت رطوبت بین سیم‌پیچ‌ها (مرطوب > مرزی > خشک > نامشخص). */

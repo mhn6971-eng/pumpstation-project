@@ -244,7 +244,6 @@ function MotorHoursReportPanel() {
     // فقط بارگذاری اولیه هنگام باز شدن تب گزارش ساعات موتور
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const stationTotal = data?.stationTotalHours ?? (data?.monthly.reduce((sum, item) => sum + (item.hours ?? 0), 0) ?? 0);
   const [yearPart, monthPart] = (data?.month ?? month).split("/");
   return <div className={data ? "motor-hours-report" : undefined}>
     <div className="motor-hours-print-head">
@@ -274,7 +273,6 @@ function MotorHoursReportPanel() {
             <tr>
               <th>تاریخ</th>
               {data.daily[0]?.motors.map((motor) => <th key={motor.tag}>{motor.pumpTag}</th>)}
-              <th>توتال روز</th>
             </tr>
           </thead>
           <tbody>
@@ -288,26 +286,22 @@ function MotorHoursReportPanel() {
                       : `${formatMotorHoursCompact(motor.hours)}${motor.partial ? " *" : ""}`}
                   </td>
                 ))}
-                <td className="mono" style={{ fontWeight: 700 }} dir="ltr">
-                  {row.future || row.totalHours === null || row.totalHours === undefined ? "—" : formatMotorHoursCompact(row.totalHours)}
-                </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <th>توتال ماه</th>
+              <th>جمع ماه هر موتور</th>
               {data.monthly.map((item) => (
                 <td key={item.tag} className="mono" style={{ fontWeight: 800 }} dir="ltr">
                   {item.hours === null ? "0h" : formatMotorHoursCompact(item.hours)}
                 </td>
               ))}
-              <td className="mono" style={{ fontWeight: 800 }} dir="ltr">{formatMotorHoursCompact(stationTotal)}</td>
             </tr>
           </tfoot>
         </table>
       </div>
-      <div className="small muted" style={{ marginTop: 6 }}>* کارکرد روز جاری تا این لحظه محاسبه شده است؛ روزهای آیندهٔ ماه با «—» نمایش داده می‌شوند.</div>
+      <div className="small muted" style={{ marginTop: 6 }}>* کارکرد روز جاری تا این لحظه محاسبه شده است؛ روزهای آیندهٔ ماه با «—» نمایش داده می‌شوند. ردیف آخر، جمع کارکرد ماه هر موتور است.</div>
     </>}
   </Panel></div>;
 }

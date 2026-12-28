@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.61   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 02b1ea4
-تاریخ تولید: 2026-12-28   |   285 فایل   |   48,078 خط
+نسخهٔ برنامه: 1.4.62   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 8844812
+تاریخ تولید: 2026-12-28   |   286 فایل   |   48,174 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   307 خط
+     CHANGES-LOG-FA.txt                                   318 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -34,7 +34,7 @@
 
   ۲) دیتابیس و مهاجرت‌ها
      src/db/index.ts                                      115 خط
-     src/db/schema.ts                                     505 خط
+     src/db/schema.ts                                     519 خط
      src/db/seed.ts                                       342 خط
      src/lib/seed-helpers.ts                              12 خط
      data/roster.sample.json                              10 خط
@@ -50,7 +50,7 @@
   ۳) کتابخانهٔ منطق (src/lib)
      src/lib/version.ts                                   9 خط
      src/lib/errors.ts                                    77 خط
-     src/lib/types.ts                                     214 خط
+     src/lib/types.ts                                     228 خط
      src/lib/log.ts                                       103 خط
      src/lib/dblock.ts                                    109 خط
      src/lib/pin.ts                                       20 خط
@@ -87,14 +87,14 @@
      src/lib/remote-browser-status.ts                     10 خط
      src/lib/sqlite-cloud.ts                              41 خط
      src/lib/bot.ts                                       77 خط
-     src/lib/channel-report.ts                            281 خط
+     src/lib/channel-report.ts                            284 خط
      src/lib/zip.ts                                       108 خط
      src/lib/update-zip.ts                                153 خط
      src/lib/updater.ts                                   48 خط
 
   ۴) مسیرهای API (src/app/api)
      src/app/api/auth/route.ts                            180 خط
-     src/app/api/actions/route.ts                         1679 خط
+     src/app/api/actions/route.ts                         1688 خط
      src/app/api/state/route.ts                           48 خط
      src/app/api/alerts/history/route.ts                  26 خط
      src/app/api/history/route.ts                         46 خط
@@ -120,7 +120,7 @@
      src/app/error.tsx                                    26 خط
      src/app/loading.tsx                                  11 خط
      src/app/not-found.tsx                                14 خط
-     src/app/report/[id]/page.tsx                         537 خط
+     src/app/report/[id]/page.tsx                         539 خط
      src/app/totals/page.tsx                              80 خط
      src/app/globals.css                                  2731 خط
      src/proxy.ts                                         157 خط
@@ -139,9 +139,9 @@
      src/components/AuxTab.tsx                            102 خط
      src/components/RegistryTab.tsx                       262 خط
      src/components/PmTab.tsx                             166 خط
-     src/components/ServiceForm.tsx                       350 خط
+     src/components/ServiceForm.tsx                       347 خط
      src/components/ReportsTab.tsx                        225 خط
-     src/components/ReportsHub.tsx                        516 خط
+     src/components/ReportsHub.tsx                        510 خط
      src/components/ChartModal.tsx                        537 خط
      src/components/PrintBar.tsx                          77 خط
      src/components/PrintHeader.tsx                       43 خط
@@ -272,7 +272,7 @@
      src/app/api/sync/bundle/route.ts                     53 خط
      src/app/api/sync/discover/route.ts                   26 خط
      src/app/api/sync/local-info/route.ts                 24 خط
-     src/app/api/sync/mirror/route.ts                     633 خط
+     src/app/api/sync/mirror/route.ts                     647 خط
      src/app/api/sync/pair/route.ts                       85 خط
      src/app/api/sync/pull/route.ts                       21 خط
      src/app/api/wincc-import/route.ts                    167 خط
@@ -285,7 +285,7 @@
      src/lib/backup-zip.ts                                48 خط
      src/lib/channel-pdf.ts                               146 خط
      src/lib/chat-sound.ts                                59 خط
-     src/lib/megger-assessment.ts                         107 خط
+     src/lib/megger-assessment.ts                         117 خط
      src/lib/motor-diagnostics.ts                         120 خط
      src/lib/motor-hours.ts                               271 خط
      src/lib/peer-fetch.ts                                304 خط
@@ -319,6 +319,7 @@
      drizzle/0008_motor_service_report_link.sql           6 خط
      drizzle/0009_motor_hours_anchor.sql                  8 خط
      drizzle/0010_megger_r30_dar.sql                      64 خط
+     drizzle/0011_megger_pi10.sql                         28 خط
 
 ==============================================================================
 
@@ -378,7 +379,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.61",
+  "version": "1.4.62",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -390,13 +391,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.61",
+  "version": "1.4.62",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.61",
+      "version": "1.4.62",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7561,7 +7562,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (307 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (318 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7576,6 +7577,17 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.62: PI خودکار در تست مگر (از مقاومت ۱۰ دقیقه) و حذف توتال روزانه از گزارش کارکرد موتورها
+------------------------------------------------------------------------------
+- درخواست کاربر:
+  - مگر: DAR دستی بماند ولی PI خودکار شود؛ گزینهٔ «توضیحات» آخر فرم بماند.
+  - گزارش توتال کارکرد موتورها: فقط کارکرد هر موتور در روز و جمع ماه هر موتور (ساعت) نمایش داده شود؛ ستون «توتال روز» (جمع کارکرد چند موتور در یک روز) حذف شود.
+- تغییرات:
+  - PI خودکار: برای هر سیم‌پیچ فیلد «مقاومت ۱۰ دقیقه» (با واحد جدا، اختیاری) به فرم اضافه شد و برنامه PI را از تقسیم مقاومت ۱۰ دقیقه بر ۱ دقیقه محاسبه و نمایش می‌دهد؛ ورودی دستی PI حذف شد. DAR همچنان فقط دستی وارد می‌شود. مهاجرت `0011_megger_pi10.sql` ستون‌های مقاومت ۱۰ دقیقه و واحدها و PI رتور V/W را اضافه می‌کند؛ PI محاسباتی هنگام ثبت در ستون‌های قبلی PI ذخیره می‌شود (PIهای دستی قدیمی همچنان در ارزیابی و نمایش معتبرند).
+  - ستون PI به برگ چاپ مگر و PDF کانال مگر اضافه شد؛ ردیف‌های PI در خلاصهٔ «آخرین تست مگر» گزارش سرویس موتور هم اضافه شدند.
+  - گزارش کارکرد موتورها (پنل، چاپ و PDF کانال): ستون «توتال روز»، ردیف/خانهٔ «جمع کل ایستگاه» و «توتال کل ایستگاه» حذف شدند؛ فقط ساعت کارکرد هر موتور به‌ازای هر روز و جمع ماه هر موتور باقی ماند (در چاپ، ردیف پایانی «جمع ماه هر موتور» اضافه شد).
+- وضعیت آزمون‌ها: typecheck/lint/build و تست‌های مرتبط audit و تست نصب تازه (generate-code-all) در حال اجرا. بستهٔ آپدیت 1.4.62 با همان آپدیتر تأییدشده.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.61: ورود دستی DAR در فرم تست مگر
 ------------------------------------------------------------------------------
@@ -8558,7 +8570,7 @@ export const client = {
 
 export default db;
 
-── FILE: src/db/schema.ts  (505 خط) ──
+── FILE: src/db/schema.ts  (519 خط) ──
 
 import { sql } from "drizzle-orm";
 import {
@@ -8746,6 +8758,20 @@ export const meggerTests = pgTable("megger_tests", {
   rotorVCapNf: doublePrecision("rotor_v_cap_nf"),
   rotorWCapNf: doublePrecision("rotor_w_cap_nf"),
   humidity: doublePrecision("humidity"),
+  statorU10: doublePrecision("stator_u10"),
+  statorV10: doublePrecision("stator_v10"),
+  statorW10: doublePrecision("stator_w10"),
+  rotorU10: doublePrecision("rotor_u10"),
+  rotorV10: doublePrecision("rotor_v10"),
+  rotorW10: doublePrecision("rotor_w10"),
+  statorU10Unit: text("stator_u10_unit").notNull().default("MΩ"),
+  statorV10Unit: text("stator_v10_unit").notNull().default("MΩ"),
+  statorW10Unit: text("stator_w10_unit").notNull().default("MΩ"),
+  rotorU10Unit: text("rotor_u10_unit").notNull().default("MΩ"),
+  rotorV10Unit: text("rotor_v10_unit").notNull().default("MΩ"),
+  rotorW10Unit: text("rotor_w10_unit").notNull().default("MΩ"),
+  piRotorV: doublePrecision("pi_rotor_v"),
+  piRotorW: doublePrecision("pi_rotor_w"),
   unit: text("unit").notNull().default("MΩ"),
   workers: text("workers").default("").notNull(),
   note: text("note").default("").notNull(),
@@ -10076,7 +10102,7 @@ export function jsonResponse(data: unknown, init: { status?: number; requestId?:
   return Response.json(data, { status: init.status ?? 200, headers });
 }
 
-── FILE: src/lib/types.ts  (214 خط) ──
+── FILE: src/lib/types.ts  (228 خط) ──
 
 import type { Settings, Severity, MotorState } from "./domain";
 
@@ -10229,6 +10255,20 @@ export type MeggerView = {
   rotorVCapNf: number | null;
   rotorWCapNf: number | null;
   humidity: number | null;
+  statorU10: number | null;
+  statorV10: number | null;
+  statorW10: number | null;
+  rotorU10: number | null;
+  rotorV10: number | null;
+  rotorW10: number | null;
+  statorU10Unit: string;
+  statorV10Unit: string;
+  statorW10Unit: string;
+  rotorU10Unit: string;
+  rotorV10Unit: string;
+  rotorW10Unit: string;
+  piRotorV: number | null;
+  piRotorW: number | null;
   unit: string;
   workers: string;
   note: string;
@@ -15566,7 +15606,7 @@ export async function sendBotText(opts: {
   await assertBotSuccess(res, opts.provider);
 }
 
-── FILE: src/lib/channel-report.ts  (281 خط) ──
+── FILE: src/lib/channel-report.ts  (284 خط) ──
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15620,6 +15660,11 @@ const fieldLabels: Record<string, string> = {
   statorUCapNf: "ظرفیت خازنی استاتور U1 (nF)", statorVCapNf: "ظرفیت خازنی استاتور V1 (nF)", statorWCapNf: "ظرفیت خازنی استاتور W1 (nF)",
   rotorUCapNf: "ظرفیت خازنی رتور U (nF)", rotorVCapNf: "ظرفیت خازنی رتور V (nF)", rotorWCapNf: "ظرفیت خازنی رتور W (nF)",
   humidity: "رطوبت محیط حین تست (%)",
+  statorU10: "مقاومت ۱۰ دقیقه استاتور U1", statorV10: "مقاومت ۱۰ دقیقه استاتور V1", statorW10: "مقاومت ۱۰ دقیقه استاتور W1",
+  rotorU10: "مقاومت ۱۰ دقیقه رتور U", rotorV10: "مقاومت ۱۰ دقیقه رتور V", rotorW10: "مقاومت ۱۰ دقیقه رتور W",
+  statorU10Unit: "واحد ۱۰ دقیقه استاتور U1", statorV10Unit: "واحد ۱۰ دقیقه استاتور V1", statorW10Unit: "واحد ۱۰ دقیقه استاتور W1",
+  rotorU10Unit: "واحد ۱۰ دقیقه رتور U", rotorV10Unit: "واحد ۱۰ دقیقه رتور V", rotorW10Unit: "واحد ۱۰ دقیقه رتور W",
+  piRotorV: "PI رتور V", piRotorW: "PI رتور W",
 };
 function readable(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -15711,19 +15756,19 @@ function renderMeggerReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const temp = numOrNull(data.windingTemp);
   const windings = [
-    { group: "استاتور", title: "U1", r30: data.statorU30, u30: data.statorU30Unit, r60: data.statorU, u60: data.statorU60Unit ?? data.unit, dar: data.statorUDar, cap: data.statorUCapNf, pi: data.piStatorU },
-    { group: "استاتور", title: "V1", r30: data.statorV30, u30: data.statorV30Unit, r60: data.statorV, u60: data.statorV60Unit ?? data.unit, dar: data.statorVDar, cap: data.statorVCapNf, pi: data.piStatorV },
-    { group: "استاتور", title: "W1", r30: data.statorW30, u30: data.statorW30Unit, r60: data.statorW, u60: data.statorW60Unit ?? data.unit, dar: data.statorWDar, cap: data.statorWCapNf, pi: data.piStatorW },
-    { group: "رتور", title: "U", r30: data.rotorU30, u30: data.rotorU30Unit, r60: data.rotorU, u60: data.rotorU60Unit ?? data.unit, dar: data.rotorUDar, cap: data.rotorUCapNf, pi: data.piRotor },
-    { group: "رتور", title: "V", r30: data.rotorV30, u30: data.rotorV30Unit, r60: data.rotorV, u60: data.rotorV60Unit ?? data.unit, dar: data.rotorVDar, cap: data.rotorVCapNf, pi: null },
-    { group: "رتور", title: "W", r30: data.rotorW30, u30: data.rotorW30Unit, r60: data.rotorW, u60: data.rotorW60Unit ?? data.unit, dar: data.rotorWDar, cap: data.rotorWCapNf, pi: null },
-  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) as number | null }, temp) }));
+    { group: "استاتور", title: "U1", r30: data.statorU30, u30: data.statorU30Unit, r60: data.statorU, u60: data.statorU60Unit ?? data.unit, r10: data.statorU10, u10: data.statorU10Unit, dar: data.statorUDar, cap: data.statorUCapNf, pi: data.piStatorU },
+    { group: "استاتور", title: "V1", r30: data.statorV30, u30: data.statorV30Unit, r60: data.statorV, u60: data.statorV60Unit ?? data.unit, r10: data.statorV10, u10: data.statorV10Unit, dar: data.statorVDar, cap: data.statorVCapNf, pi: data.piStatorV },
+    { group: "استاتور", title: "W1", r30: data.statorW30, u30: data.statorW30Unit, r60: data.statorW, u60: data.statorW60Unit ?? data.unit, r10: data.statorW10, u10: data.statorW10Unit, dar: data.statorWDar, cap: data.statorWCapNf, pi: data.piStatorW },
+    { group: "رتور", title: "U", r30: data.rotorU30, u30: data.rotorU30Unit, r60: data.rotorU, u60: data.rotorU60Unit ?? data.unit, r10: data.rotorU10, u10: data.rotorU10Unit, dar: data.rotorUDar, cap: data.rotorUCapNf, pi: data.piRotor },
+    { group: "رتور", title: "V", r30: data.rotorV30, u30: data.rotorV30Unit, r60: data.rotorV, u60: data.rotorV60Unit ?? data.unit, r10: data.rotorV10, u10: data.rotorV10Unit, dar: data.rotorVDar, cap: data.rotorVCapNf, pi: data.piRotorV },
+    { group: "رتور", title: "W", r30: data.rotorW30, u30: data.rotorW30Unit, r60: data.rotorW, u60: data.rotorW60Unit ?? data.unit, r10: data.rotorW10, u10: data.rotorW10Unit, dar: data.rotorWDar, cap: data.rotorWCapNf, pi: data.piRotorW },
+  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) as number | null }, temp) }));
   const moisture = worstMoisture(windings.map((w) => w.a));
   const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
-  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
+  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${w.a.pi === null ? "—" : escape(w.a.pi)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
   const tableHtml = (group: string, voltage: unknown) => `<h2>برگهٔ تست مقاومت عایقی (مگر) — ${escape(group)}${
     numOrNull(voltage) !== null ? ` <span class="ltr">(${escape(numOrNull(voltage))} VDC)</span>` : ""
-  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
+  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
   const guide = MEGGER_GUIDE_LINES.map((line) => `<li>${escape(line)}</li>`).join("");
   const signs = `<table class="sign-table"><thead><tr><th style="width:50%">امضای سرپرست پمپاژخانه</th><th style="width:50%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td></td><td></td></tr></tbody></table>`;
   const humidity = numOrNull(data.humidity);
@@ -15756,7 +15801,6 @@ function renderMotorHoursReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const monthly = list(data.monthly).map(obj);
   const daily = list(data.daily).map(obj);
-  const stationTotal = Number(data.stationTotalHours ?? monthly.reduce((sum, item) => sum + Number(item.hours ?? 0), 0));
   const summaryRows = monthly.map((m) => `<tr><td class="ltr">${escape(m.pumpTag)}</td><td class="ltr">${escape(m.tag)}</td><td class="ltr"><b>${escape(formatMotorHoursCompact(Number(m.hours ?? 0)))}</b></td><td>${escape(m.elapsedDays ?? m.knownDays)} از ${escape(m.monthDays)} روز</td></tr>`).join("");
   const headers = list(daily[0]?.motors).map((m) => `<th>${escape(obj(m).pumpTag)}</th>`).join("");
   const dailyRows = daily.map((row) => {
@@ -15764,11 +15808,10 @@ function renderMotorHoursReport(report: ChannelSnapshot): string {
       const entry = obj(m);
       return `<td class="ltr">${entry.future || entry.hours === null || entry.hours === undefined ? "—" : `${escape(formatMotorHoursCompact(Number(entry.hours)))}${entry.partial ? " *" : ""}`}</td>`;
     }).join("");
-    const rowTotal = row.future || row.totalHours === null || row.totalHours === undefined ? "—" : escape(formatMotorHoursCompact(Number(row.totalHours)));
-    return `<tr><td class="ltr">${escape(row.day)}</td>${cells}<td class="ltr"><b>${rowTotal}</b></td></tr>`;
+    return `<tr><td class="ltr">${escape(row.day)}</td>${cells}</tr>`;
   }).join("");
   const footerTotals = monthly.map((m) => `<td class="ltr"><b>${escape(formatMotorHoursCompact(Number(m.hours ?? 0)))}</b></td>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span><span><b>توتال کل ایستگاه:</b> ${escape(formatMotorHoursCompact(stationTotal))}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}<tr><th colspan="2">جمع کل ایستگاه در ماه</th><td class="ltr"><b>${escape(formatMotorHoursCompact(stationTotal))}</b></td><td>${escape(stationTotal.toFixed(2))} ساعت</td></tr></tbody></table><h2>کارکرد روزانه از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}<th>توتال روز</th></tr></thead><tbody>${dailyRows}<tr><th>توتال ماه</th>${footerTotals}<td class="ltr"><b>${escape(formatMotorHoursCompact(stationTotal))}</b></td></tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}</tbody></table><h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}</tr></thead><tbody>${dailyRows}<tr><th>جمع ماه هر موتور</th>${footerTotals}</tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderMonthlyTotalsReport(report: ChannelSnapshot): string {
@@ -16346,7 +16389,7 @@ export async function DELETE(request: Request) {
   }
 }
 
-── FILE: src/app/api/actions/route.ts  (1679 خط) ──
+── FILE: src/app/api/actions/route.ts  (1688 خط) ──
 
 import { randomUUID } from "node:crypto";
 import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -16400,6 +16443,7 @@ import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 import { buildMonthlyTotalsPayload, buildMotorHoursPayload, buildOperationalPayload, buildRegistryPayload, buildShiftHandoverPayload, buildTrendPayload, createReport, latestMotorRecords, normalizeRange, REPORT_KINDS } from "@/lib/reporting";
 import { addDaysToDay, addIntervalToDay, INTERVALS, isValidJalaliDay, jalaliNow, operationalDay, parseStoredInstant, storedIntervalForCurrent } from "@/lib/jalali";
 import { motorLifetimeHours, motorOnTimeMs, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
+import { computePi, toMohm } from "@/lib/megger-assessment";
 import { sendBotText } from "@/lib/bot";
 import { processPendingReports } from "@/lib/report-queue";
 import { persistReportFolderById } from "@/lib/report-files";
@@ -16912,20 +16956,24 @@ async function handlePost(request: Request) {
         const mu = (v: unknown) => (v === "GΩ" ? "GΩ" : "MΩ");
         const humidity = optNum(p.humidity);
         if (humidity !== null && (humidity < 0 || humidity > 100)) throw badRequest("رطوبت محیط باید بین ۰ تا ۱۰۰ باشد");
-        const buildWinding = (r60: unknown, r30: unknown, u60: unknown, u30: unknown, dar: unknown, cap: unknown) => {
+        const buildWinding = (r60: unknown, r30: unknown, u60: unknown, u30: unknown, dar: unknown, cap: unknown, r10: unknown, u10: unknown, manualPi: unknown) => {
           const r60v = optNum(r60);
           const r30v = optNum(r30);
+          const r10v = optNum(r10);
           const u60n = mu(u60);
           const u30n = mu(u30);
+          const u10n = mu(u10);
           const manualDar = optNum(dar);
-          return { r60: r60v, r30: r30v, u60: u60n, u30: u30n, dar: manualDar, cap: optNum(cap) };
+          // PI خودکار: مقاومت ۱۰ دقیقه ÷ مقاومت ۱ دقیقه (اگر PI دستی قدیمی فرستاده شده باشد همان ملاک است)
+          const pi = optNum(manualPi) ?? computePi(toMohm(r60v, u60n), toMohm(r10v, u10n));
+          return { r60: r60v, r30: r30v, r10: r10v, u60: u60n, u30: u30n, u10: u10n, dar: manualDar, pi, cap: optNum(cap) };
         };
-        const sU = buildWinding(p.statorU, p.statorU30, p.statorU60Unit ?? p.unit, p.statorU30Unit, p.statorUDar, p.statorUCapNf);
-        const sV = buildWinding(p.statorV, p.statorV30, p.statorV60Unit ?? p.unit, p.statorV30Unit, p.statorVDar, p.statorVCapNf);
-        const sW = buildWinding(p.statorW, p.statorW30, p.statorW60Unit ?? p.unit, p.statorW30Unit, p.statorWDar, p.statorWCapNf);
-        const rU = buildWinding(p.rotorU, p.rotorU30, p.rotorU60Unit ?? p.unit, p.rotorU30Unit, p.rotorUDar, p.rotorUCapNf);
-        const rV = buildWinding(p.rotorV, p.rotorV30, p.rotorV60Unit ?? p.unit, p.rotorV30Unit, p.rotorVDar, p.rotorVCapNf);
-        const rW = buildWinding(p.rotorW, p.rotorW30, p.rotorW60Unit ?? p.unit, p.rotorW30Unit, p.rotorWDar, p.rotorWCapNf);
+        const sU = buildWinding(p.statorU, p.statorU30, p.statorU60Unit ?? p.unit, p.statorU30Unit, p.statorUDar, p.statorUCapNf, p.statorU10, p.statorU10Unit, p.piStatorU);
+        const sV = buildWinding(p.statorV, p.statorV30, p.statorV60Unit ?? p.unit, p.statorV30Unit, p.statorVDar, p.statorVCapNf, p.statorV10, p.statorV10Unit, p.piStatorV);
+        const sW = buildWinding(p.statorW, p.statorW30, p.statorW60Unit ?? p.unit, p.statorW30Unit, p.statorWDar, p.statorWCapNf, p.statorW10, p.statorW10Unit, p.piStatorW);
+        const rU = buildWinding(p.rotorU, p.rotorU30, p.rotorU60Unit ?? p.unit, p.rotorU30Unit, p.rotorUDar, p.rotorUCapNf, p.rotorU10, p.rotorU10Unit, p.piRotor);
+        const rV = buildWinding(p.rotorV, p.rotorV30, p.rotorV60Unit ?? p.unit, p.rotorV30Unit, p.rotorVDar, p.rotorVCapNf, p.rotorV10, p.rotorV10Unit, p.piRotorV);
+        const rW = buildWinding(p.rotorW, p.rotorW30, p.rotorW60Unit ?? p.unit, p.rotorW30Unit, p.rotorWDar, p.rotorWCapNf, p.rotorW10, p.rotorW10Unit, p.piRotorW);
         const rec = {
           tag, day, testVoltage, testVoltageRotor, unit, humidity,
           statorU: sU.r60, statorV: sV.r60, statorW: sW.r60,
@@ -16940,11 +16988,15 @@ async function handlePost(request: Request) {
           rotorUDar: rU.dar, rotorVDar: rV.dar, rotorWDar: rW.dar,
           statorUCapNf: sU.cap, statorVCapNf: sV.cap, statorWCapNf: sW.cap,
           rotorUCapNf: rU.cap, rotorVCapNf: rV.cap, rotorWCapNf: rW.cap,
+          statorU10: sU.r10, statorV10: sV.r10, statorW10: sW.r10,
+          rotorU10: rU.r10, rotorV10: rV.r10, rotorW10: rW.r10,
+          statorU10Unit: sU.u10, statorV10Unit: sV.u10, statorW10Unit: sW.u10,
+          rotorU10Unit: rU.u10, rotorV10Unit: rV.u10, rotorW10Unit: rW.u10,
           windingTemp: optNum(p.windingTemp), pi: optNum(p.pi),
-          piStatorU: optNum(p.piStatorU), piStatorV: optNum(p.piStatorV), piStatorW: optNum(p.piStatorW), piRotor: optNum(p.piRotor),
+          piStatorU: sU.pi, piStatorV: sV.pi, piStatorW: sW.pi, piRotor: rU.pi, piRotorV: rV.pi, piRotorW: rW.pi,
           workers: "", note: str(p.note, 1000), at: jalaliNow(), shiftKey: recShift.shiftKey,
         };
-        if ([sU.r60, sV.r60, sW.r60, rU.r60, rV.r60, rW.r60, sU.r30, sV.r30, sW.r30, rU.r30, rV.r30, rW.r30, sU.cap, sV.cap, sW.cap, rU.cap, rV.cap, rW.cap, humidity, rec.windingTemp, rec.pi, rec.piStatorU, rec.piStatorV, rec.piStatorW, rec.piRotor].every((v) => v === null)) throw badRequest("حداقل یک مقدار تست را وارد کنید");
+        if ([sU.r60, sV.r60, sW.r60, rU.r60, rV.r60, rW.r60, sU.r30, sV.r30, sW.r30, rU.r30, rV.r30, rW.r30, sU.r10, sV.r10, sW.r10, rU.r10, rV.r10, rW.r10, sU.cap, sV.cap, sW.cap, rU.cap, rV.cap, rW.cap, humidity, rec.windingTemp, rec.pi, rec.piStatorU, rec.piStatorV, rec.piStatorW, rec.piRotor, rec.piRotorV, rec.piRotorW].every((v) => v === null)) throw badRequest("حداقل یک مقدار تست را وارد کنید");
         const id = (await db.insert(meggerTests).values(rec).returning({ id: meggerTests.id }))[0].id;
         const rid = await createReport({ kind: "megger", day, shift: recShift.shift, title: `تست مگر ${tag} — ${day}`, payload: { ...rec, meggerId: id, shiftLabel: `${recShift.shift.label} — ${recShift.shift.members.join(" و ")}`, generatedAt: jalaliNow() } });
         await logActivity(shiftKey, "ثبت تست مگر", `${tag} — ${testVoltage}/${testVoltageRotor} V (${recShift.shift.label})`);
@@ -19504,7 +19556,7 @@ export default function NotFound() {
   );
 }
 
-── FILE: src/app/report/[id]/page.tsx  (537 خط) ──
+── FILE: src/app/report/[id]/page.tsx  (539 خط) ──
 
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -19637,16 +19689,16 @@ function MonthlyOperations({ d }: { d: Any }) {
 function MotorHours({ d }: { d: Any }) {
   const monthly = ((d.monthly as Any[]) ?? []);
   const daily = ((d.daily as Any[]) ?? []);
-  const stationTotal = Number(d.stationTotalHours ?? monthly.reduce((sum, item) => sum + Number(item.hours ?? 0), 0));
   return <>
     <h2>توتال کارکرد ماهانهٔ موتورهای اصلی — {v(d.month)}</h2>
     <table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال ماه (ساعت)</th><th>بازهٔ محاسبه</th></tr></thead>
       <tbody>{monthly.map((m, i) => <tr key={i}><td className="ltr">{v(m.pumpTag)}</td><td className="ltr">{v(m.tag)}</td><td className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td><td>{v(m.elapsedDays ?? m.knownDays)} از {v(m.monthDays)} روز</td></tr>)}
-        <tr><th colSpan={2}>جمع کل ایستگاه در ماه</th><td className="ltr"><b>{stationTotal.toFixed(2)} h</b></td><td>کل ۸ موتور</td></tr>
       </tbody></table>
-    <h2>کارکرد روزانه از یکم تا آخر ماه</h2>
-    <table><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}<th>توتال روز</th></tr></thead>
-      <tbody>{daily.map((row, i) => <tr key={i}><td className="ltr">{v(row.day)}</td>{((row.motors as Any[]) ?? []).map((m, j) => <td key={j} className="ltr">{m.future || m.hours === null || m.hours === undefined ? "—" : `${Number(m.hours).toFixed(2)} h`}</td>)}<td className="ltr"><b>{row.future || row.totalHours === null || row.totalHours === undefined ? "—" : `${Number(row.totalHours).toFixed(2)} h`}</b></td></tr>)}</tbody></table>
+    <h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2>
+    <table><thead><tr><th>تاریخ</th>{(daily[0]?.motors as Any[] ?? []).map((m, i) => <th key={i}>{v(m.pumpTag)}</th>)}</tr></thead>
+      <tbody>{daily.map((row, i) => <tr key={i}><td className="ltr">{v(row.day)}</td>{((row.motors as Any[]) ?? []).map((m, j) => <td key={j} className="ltr">{m.future || m.hours === null || m.hours === undefined ? "—" : `${Number(m.hours).toFixed(2)} h`}</td>)}</tr>)}
+        <tr><th>جمع ماه هر موتور</th>{monthly.map((m, i) => <td key={i} className="ltr"><b>{Number(m.hours ?? 0).toFixed(2)} h</b></td>)}</tr>
+      </tbody></table>
   </>;
 }
 
@@ -19787,14 +19839,14 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
   const fmt = (value: unknown, unit: unknown) => formatReading(numOrNull(value), unit);
   const temp = numOrNull(megger.windingTemp);
   const windings = [
-    { r30: megger.statorU30, u30: megger.statorU30Unit, r60: megger.statorU, u60: megger.statorU60Unit ?? megger.unit, dar: megger.statorUDar, cap: megger.statorUCapNf, pi: megger.piStatorU },
-    { r30: megger.statorV30, u30: megger.statorV30Unit, r60: megger.statorV, u60: megger.statorV60Unit ?? megger.unit, dar: megger.statorVDar, cap: megger.statorVCapNf, pi: megger.piStatorV },
-    { r30: megger.statorW30, u30: megger.statorW30Unit, r60: megger.statorW, u60: megger.statorW60Unit ?? megger.unit, dar: megger.statorWDar, cap: megger.statorWCapNf, pi: megger.piStatorW },
-    { r30: megger.rotorU30, u30: megger.rotorU30Unit, r60: megger.rotorU, u60: megger.rotorU60Unit ?? megger.unit, dar: megger.rotorUDar, cap: megger.rotorUCapNf, pi: megger.piRotor },
-    { r30: megger.rotorV30, u30: megger.rotorV30Unit, r60: megger.rotorV, u60: megger.rotorV60Unit ?? megger.unit, dar: megger.rotorVDar, cap: megger.rotorVCapNf, pi: null },
-    { r30: megger.rotorW30, u30: megger.rotorW30Unit, r60: megger.rotorW, u60: megger.rotorW60Unit ?? megger.unit, dar: megger.rotorWDar, cap: megger.rotorWCapNf, pi: null },
+    { r30: megger.statorU30, u30: megger.statorU30Unit, r60: megger.statorU, u60: megger.statorU60Unit ?? megger.unit, r10: megger.statorU10, u10: megger.statorU10Unit, dar: megger.statorUDar, cap: megger.statorUCapNf, pi: megger.piStatorU },
+    { r30: megger.statorV30, u30: megger.statorV30Unit, r60: megger.statorV, u60: megger.statorV60Unit ?? megger.unit, r10: megger.statorV10, u10: megger.statorV10Unit, dar: megger.statorVDar, cap: megger.statorVCapNf, pi: megger.piStatorV },
+    { r30: megger.statorW30, u30: megger.statorW30Unit, r60: megger.statorW, u60: megger.statorW60Unit ?? megger.unit, r10: megger.statorW10, u10: megger.statorW10Unit, dar: megger.statorWDar, cap: megger.statorWCapNf, pi: megger.piStatorW },
+    { r30: megger.rotorU30, u30: megger.rotorU30Unit, r60: megger.rotorU, u60: megger.rotorU60Unit ?? megger.unit, r10: megger.rotorU10, u10: megger.rotorU10Unit, dar: megger.rotorUDar, cap: megger.rotorUCapNf, pi: megger.piRotor },
+    { r30: megger.rotorV30, u30: megger.rotorV30Unit, r60: megger.rotorV, u60: megger.rotorV60Unit ?? megger.unit, r10: megger.rotorV10, u10: megger.rotorV10Unit, dar: megger.rotorVDar, cap: megger.rotorVCapNf, pi: megger.piRotorV },
+    { r30: megger.rotorW30, u30: megger.rotorW30Unit, r60: megger.rotorW, u60: megger.rotorW60Unit ?? megger.unit, r10: megger.rotorW10, u10: megger.rotorW10Unit, dar: megger.rotorWDar, cap: megger.rotorWCapNf, pi: megger.piRotorW },
   ];
-  const assessed = windings.map((w) => assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp));
+  const assessed = windings.map((w) => assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp));
   const moisture = worstMoisture(assessed);
   const overall = assessed.some((a) => a.result === "مردود") ? "مردود" : assessed.some((a) => a.result === "مرزی") ? "مرزی" : assessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
   const darOf = (w: (typeof windings)[number], a: (typeof assessed)[number]) => (a.dar === null ? "—" : String(a.dar));
@@ -19803,9 +19855,11 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
     ["استاتور U1/V1/W1 (۱ دقیقه)", `${fmt(megger.statorU, megger.statorU60Unit ?? megger.unit)} / ${fmt(megger.statorV, megger.statorV60Unit ?? megger.unit)} / ${fmt(megger.statorW, megger.statorW60Unit ?? megger.unit)}`],
     ["استاتور U1/V1/W1 (۳۰ ثانیه)", `${fmt(megger.statorU30, megger.statorU30Unit)} / ${fmt(megger.statorV30, megger.statorV30Unit)} / ${fmt(megger.statorW30, megger.statorW30Unit)}`],
     ["DAR استاتور U1/V1/W1", `${darOf(windings[0], assessed[0])} / ${darOf(windings[1], assessed[1])} / ${darOf(windings[2], assessed[2])}`],
+    ["PI استاتور U1/V1/W1 (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[0].pi ?? "—"} / ${assessed[1].pi ?? "—"} / ${assessed[2].pi ?? "—"}`],
     ["رتور U/V/W (۱ دقیقه)", `${fmt(megger.rotorU, megger.rotorU60Unit ?? megger.unit)} / ${fmt(megger.rotorV, megger.rotorV60Unit ?? megger.unit)} / ${fmt(megger.rotorW, megger.rotorW60Unit ?? megger.unit)}`],
     ["رتور U/V/W (۳۰ ثانیه)", `${fmt(megger.rotorU30, megger.rotorU30Unit)} / ${fmt(megger.rotorV30, megger.rotorV30Unit)} / ${fmt(megger.rotorW30, megger.rotorW30Unit)}`],
     ["DAR رتور U/V/W", `${darOf(windings[3], assessed[3])} / ${darOf(windings[4], assessed[4])} / ${darOf(windings[5], assessed[5])}`],
+    ["PI رتور U/V/W (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[3].pi ?? "—"} / ${assessed[4].pi ?? "—"} / ${assessed[5].pi ?? "—"}`],
     ["ظرفیت خازنی استاتور (nF)", `${v(megger.statorUCapNf)} / ${v(megger.statorVCapNf)} / ${v(megger.statorWCapNf)}`],
     ["ظرفیت خازنی رتور (nF)", `${v(megger.rotorUCapNf)} / ${v(megger.rotorVCapNf)} / ${v(megger.rotorWCapNf)}`],
     ["دمای سیم‌پیچ هنگام تست", temp === null ? "—" : `${temp} °C`],
@@ -19819,13 +19873,13 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
 function Megger({ d }: { d: Any }) {
   const temp = numOrNull(d.windingTemp);
   const windings = [
-    { group: "استاتور", title: "U1", r30: d.statorU30, u30: d.statorU30Unit, r60: d.statorU, u60: d.statorU60Unit ?? d.unit, dar: d.statorUDar, cap: d.statorUCapNf, pi: d.piStatorU },
-    { group: "استاتور", title: "V1", r30: d.statorV30, u30: d.statorV30Unit, r60: d.statorV, u60: d.statorV60Unit ?? d.unit, dar: d.statorVDar, cap: d.statorVCapNf, pi: d.piStatorV },
-    { group: "استاتور", title: "W1", r30: d.statorW30, u30: d.statorW30Unit, r60: d.statorW, u60: d.statorW60Unit ?? d.unit, dar: d.statorWDar, cap: d.statorWCapNf, pi: d.piStatorW },
-    { group: "رتور", title: "U", r30: d.rotorU30, u30: d.rotorU30Unit, r60: d.rotorU, u60: d.rotorU60Unit ?? d.unit, dar: d.rotorUDar, cap: d.rotorUCapNf, pi: d.piRotor },
-    { group: "رتور", title: "V", r30: d.rotorV30, u30: d.rotorV30Unit, r60: d.rotorV, u60: d.rotorV60Unit ?? d.unit, dar: d.rotorVDar, cap: d.rotorVCapNf, pi: null },
-    { group: "رتور", title: "W", r30: d.rotorW30, u30: d.rotorW30Unit, r60: d.rotorW, u60: d.rotorW60Unit ?? d.unit, dar: d.rotorWDar, cap: d.rotorWCapNf, pi: null },
-  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp) }));
+    { group: "استاتور", title: "U1", r30: d.statorU30, u30: d.statorU30Unit, r60: d.statorU, u60: d.statorU60Unit ?? d.unit, r10: d.statorU10, u10: d.statorU10Unit, dar: d.statorUDar, cap: d.statorUCapNf, pi: d.piStatorU },
+    { group: "استاتور", title: "V1", r30: d.statorV30, u30: d.statorV30Unit, r60: d.statorV, u60: d.statorV60Unit ?? d.unit, r10: d.statorV10, u10: d.statorV10Unit, dar: d.statorVDar, cap: d.statorVCapNf, pi: d.piStatorV },
+    { group: "استاتور", title: "W1", r30: d.statorW30, u30: d.statorW30Unit, r60: d.statorW, u60: d.statorW60Unit ?? d.unit, r10: d.statorW10, u10: d.statorW10Unit, dar: d.statorWDar, cap: d.statorWCapNf, pi: d.piStatorW },
+    { group: "رتور", title: "U", r30: d.rotorU30, u30: d.rotorU30Unit, r60: d.rotorU, u60: d.rotorU60Unit ?? d.unit, r10: d.rotorU10, u10: d.rotorU10Unit, dar: d.rotorUDar, cap: d.rotorUCapNf, pi: d.piRotor },
+    { group: "رتور", title: "V", r30: d.rotorV30, u30: d.rotorV30Unit, r60: d.rotorV, u60: d.rotorV60Unit ?? d.unit, r10: d.rotorV10, u10: d.rotorV10Unit, dar: d.rotorVDar, cap: d.rotorVCapNf, pi: d.piRotorV },
+    { group: "رتور", title: "W", r30: d.rotorW30, u30: d.rotorW30Unit, r60: d.rotorW, u60: d.rotorW60Unit ?? d.unit, r10: d.rotorW10, u10: d.rotorW10Unit, dar: d.rotorWDar, cap: d.rotorWCapNf, pi: d.piRotorW },
+  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp) }));
   const moisture = worstMoisture(windings.map((w) => w.a));
   const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
   const table = (group: string, voltage: unknown) => {
@@ -19833,8 +19887,8 @@ function Megger({ d }: { d: Any }) {
     const volt = numOrNull(voltage);
     return (<>
       <h2>برگهٔ تست مقاومت عایقی (مگر) — {group}{volt !== null ? <span className="ltr"> ({volt} VDC)</span> : null}</h2>
-      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
-        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{w.a.pi === null ? "—" : w.a.pi}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
     </>);
   };
   return (
@@ -25490,8 +25544,8 @@ export default function MotorDetail({ tag }: { tag: string }) {
                 <tbody>
                   {meggerHistory.slice(-10).reverse().map((r) => {
                     const assessed = [
-                      ...[0, 1, 2].map((i) => assessWinding({ r30: [r.statorU30, r.statorV30, r.statorW30][i], r30Unit: [r.statorU30Unit, r.statorV30Unit, r.statorW30Unit][i], r60: [r.statorU, r.statorV, r.statorW][i], r60Unit: [r.statorU60Unit, r.statorV60Unit, r.statorW60Unit][i] ?? r.unit, dar: [r.statorUDar, r.statorVDar, r.statorWDar][i], pi: [r.piStatorU, r.piStatorV, r.piStatorW][i] }, r.windingTemp)),
-                      ...[0, 1, 2].map((i) => assessWinding({ r30: [r.rotorU30, r.rotorV30, r.rotorW30][i], r30Unit: [r.rotorU30Unit, r.rotorV30Unit, r.rotorW30Unit][i], r60: [r.rotorU, r.rotorV, r.rotorW][i], r60Unit: [r.rotorU60Unit, r.rotorV60Unit, r.rotorW60Unit][i] ?? r.unit, dar: [r.rotorUDar, r.rotorVDar, r.rotorWDar][i], pi: i === 0 ? r.piRotor : null }, r.windingTemp)),
+                      ...[0, 1, 2].map((i) => assessWinding({ r30: [r.statorU30, r.statorV30, r.statorW30][i], r30Unit: [r.statorU30Unit, r.statorV30Unit, r.statorW30Unit][i], r60: [r.statorU, r.statorV, r.statorW][i], r60Unit: [r.statorU60Unit, r.statorV60Unit, r.statorW60Unit][i] ?? r.unit, r10: [r.statorU10, r.statorV10, r.statorW10][i], r10Unit: [r.statorU10Unit, r.statorV10Unit, r.statorW10Unit][i], dar: [r.statorUDar, r.statorVDar, r.statorWDar][i], pi: [r.piStatorU, r.piStatorV, r.piStatorW][i] }, r.windingTemp)),
+                      ...[0, 1, 2].map((i) => assessWinding({ r30: [r.rotorU30, r.rotorV30, r.rotorW30][i], r30Unit: [r.rotorU30Unit, r.rotorV30Unit, r.rotorW30Unit][i], r60: [r.rotorU, r.rotorV, r.rotorW][i], r60Unit: [r.rotorU60Unit, r.rotorV60Unit, r.rotorW60Unit][i] ?? r.unit, r10: [r.rotorU10, r.rotorV10, r.rotorW10][i], r10Unit: [r.rotorU10Unit, r.rotorV10Unit, r.rotorW10Unit][i], dar: [r.rotorUDar, r.rotorVDar, r.rotorWDar][i], pi: [r.piRotor, r.piRotorV, r.piRotorW][i] }, r.windingTemp)),
                     ];
                     const res = assessed.some((x) => x.result === "مردود") ? "مردود" : assessed.some((x) => x.result === "مرزی") ? "مرزی" : assessed.every((x) => x.result === "نامشخص") ? "نامشخص" : "قابل قبول";
                     const fr = (v: number | null, u: string) => formatReading(v, u);
@@ -26093,7 +26147,7 @@ export default function PmTab() {
   );
 }
 
-── FILE: src/components/ServiceForm.tsx  (350 خط) ──
+── FILE: src/components/ServiceForm.tsx  (347 خط) ──
 
 "use client";
 
@@ -26189,8 +26243,8 @@ export function MotorServiceForm({ tag }: { tag: string }) {
 }
 
 /** تست مگر — فقط ۴ آیتم قفل‌شده + ولتاژ تست */
-type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; dar: string; cap: string };
-const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", dar: "", cap: "" });
+type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; r10: string; r10Unit: string; dar: string; cap: string };
+const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", r10: "", r10Unit: "MΩ", dar: "", cap: "" });
 
 function parseMeggerNum(raw: string): number | null {
   const cleaned = raw.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace("٫", ".");
@@ -26208,7 +26262,6 @@ export function MeggerForm({ tag }: { tag: string }) {
   const [windingTemp, setWindingTemp] = useState("");
   const [humidity, setHumidity] = useState("");
   const [note, setNote] = useState("");
-  const [pi, setPi] = useState<Record<string, string>>({});
   const [stator, setStator] = useState<MeggerWindingState[]>(() => [emptyMeggerWinding(), emptyMeggerWinding(), emptyMeggerWinding()]);
   const [rotor, setRotor] = useState<MeggerWindingState[]>(() => [emptyMeggerWinding(), emptyMeggerWinding(), emptyMeggerWinding()]);
   const history = state.meggers.filter((m) => m.tag === tag);
@@ -26218,7 +26271,7 @@ export function MeggerForm({ tag }: { tag: string }) {
     setter((prev) => prev.map((w, i) => (i === idx ? { ...w, ...patch } : w)));
   };
   const temp = parseMeggerNum(windingTemp);
-  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, dar: parseMeggerNum(w.dar), pi: null }, temp);
+  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, r10: parseMeggerNum(w.r10), r10Unit: w.r10Unit, dar: parseMeggerNum(w.dar), pi: null }, temp);
   const allAssessed = [...stator.map(assessRow), ...rotor.map(assessRow)];
   const moisture = worstMoisture(allAssessed);
   const overall: MeggerResult = allAssessed.some((a) => a.result === "مردود") ? "مردود" : allAssessed.some((a) => a.result === "مرزی") ? "مرزی" : allAssessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
@@ -26229,6 +26282,8 @@ export function MeggerForm({ tag }: { tag: string }) {
       [`${prefix}30`]: parseMeggerNum(w.r30),
       [`${prefix}30Unit`]: w.r30Unit,
       [`${prefix}60Unit`]: w.r60Unit,
+      [`${prefix}10`]: parseMeggerNum(w.r10),
+      [`${prefix}10Unit`]: w.r10Unit,
       [`${prefix}Dar`]: parseMeggerNum(w.dar),
       [`${prefix}CapNf`]: parseMeggerNum(w.cap),
     });
@@ -26242,9 +26297,6 @@ export function MeggerForm({ tag }: { tag: string }) {
       windingTemp: temp,
       humidity: parseMeggerNum(humidity),
       note: note.trim(),
-      pi: parseMeggerNum(pi.pi ?? ""),
-      piStatorU: parseMeggerNum(pi.piStatorU ?? ""), piStatorV: parseMeggerNum(pi.piStatorV ?? ""), piStatorW: parseMeggerNum(pi.piStatorW ?? ""),
-      piRotor: parseMeggerNum(pi.piRotor ?? ""),
     };
     stator.forEach((w, i) => { payload[statorKeys[i]] = parseMeggerNum(w.r60); Object.assign(payload, windPayload(statorKeys[i], w)); });
     rotor.forEach((w, i) => { payload[rotorKeys[i]] = parseMeggerNum(w.r60); Object.assign(payload, windPayload(rotorKeys[i], w)); });
@@ -26259,7 +26311,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       </div>
       <div className="table-wrap">
         <table className="data megger-grid">
-          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>DAR (ورود دستی)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>مقاومت ۱۰ دقیقه (اختیاری)</th><th>واحد</th><th>DAR (ورود دستی)</th><th>PI (خودکار)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
           <tbody>{rows.map((w, i) => {
             const a = assessRow(w);
             return (
@@ -26269,7 +26321,10 @@ export function MeggerForm({ tag }: { tag: string }) {
                 <td><select className="input megger-unit" value={w.r30Unit} onChange={(e) => setWinding(which, i, { r30Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.r60} onChange={(e) => setWinding(which, i, { r60: e.target.value })} placeholder="—" /></td>
                 <td><select className="input megger-unit" value={w.r60Unit} onChange={(e) => setWinding(which, i, { r60Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
+                <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.r10} onChange={(e) => setWinding(which, i, { r10: e.target.value })} placeholder="—" /></td>
+                <td><select className="input megger-unit" value={w.r10Unit} onChange={(e) => setWinding(which, i, { r10Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.dar} onChange={(e) => setWinding(which, i, { dar: e.target.value })} placeholder="—" /></td>
+                <td className="mono">{a.pi === null ? "—" : a.pi}</td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.cap} onChange={(e) => setWinding(which, i, { cap: e.target.value })} placeholder="—" /></td>
                 <td><span className={`chip ${a.result === "قابل قبول" ? "live" : a.result === "مرزی" ? "warn" : a.result === "مردود" ? "danger" : "muted"}`}>{a.result}</span></td>
               </tr>
@@ -26290,20 +26345,16 @@ export function MeggerForm({ tag }: { tag: string }) {
       </div>
       {windingTable("stator", stator, ["U1", "V1", "W1"], voltStator, setVoltStator)}
       {windingTable("rotor", rotor, ["U", "V", "W"], voltRotor, setVoltRotor)}
-      <div className="panel-title" style={{ fontSize: 14, margin: "12px 0 6px" }}>ضریب پلاریزاسیون (PI) — اختیاری، برای تست ۱۰ دقیقه‌ای</div>
-      <div className="form-grid">{["piStatorU", "piStatorV", "piStatorW"].map((k, i) => <div className="field" key={k}><label>{["PI‑U1 استاتور", "PI‑V1 استاتور", "PI‑W1 استاتور"][i]}</label><input className="input mono" type="text" inputMode="decimal" value={pi[k] ?? ""} onChange={(e) => setPi((x) => ({ ...x, [k]: e.target.value }))} /></div>)}
-        <div className="field"><label>PI رتور</label><input className="input mono" type="text" inputMode="decimal" value={pi.piRotor ?? ""} onChange={(e) => setPi((x) => ({ ...x, piRotor: e.target.value }))} /></div>
-      </div>
       <div className="field" style={{ marginTop: 10 }}><label>توضیحات</label><textarea value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 60 }} placeholder="توضیحات تکمیلی تست (اختیاری)…" /></div>
       <div className="note" style={{ marginTop: 8 }}>
-        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. مقدار DAR را از روی قرائت دستگاه خودتان وارد کنید؛ اگر DAR را وارد نکنید، برای ارزیابی رطوبت از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه استفاده می‌شود. مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
+        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. مقدار DAR را از روی قرائت دستگاه خودتان وارد کنید؛ اگر DAR را وارد نکنید، برای ارزیابی رطوبت از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه استفاده می‌شود. PI به‌صورت خودکار از تقسیم مقاومت ۱۰ دقیقه بر ۱ دقیقه محاسبه می‌شود (ورود مقاومت ۱۰ دقیقه اختیاری است و فقط برای تست ۱۰ دقیقه‌ای لازم است). مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
       </div>
       <div className="row" style={{ justifyContent: "flex-end", marginTop: 10 }}><button type="button" className="btn ghost" onClick={closeModal}>انصراف</button><button type="submit" className="btn primary" disabled={busy}>ثبت تست مگر</button></div>
       {history.length > 0 && (
         <div className="table-wrap" style={{ marginTop: 12 }}>
           <table className="data"><thead><tr><th>تاریخ</th><th>استاتور ۱ دقیقه (U1/V1/W1)</th><th>رتور ۱ دقیقه (U/V/W)</th><th>DAR استاتور</th><th>دما / رطوبت</th><th>ولتاژ S/R</th><th>نتیجه</th></tr></thead>
             <tbody>{history.map((m) => {
-              const a = [...[m.statorU, m.statorV, m.statorW].map((r60, i) => assessWinding({ r30: [m.statorU30, m.statorV30, m.statorW30][i], r30Unit: [m.statorU30Unit, m.statorV30Unit, m.statorW30Unit][i], r60, r60Unit: [m.statorU60Unit, m.statorV60Unit, m.statorW60Unit][i] ?? m.unit, dar: [m.statorUDar, m.statorVDar, m.statorWDar][i], pi: [m.piStatorU, m.piStatorV, m.piStatorW][i] }, m.windingTemp)), ...[m.rotorU, m.rotorV, m.rotorW].map((r60, i) => assessWinding({ r30: [m.rotorU30, m.rotorV30, m.rotorW30][i], r30Unit: [m.rotorU30Unit, m.rotorV30Unit, m.rotorW30Unit][i], r60, r60Unit: [m.rotorU60Unit, m.rotorV60Unit, m.rotorW60Unit][i] ?? m.unit, dar: [m.rotorUDar, m.rotorVDar, m.rotorWDar][i], pi: i === 0 ? m.piRotor : null }, m.windingTemp))];
+              const a = [...[m.statorU, m.statorV, m.statorW].map((r60, i) => assessWinding({ r30: [m.statorU30, m.statorV30, m.statorW30][i], r30Unit: [m.statorU30Unit, m.statorV30Unit, m.statorW30Unit][i], r60, r60Unit: [m.statorU60Unit, m.statorV60Unit, m.statorW60Unit][i] ?? m.unit, r10: [m.statorU10, m.statorV10, m.statorW10][i], r10Unit: [m.statorU10Unit, m.statorV10Unit, m.statorW10Unit][i], dar: [m.statorUDar, m.statorVDar, m.statorWDar][i], pi: [m.piStatorU, m.piStatorV, m.piStatorW][i] }, m.windingTemp)), ...[m.rotorU, m.rotorV, m.rotorW].map((r60, i) => assessWinding({ r30: [m.rotorU30, m.rotorV30, m.rotorW30][i], r30Unit: [m.rotorU30Unit, m.rotorV30Unit, m.rotorW30Unit][i], r60, r60Unit: [m.rotorU60Unit, m.rotorV60Unit, m.rotorW60Unit][i] ?? m.unit, r10: [m.rotorU10, m.rotorV10, m.rotorW10][i], r10Unit: [m.rotorU10Unit, m.rotorV10Unit, m.rotorW10Unit][i], dar: [m.rotorUDar, m.rotorVDar, m.rotorWDar][i], pi: [m.piRotor, m.piRotorV, m.piRotorW][i] }, m.windingTemp))];
               const res = a.some((x) => x.result === "مردود") ? "مردود" : a.some((x) => x.result === "مرزی") ? "مرزی" : a.every((x) => x.result === "نامشخص") ? "نامشخص" : "قابل قبول";
               const f1 = (v: number | null, u: string) => formatReading(v, u);
               return <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{f1(m.statorU, m.statorU60Unit ?? m.unit)} / {f1(m.statorV, m.statorV60Unit ?? m.unit)} / {f1(m.statorW, m.statorW60Unit ?? m.unit)}</td><td className="mono">{f1(m.rotorU, m.rotorU60Unit ?? m.unit)} / {f1(m.rotorV, m.rotorV60Unit ?? m.unit)} / {f1(m.rotorW, m.rotorW60Unit ?? m.unit)}</td><td className="mono">{[a[0].dar, a[1].dar, a[2].dar].map((x) => x ?? "—").join(" / ")}</td><td className="mono">{m.windingTemp ?? "—"}°C / {m.humidity ?? "—"}٪</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td><td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td></tr>;
@@ -26672,7 +26723,7 @@ export default function ReportsTab({ initialView = "reports" }: { initialView?: 
   );
 }
 
-── FILE: src/components/ReportsHub.tsx  (516 خط) ──
+── FILE: src/components/ReportsHub.tsx  (510 خط) ──
 
 "use client";
 
@@ -26920,7 +26971,6 @@ function MotorHoursReportPanel() {
     // فقط بارگذاری اولیه هنگام باز شدن تب گزارش ساعات موتور
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const stationTotal = data?.stationTotalHours ?? (data?.monthly.reduce((sum, item) => sum + (item.hours ?? 0), 0) ?? 0);
   const [yearPart, monthPart] = (data?.month ?? month).split("/");
   return <div className={data ? "motor-hours-report" : undefined}>
     <div className="motor-hours-print-head">
@@ -26950,7 +27000,6 @@ function MotorHoursReportPanel() {
             <tr>
               <th>تاریخ</th>
               {data.daily[0]?.motors.map((motor) => <th key={motor.tag}>{motor.pumpTag}</th>)}
-              <th>توتال روز</th>
             </tr>
           </thead>
           <tbody>
@@ -26964,26 +27013,22 @@ function MotorHoursReportPanel() {
                       : `${formatMotorHoursCompact(motor.hours)}${motor.partial ? " *" : ""}`}
                   </td>
                 ))}
-                <td className="mono" style={{ fontWeight: 700 }} dir="ltr">
-                  {row.future || row.totalHours === null || row.totalHours === undefined ? "—" : formatMotorHoursCompact(row.totalHours)}
-                </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <th>توتال ماه</th>
+              <th>جمع ماه هر موتور</th>
               {data.monthly.map((item) => (
                 <td key={item.tag} className="mono" style={{ fontWeight: 800 }} dir="ltr">
                   {item.hours === null ? "0h" : formatMotorHoursCompact(item.hours)}
                 </td>
               ))}
-              <td className="mono" style={{ fontWeight: 800 }} dir="ltr">{formatMotorHoursCompact(stationTotal)}</td>
             </tr>
           </tfoot>
         </table>
       </div>
-      <div className="small muted" style={{ marginTop: 6 }}>* کارکرد روز جاری تا این لحظه محاسبه شده است؛ روزهای آیندهٔ ماه با «—» نمایش داده می‌شوند.</div>
+      <div className="small muted" style={{ marginTop: 6 }}>* کارکرد روز جاری تا این لحظه محاسبه شده است؛ روزهای آیندهٔ ماه با «—» نمایش داده می‌شوند. ردیف آخر، جمع کارکرد ماه هر موتور است.</div>
     </>}
   </Panel></div>;
 }
@@ -39688,7 +39733,7 @@ export async function GET() {
   });
 }
 
-── FILE: src/app/api/sync/mirror/route.ts  (633 خط) ──
+── FILE: src/app/api/sync/mirror/route.ts  (647 خط) ──
 
 import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
@@ -40209,6 +40254,20 @@ export async function POST() {
             rotorVCapNf: m.rotorVCapNf ?? null,
             rotorWCapNf: m.rotorWCapNf ?? null,
             humidity: m.humidity ?? null,
+            statorU10: m.statorU10 ?? null,
+            statorV10: m.statorV10 ?? null,
+            statorW10: m.statorW10 ?? null,
+            rotorU10: m.rotorU10 ?? null,
+            rotorV10: m.rotorV10 ?? null,
+            rotorW10: m.rotorW10 ?? null,
+            statorU10Unit: m.statorU10Unit ?? "MΩ",
+            statorV10Unit: m.statorV10Unit ?? "MΩ",
+            statorW10Unit: m.statorW10Unit ?? "MΩ",
+            rotorU10Unit: m.rotorU10Unit ?? "MΩ",
+            rotorV10Unit: m.rotorV10Unit ?? "MΩ",
+            rotorW10Unit: m.rotorW10Unit ?? "MΩ",
+            piRotorV: m.piRotorV ?? null,
+            piRotorW: m.piRotorW ?? null,
             unit: m.unit,
             workers: m.workers,
             note: m.note,
@@ -43888,7 +43947,7 @@ export function playSmsChime(): void {
   }
 }
 
-── FILE: src/lib/megger-assessment.ts  (107 خط) ──
+── FILE: src/lib/megger-assessment.ts  (117 خط) ──
 
 // ارزیابی تست مگر (مقاومت عایقی) — مبنای مشترک فرم ثبت، چاپ و گزارش کانال.
 // معیارها بر اساس IEEE 43-2013 و رویهٔ رایج صنعتی برای DAR:
@@ -43941,17 +44000,26 @@ export function correctTo40(mohm: number | null, tempC: number | null | undefine
   return mohm * Math.pow(0.5, (40 - tempC) / 10);
 }
 
+/** PI = مقاومت ۱۰ دقیقه ÷ مقاومت ۱ دقیقه (هر دو مگااهم)، گرد‌شده به دو رقم اعشار. */
+export function computePi(r60Mohm: number | null, r10Mohm: number | null): number | null {
+  if (r60Mohm === null || r10Mohm === null || r60Mohm <= 0) return null;
+  return Math.round((r10Mohm / r60Mohm) * 100) / 100;
+}
+
 export type WindingAssessmentInput = {
   r30: number | null;
   r30Unit: unknown;
   r60: number | null;
   r60Unit: unknown;
+  r10?: number | null;
+  r10Unit?: unknown;
   dar?: number | null;
   pi?: number | null;
 };
 
 export type WindingAssessment = {
   dar: number | null;
+  pi: number | null;
   correctedMohm: number | null;
   ir: IrState;
   moisture: MoistureState;
@@ -43962,13 +44030,14 @@ export function assessWinding(w: WindingAssessmentInput, tempC: number | null | 
   const r30Mohm = toMohm(w.r30, w.r30Unit);
   const r60Mohm = toMohm(w.r60, w.r60Unit);
   const dar = w.dar !== null && w.dar !== undefined && Number.isFinite(w.dar) ? w.dar : computeDar(r30Mohm, r60Mohm);
+  const pi = w.pi !== null && w.pi !== undefined && Number.isFinite(w.pi) ? w.pi : computePi(r60Mohm, toMohm(w.r10 ?? null, w.r10Unit));
   const correctedMohm = correctTo40(r60Mohm, tempC);
   const ir: IrState =
     correctedMohm === null ? "unknown" : correctedMohm >= 1000 ? "excellent" : correctedMohm >= 100 ? "in-range" : "out-of-range";
 
   let moisture: MoistureState = "unknown";
   if (dar !== null) moisture = dar >= 1.6 ? "dry" : dar >= 1.25 ? "borderline" : "wet";
-  else if (w.pi !== null && w.pi !== undefined && Number.isFinite(w.pi)) moisture = w.pi >= 2 ? "dry" : w.pi >= 1.5 ? "borderline" : "wet";
+  else if (pi !== null) moisture = pi >= 2 ? "dry" : pi >= 1.5 ? "borderline" : "wet";
   else if (correctedMohm !== null && correctedMohm < 100) moisture = "wet";
 
   let result: MeggerResult = "نامشخص";
@@ -43977,7 +44046,7 @@ export function assessWinding(w: WindingAssessmentInput, tempC: number | null | 
     else if (moisture === "borderline") result = "مرزی";
     else result = "قابل قبول";
   }
-  return { dar, correctedMohm, ir, moisture, result };
+  return { dar, pi, correctedMohm, ir, moisture, result };
 }
 
 /** بدترین وضعیت رطوبت بین سیم‌پیچ‌ها (مرطوب > مرزی > خشک > نامشخص). */
@@ -48969,3 +49038,33 @@ ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_w_cap_nf" double prec
 ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "humidity" double precision;
 --> statement-breakpoint
 UPDATE "megger_tests" SET "stator_u60_unit" = "unit", "stator_v60_unit" = "unit", "stator_w60_unit" = "unit", "rotor_u60_unit" = "unit", "rotor_v60_unit" = "unit", "rotor_w60_unit" = "unit";
+
+── FILE: drizzle/0011_megger_pi10.sql  (28 خط) ──
+
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "stator_u10" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "stator_v10" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "stator_w10" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_u10" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_v10" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_w10" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "stator_u10_unit" text NOT NULL DEFAULT 'MΩ';
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "stator_v10_unit" text NOT NULL DEFAULT 'MΩ';
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "stator_w10_unit" text NOT NULL DEFAULT 'MΩ';
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_u10_unit" text NOT NULL DEFAULT 'MΩ';
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_v10_unit" text NOT NULL DEFAULT 'MΩ';
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_w10_unit" text NOT NULL DEFAULT 'MΩ';
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "pi_rotor_v" double precision;
+--> statement-breakpoint
+ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "pi_rotor_w" double precision;
