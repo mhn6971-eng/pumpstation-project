@@ -50,7 +50,6 @@ import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 import { buildMonthlyTotalsPayload, buildMotorHoursPayload, buildOperationalPayload, buildRegistryPayload, buildShiftHandoverPayload, buildTrendPayload, createReport, latestMotorRecords, normalizeRange, REPORT_KINDS } from "@/lib/reporting";
 import { addDaysToDay, addIntervalToDay, INTERVALS, isValidJalaliDay, jalaliNow, operationalDay, parseStoredInstant, storedIntervalForCurrent } from "@/lib/jalali";
 import { motorLifetimeHours, motorOnTimeMs, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
-import { computeDar, toMohm } from "@/lib/megger-assessment";
 import { sendBotText } from "@/lib/bot";
 import { processPendingReports } from "@/lib/report-queue";
 import { persistReportFolderById } from "@/lib/report-files";
@@ -569,7 +568,7 @@ async function handlePost(request: Request) {
           const u60n = mu(u60);
           const u30n = mu(u30);
           const manualDar = optNum(dar);
-          return { r60: r60v, r30: r30v, u60: u60n, u30: u30n, dar: manualDar ?? computeDar(toMohm(r30v, u30n), toMohm(r60v, u60n)), cap: optNum(cap) };
+          return { r60: r60v, r30: r30v, u60: u60n, u30: u30n, dar: manualDar, cap: optNum(cap) };
         };
         const sU = buildWinding(p.statorU, p.statorU30, p.statorU60Unit ?? p.unit, p.statorU30Unit, p.statorUDar, p.statorUCapNf);
         const sV = buildWinding(p.statorV, p.statorV30, p.statorV60Unit ?? p.unit, p.statorV30Unit, p.statorVDar, p.statorVCapNf);

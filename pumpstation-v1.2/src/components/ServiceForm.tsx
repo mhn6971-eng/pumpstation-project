@@ -92,8 +92,8 @@ export function MotorServiceForm({ tag }: { tag: string }) {
 }
 
 /** تست مگر — فقط ۴ آیتم قفل‌شده + ولتاژ تست */
-type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; cap: string };
-const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", cap: "" });
+type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; dar: string; cap: string };
+const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", dar: "", cap: "" });
 
 function parseMeggerNum(raw: string): number | null {
   const cleaned = raw.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace("٫", ".");
@@ -121,7 +121,7 @@ export function MeggerForm({ tag }: { tag: string }) {
     setter((prev) => prev.map((w, i) => (i === idx ? { ...w, ...patch } : w)));
   };
   const temp = parseMeggerNum(windingTemp);
-  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, dar: null, pi: null }, temp);
+  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, dar: parseMeggerNum(w.dar), pi: null }, temp);
   const allAssessed = [...stator.map(assessRow), ...rotor.map(assessRow)];
   const moisture = worstMoisture(allAssessed);
   const overall: MeggerResult = allAssessed.some((a) => a.result === "مردود") ? "مردود" : allAssessed.some((a) => a.result === "مرزی") ? "مرزی" : allAssessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
@@ -132,6 +132,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       [`${prefix}30`]: parseMeggerNum(w.r30),
       [`${prefix}30Unit`]: w.r30Unit,
       [`${prefix}60Unit`]: w.r60Unit,
+      [`${prefix}Dar`]: parseMeggerNum(w.dar),
       [`${prefix}CapNf`]: parseMeggerNum(w.cap),
     });
     const statorKeys = ["statorU", "statorV", "statorW"];
@@ -161,7 +162,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       </div>
       <div className="table-wrap">
         <table className="data megger-grid">
-          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>DAR (خودکار)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>DAR (ورود دستی)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
           <tbody>{rows.map((w, i) => {
             const a = assessRow(w);
             return (
@@ -171,7 +172,7 @@ export function MeggerForm({ tag }: { tag: string }) {
                 <td><select className="input megger-unit" value={w.r30Unit} onChange={(e) => setWinding(which, i, { r30Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.r60} onChange={(e) => setWinding(which, i, { r60: e.target.value })} placeholder="—" /></td>
                 <td><select className="input megger-unit" value={w.r60Unit} onChange={(e) => setWinding(which, i, { r60Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
-                <td className="mono">{a.dar === null ? "—" : a.dar}</td>
+                <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.dar} onChange={(e) => setWinding(which, i, { dar: e.target.value })} placeholder="—" /></td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.cap} onChange={(e) => setWinding(which, i, { cap: e.target.value })} placeholder="—" /></td>
                 <td><span className={`chip ${a.result === "قابل قبول" ? "live" : a.result === "مرزی" ? "warn" : a.result === "مردود" ? "danger" : "muted"}`}>{a.result}</span></td>
               </tr>
@@ -198,7 +199,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       </div>
       <div className="field" style={{ marginTop: 10 }}><label>توضیحات</label><textarea value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 60 }} placeholder="توضیحات تکمیلی تست (اختیاری)…" /></div>
       <div className="note" style={{ marginTop: 8 }}>
-        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. DAR از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه به‌صورت خودکار محاسبه می‌شود و مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
+        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. مقدار DAR را از روی قرائت دستگاه خودتان وارد کنید؛ اگر DAR را وارد نکنید، برای ارزیابی رطوبت از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه استفاده می‌شود. مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
       </div>
       <div className="row" style={{ justifyContent: "flex-end", marginTop: 10 }}><button type="button" className="btn ghost" onClick={closeModal}>انصراف</button><button type="submit" className="btn primary" disabled={busy}>ثبت تست مگر</button></div>
       {history.length > 0 && (
@@ -208,7 +209,7 @@ export function MeggerForm({ tag }: { tag: string }) {
               const a = [...[m.statorU, m.statorV, m.statorW].map((r60, i) => assessWinding({ r30: [m.statorU30, m.statorV30, m.statorW30][i], r30Unit: [m.statorU30Unit, m.statorV30Unit, m.statorW30Unit][i], r60, r60Unit: [m.statorU60Unit, m.statorV60Unit, m.statorW60Unit][i] ?? m.unit, dar: [m.statorUDar, m.statorVDar, m.statorWDar][i], pi: [m.piStatorU, m.piStatorV, m.piStatorW][i] }, m.windingTemp)), ...[m.rotorU, m.rotorV, m.rotorW].map((r60, i) => assessWinding({ r30: [m.rotorU30, m.rotorV30, m.rotorW30][i], r30Unit: [m.rotorU30Unit, m.rotorV30Unit, m.rotorW30Unit][i], r60, r60Unit: [m.rotorU60Unit, m.rotorV60Unit, m.rotorW60Unit][i] ?? m.unit, dar: [m.rotorUDar, m.rotorVDar, m.rotorWDar][i], pi: i === 0 ? m.piRotor : null }, m.windingTemp))];
               const res = a.some((x) => x.result === "مردود") ? "مردود" : a.some((x) => x.result === "مرزی") ? "مرزی" : a.every((x) => x.result === "نامشخص") ? "نامشخص" : "قابل قبول";
               const f1 = (v: number | null, u: string) => formatReading(v, u);
-              return <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{f1(m.statorU, m.statorU60Unit ?? m.unit)} / {f1(m.statorV, m.statorV60Unit ?? m.unit)} / {f1(m.statorW, m.statorW60Unit ?? m.unit)}</td><td className="mono">{f1(m.rotorU, m.rotorU60Unit ?? m.unit)} / {f1(m.rotorV, m.rotorV60Unit ?? m.unit)} / {f1(m.rotorW, m.rotorW60Unit ?? m.unit)}</td><td className="mono">{[m.statorUDar, m.statorVDar, m.statorWDar].map((x) => x ?? "—").join(" / ")}</td><td className="mono">{m.windingTemp ?? "—"}°C / {m.humidity ?? "—"}٪</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td><td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td></tr>;
+              return <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{f1(m.statorU, m.statorU60Unit ?? m.unit)} / {f1(m.statorV, m.statorV60Unit ?? m.unit)} / {f1(m.statorW, m.statorW60Unit ?? m.unit)}</td><td className="mono">{f1(m.rotorU, m.rotorU60Unit ?? m.unit)} / {f1(m.rotorV, m.rotorV60Unit ?? m.unit)} / {f1(m.rotorW, m.rotorW60Unit ?? m.unit)}</td><td className="mono">{[a[0].dar, a[1].dar, a[2].dar].map((x) => x ?? "—").join(" / ")}</td><td className="mono">{m.windingTemp ?? "—"}°C / {m.humidity ?? "—"}٪</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td><td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td></tr>;
             })}</tbody></table>
         </div>
       )}

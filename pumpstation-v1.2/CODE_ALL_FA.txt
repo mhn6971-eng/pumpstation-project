@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.60   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 48b6859
-تاریخ تولید: 2026-12-28   |   285 فایل   |   48,068 خط
+نسخهٔ برنامه: 1.4.61   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 02b1ea4
+تاریخ تولید: 2026-12-28   |   285 فایل   |   48,078 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   297 خط
+     CHANGES-LOG-FA.txt                                   307 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -94,7 +94,7 @@
 
   ۴) مسیرهای API (src/app/api)
      src/app/api/auth/route.ts                            180 خط
-     src/app/api/actions/route.ts                         1680 خط
+     src/app/api/actions/route.ts                         1679 خط
      src/app/api/state/route.ts                           48 خط
      src/app/api/alerts/history/route.ts                  26 خط
      src/app/api/history/route.ts                         46 خط
@@ -139,7 +139,7 @@
      src/components/AuxTab.tsx                            102 خط
      src/components/RegistryTab.tsx                       262 خط
      src/components/PmTab.tsx                             166 خط
-     src/components/ServiceForm.tsx                       349 خط
+     src/components/ServiceForm.tsx                       350 خط
      src/components/ReportsTab.tsx                        225 خط
      src/components/ReportsHub.tsx                        516 خط
      src/components/ChartModal.tsx                        537 خط
@@ -378,7 +378,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.60",
+  "version": "1.4.61",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -390,13 +390,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.60",
+  "version": "1.4.61",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.60",
+      "version": "1.4.61",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7561,7 +7561,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (297 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (307 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7576,6 +7576,16 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.61: ورود دستی DAR در فرم تست مگر
+------------------------------------------------------------------------------
+- درخواست کاربر: DAR خودکار محاسبه و پر نشود؛ کاربر خودش مقدار DAR را از روی قرائت دستگاه مگر وارد کند.
+- تغییرات:
+  - فرم `MeggerForm`: ستون DAR برای هر سیم‌پیچ به ورودی دستی تبدیل شد (قبلاً خودکار از تقسیم ۱ دقیقه بر ۳۰ ثانیه پر می‌شد).
+  - اکشن `motor.megger`: DAR دقیقاً همان‌طور که کاربر وارد کرده ذخیره می‌شود و سرور دیگر مقدار خودکار نمی‌سازد.
+  - ارزیابی رطوبت و نتیجه همچنان با DAR واردشده انجام می‌شود؛ اگر کاربر DAR را خالی بگذارد، برای ارزیابی داخلی از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه استفاده می‌شود (در چاپ/تاریخچه وقتی DAR ذخیره‌شده نیست همین مقدار محاسباتی نمایش داده می‌شود).
+  - یادآوری PI: شاخص پلاریزاسیون = مقاومت دقیقهٔ ۱۰ ÷ مقاومت دقیقهٔ ۱ در تست ۱۰ دقیقه‌ای مگر؛ حداقل آن کلاس B و بالاتر ۲٫۰ و کلاس A برابر ۱٫۵ است. فیلد PI در فرم از قبل دستی و اختیاری بود.
+- وضعیت آزمون‌ها: typecheck/lint/build و تست‌های مرتبط (channel-pdf، channel-report، interval-capture) و تست نصب تازه (generate-code-all) پاس. بستهٔ آپدیت 1.4.61 با همان آپدیتر تأییدشده.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.60: فرم جدید تست مگر (۳۰ ثانیه / DAR / ظرفیت خازنی) و PDF همیشگی کانال با نام شامل تاریخ و شیفت
 ------------------------------------------------------------------------------
@@ -16336,7 +16346,7 @@ export async function DELETE(request: Request) {
   }
 }
 
-── FILE: src/app/api/actions/route.ts  (1680 خط) ──
+── FILE: src/app/api/actions/route.ts  (1679 خط) ──
 
 import { randomUUID } from "node:crypto";
 import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -16390,7 +16400,6 @@ import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 import { buildMonthlyTotalsPayload, buildMotorHoursPayload, buildOperationalPayload, buildRegistryPayload, buildShiftHandoverPayload, buildTrendPayload, createReport, latestMotorRecords, normalizeRange, REPORT_KINDS } from "@/lib/reporting";
 import { addDaysToDay, addIntervalToDay, INTERVALS, isValidJalaliDay, jalaliNow, operationalDay, parseStoredInstant, storedIntervalForCurrent } from "@/lib/jalali";
 import { motorLifetimeHours, motorOnTimeMs, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
-import { computeDar, toMohm } from "@/lib/megger-assessment";
 import { sendBotText } from "@/lib/bot";
 import { processPendingReports } from "@/lib/report-queue";
 import { persistReportFolderById } from "@/lib/report-files";
@@ -16909,7 +16918,7 @@ async function handlePost(request: Request) {
           const u60n = mu(u60);
           const u30n = mu(u30);
           const manualDar = optNum(dar);
-          return { r60: r60v, r30: r30v, u60: u60n, u30: u30n, dar: manualDar ?? computeDar(toMohm(r30v, u30n), toMohm(r60v, u60n)), cap: optNum(cap) };
+          return { r60: r60v, r30: r30v, u60: u60n, u30: u30n, dar: manualDar, cap: optNum(cap) };
         };
         const sU = buildWinding(p.statorU, p.statorU30, p.statorU60Unit ?? p.unit, p.statorU30Unit, p.statorUDar, p.statorUCapNf);
         const sV = buildWinding(p.statorV, p.statorV30, p.statorV60Unit ?? p.unit, p.statorV30Unit, p.statorVDar, p.statorVCapNf);
@@ -25491,7 +25500,7 @@ export default function MotorDetail({ tag }: { tag: string }) {
                       <td className="mono tiny">{r.day}</td>
                       <td className="mono tiny" dir="ltr">{fr(r.statorU, r.statorU60Unit ?? r.unit)} / {fr(r.statorV, r.statorV60Unit ?? r.unit)} / {fr(r.statorW, r.statorW60Unit ?? r.unit)}</td>
                       <td className="mono tiny" dir="ltr">{fr(r.rotorU, r.rotorU60Unit ?? r.unit)} / {fr(r.rotorV, r.rotorV60Unit ?? r.unit)} / {fr(r.rotorW, r.rotorW60Unit ?? r.unit)}</td>
-                      <td className="mono tiny">{[r.statorUDar, r.statorVDar, r.statorWDar].map((x) => x ?? "—").join(" / ")}</td>
+                      <td className="mono tiny">{[assessed[0].dar, assessed[1].dar, assessed[2].dar].map((x) => x ?? "—").join(" / ")}</td>
                       <td className="mono tiny">{r.windingTemp !== null ? `${r.windingTemp}°C` : "—"} / {r.humidity !== null ? `${r.humidity}٪` : "—"}</td>
                       <td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td>
                     </tr>
@@ -26084,7 +26093,7 @@ export default function PmTab() {
   );
 }
 
-── FILE: src/components/ServiceForm.tsx  (349 خط) ──
+── FILE: src/components/ServiceForm.tsx  (350 خط) ──
 
 "use client";
 
@@ -26180,8 +26189,8 @@ export function MotorServiceForm({ tag }: { tag: string }) {
 }
 
 /** تست مگر — فقط ۴ آیتم قفل‌شده + ولتاژ تست */
-type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; cap: string };
-const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", cap: "" });
+type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; dar: string; cap: string };
+const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", dar: "", cap: "" });
 
 function parseMeggerNum(raw: string): number | null {
   const cleaned = raw.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace("٫", ".");
@@ -26209,7 +26218,7 @@ export function MeggerForm({ tag }: { tag: string }) {
     setter((prev) => prev.map((w, i) => (i === idx ? { ...w, ...patch } : w)));
   };
   const temp = parseMeggerNum(windingTemp);
-  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, dar: null, pi: null }, temp);
+  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, dar: parseMeggerNum(w.dar), pi: null }, temp);
   const allAssessed = [...stator.map(assessRow), ...rotor.map(assessRow)];
   const moisture = worstMoisture(allAssessed);
   const overall: MeggerResult = allAssessed.some((a) => a.result === "مردود") ? "مردود" : allAssessed.some((a) => a.result === "مرزی") ? "مرزی" : allAssessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
@@ -26220,6 +26229,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       [`${prefix}30`]: parseMeggerNum(w.r30),
       [`${prefix}30Unit`]: w.r30Unit,
       [`${prefix}60Unit`]: w.r60Unit,
+      [`${prefix}Dar`]: parseMeggerNum(w.dar),
       [`${prefix}CapNf`]: parseMeggerNum(w.cap),
     });
     const statorKeys = ["statorU", "statorV", "statorW"];
@@ -26249,7 +26259,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       </div>
       <div className="table-wrap">
         <table className="data megger-grid">
-          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>DAR (خودکار)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>DAR (ورود دستی)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
           <tbody>{rows.map((w, i) => {
             const a = assessRow(w);
             return (
@@ -26259,7 +26269,7 @@ export function MeggerForm({ tag }: { tag: string }) {
                 <td><select className="input megger-unit" value={w.r30Unit} onChange={(e) => setWinding(which, i, { r30Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.r60} onChange={(e) => setWinding(which, i, { r60: e.target.value })} placeholder="—" /></td>
                 <td><select className="input megger-unit" value={w.r60Unit} onChange={(e) => setWinding(which, i, { r60Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
-                <td className="mono">{a.dar === null ? "—" : a.dar}</td>
+                <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.dar} onChange={(e) => setWinding(which, i, { dar: e.target.value })} placeholder="—" /></td>
                 <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.cap} onChange={(e) => setWinding(which, i, { cap: e.target.value })} placeholder="—" /></td>
                 <td><span className={`chip ${a.result === "قابل قبول" ? "live" : a.result === "مرزی" ? "warn" : a.result === "مردود" ? "danger" : "muted"}`}>{a.result}</span></td>
               </tr>
@@ -26286,7 +26296,7 @@ export function MeggerForm({ tag }: { tag: string }) {
       </div>
       <div className="field" style={{ marginTop: 10 }}><label>توضیحات</label><textarea value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 60 }} placeholder="توضیحات تکمیلی تست (اختیاری)…" /></div>
       <div className="note" style={{ marginTop: 8 }}>
-        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. DAR از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه به‌صورت خودکار محاسبه می‌شود و مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
+        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. مقدار DAR را از روی قرائت دستگاه خودتان وارد کنید؛ اگر DAR را وارد نکنید، برای ارزیابی رطوبت از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه استفاده می‌شود. مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
       </div>
       <div className="row" style={{ justifyContent: "flex-end", marginTop: 10 }}><button type="button" className="btn ghost" onClick={closeModal}>انصراف</button><button type="submit" className="btn primary" disabled={busy}>ثبت تست مگر</button></div>
       {history.length > 0 && (
@@ -26296,7 +26306,7 @@ export function MeggerForm({ tag }: { tag: string }) {
               const a = [...[m.statorU, m.statorV, m.statorW].map((r60, i) => assessWinding({ r30: [m.statorU30, m.statorV30, m.statorW30][i], r30Unit: [m.statorU30Unit, m.statorV30Unit, m.statorW30Unit][i], r60, r60Unit: [m.statorU60Unit, m.statorV60Unit, m.statorW60Unit][i] ?? m.unit, dar: [m.statorUDar, m.statorVDar, m.statorWDar][i], pi: [m.piStatorU, m.piStatorV, m.piStatorW][i] }, m.windingTemp)), ...[m.rotorU, m.rotorV, m.rotorW].map((r60, i) => assessWinding({ r30: [m.rotorU30, m.rotorV30, m.rotorW30][i], r30Unit: [m.rotorU30Unit, m.rotorV30Unit, m.rotorW30Unit][i], r60, r60Unit: [m.rotorU60Unit, m.rotorV60Unit, m.rotorW60Unit][i] ?? m.unit, dar: [m.rotorUDar, m.rotorVDar, m.rotorWDar][i], pi: i === 0 ? m.piRotor : null }, m.windingTemp))];
               const res = a.some((x) => x.result === "مردود") ? "مردود" : a.some((x) => x.result === "مرزی") ? "مرزی" : a.every((x) => x.result === "نامشخص") ? "نامشخص" : "قابل قبول";
               const f1 = (v: number | null, u: string) => formatReading(v, u);
-              return <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{f1(m.statorU, m.statorU60Unit ?? m.unit)} / {f1(m.statorV, m.statorV60Unit ?? m.unit)} / {f1(m.statorW, m.statorW60Unit ?? m.unit)}</td><td className="mono">{f1(m.rotorU, m.rotorU60Unit ?? m.unit)} / {f1(m.rotorV, m.rotorV60Unit ?? m.unit)} / {f1(m.rotorW, m.rotorW60Unit ?? m.unit)}</td><td className="mono">{[m.statorUDar, m.statorVDar, m.statorWDar].map((x) => x ?? "—").join(" / ")}</td><td className="mono">{m.windingTemp ?? "—"}°C / {m.humidity ?? "—"}٪</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td><td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td></tr>;
+              return <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{f1(m.statorU, m.statorU60Unit ?? m.unit)} / {f1(m.statorV, m.statorV60Unit ?? m.unit)} / {f1(m.statorW, m.statorW60Unit ?? m.unit)}</td><td className="mono">{f1(m.rotorU, m.rotorU60Unit ?? m.unit)} / {f1(m.rotorV, m.rotorV60Unit ?? m.unit)} / {f1(m.rotorW, m.rotorW60Unit ?? m.unit)}</td><td className="mono">{[a[0].dar, a[1].dar, a[2].dar].map((x) => x ?? "—").join(" / ")}</td><td className="mono">{m.windingTemp ?? "—"}°C / {m.humidity ?? "—"}٪</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td><td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td></tr>;
             })}</tbody></table>
         </div>
       )}

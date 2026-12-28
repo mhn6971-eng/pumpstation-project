@@ -333,7 +333,7 @@ export default function MotorDetail({ tag }: { tag: string }) {
                       <td className="mono tiny">{r.day}</td>
                       <td className="mono tiny" dir="ltr">{fr(r.statorU, r.statorU60Unit ?? r.unit)} / {fr(r.statorV, r.statorV60Unit ?? r.unit)} / {fr(r.statorW, r.statorW60Unit ?? r.unit)}</td>
                       <td className="mono tiny" dir="ltr">{fr(r.rotorU, r.rotorU60Unit ?? r.unit)} / {fr(r.rotorV, r.rotorV60Unit ?? r.unit)} / {fr(r.rotorW, r.rotorW60Unit ?? r.unit)}</td>
-                      <td className="mono tiny">{[r.statorUDar, r.statorVDar, r.statorWDar].map((x) => x ?? "—").join(" / ")}</td>
+                      <td className="mono tiny">{[assessed[0].dar, assessed[1].dar, assessed[2].dar].map((x) => x ?? "—").join(" / ")}</td>
                       <td className="mono tiny">{r.windingTemp !== null ? `${r.windingTemp}°C` : "—"} / {r.humidity !== null ? `${r.humidity}٪` : "—"}</td>
                       <td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td>
                     </tr>
