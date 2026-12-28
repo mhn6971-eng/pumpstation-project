@@ -4,6 +4,7 @@ import { faDigits } from "./jalali.ts";
 import { INSPECTION_ITEMS, parseManualReport, reportLines } from "./manual-report.ts";
 import { formatMotorHoursCompact } from "./motor-hours.ts";
 import { formatReportNumber } from "./report-number.ts";
+import { assessWinding, formatReading, MEGGER_GUIDE_LINES, MOISTURE_FA, worstMoisture } from "./megger-assessment.ts";
 
 let cachedLogoDataUri: string | null = null;
 function embeddedLogoDataUri(): string {
@@ -38,6 +39,17 @@ const fieldLabels: Record<string, string> = {
   oil: "آخرین تعویض روغن", generatedAt: "زمان ثبت", testVoltage: "ولتاژ تست", testVoltageRotor: "ولتاژ تست رتور",
   statorU: "U1 استاتور", statorV: "V1 استاتور", statorW: "W1 استاتور", rotorU: "U1 رتور", rotorV: "V1 رتور", rotorW: "W1 رتور",
   windingTemp: "دمای سیم‌پیچ", piStatorU: "PI استاتور U1", piStatorV: "PI استاتور V1", piStatorW: "PI استاتور W1", piRotor: "PI رتور",
+  statorU30: "مقاومت ۳۰ ثانیه استاتور U1", statorV30: "مقاومت ۳۰ ثانیه استاتور V1", statorW30: "مقاومت ۳۰ ثانیه استاتور W1",
+  rotorU30: "مقاومت ۳۰ ثانیه رتور U", rotorV30: "مقاومت ۳۰ ثانیه رتور V", rotorW30: "مقاومت ۳۰ ثانیه رتور W",
+  statorU30Unit: "واحد ۳۰ ثانیه استاتور U1", statorU60Unit: "واحد ۱ دقیقه استاتور U1", statorV30Unit: "واحد ۳۰ ثانیه استاتور V1", statorV60Unit: "واحد ۱ دقیقه استاتور V1",
+  statorW30Unit: "واحد ۳۰ ثانیه استاتور W1", statorW60Unit: "واحد ۱ دقیقه استاتور W1",
+  rotorU30Unit: "واحد ۳۰ ثانیه رتور U", rotorU60Unit: "واحد ۱ دقیقه رتور U", rotorV30Unit: "واحد ۳۰ ثانیه رتور V", rotorV60Unit: "واحد ۱ دقیقه رتور V",
+  rotorW30Unit: "واحد ۳۰ ثانیه رتور W", rotorW60Unit: "واحد ۱ دقیقه رتور W",
+  statorUDar: "DAR استاتور U1", statorVDar: "DAR استاتور V1", statorWDar: "DAR استاتور W1",
+  rotorUDar: "DAR رتور U", rotorVDar: "DAR رتور V", rotorWDar: "DAR رتور W",
+  statorUCapNf: "ظرفیت خازنی استاتور U1 (nF)", statorVCapNf: "ظرفیت خازنی استاتور V1 (nF)", statorWCapNf: "ظرفیت خازنی استاتور W1 (nF)",
+  rotorUCapNf: "ظرفیت خازنی رتور U (nF)", rotorVCapNf: "ظرفیت خازنی رتور V (nF)", rotorWCapNf: "ظرفیت خازنی رتور W (nF)",
+  humidity: "رطوبت محیط حین تست (%)",
 };
 function readable(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -119,6 +131,35 @@ function renderRepairRequestReport(report: ChannelSnapshot): string {
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>@page repairForm{size:A5 landscape;margin:5mm}*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#111;font-family:Tahoma,Arial,sans-serif}body{padding:5mm;font-size:10pt;line-height:1.45}.sheet{page:repairForm;width:200mm;min-height:138mm;margin:auto;border:1.3px solid #222;padding:4mm;display:flex;flex-direction:column}.head{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:3mm;text-align:center;margin-bottom:3mm}.head img{width:25mm;height:auto}.head-title{font-size:13pt;font-weight:bold}.head-sub{font-size:9pt}.head-meta{text-align:right;font-size:8pt;line-height:1.8}.grid{display:grid;grid-template-columns:22% 39% 39%;direction:rtl;border:1.2px solid #222;flex:1;min-height:0}.cell{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid #222}.cell:last-child{border-left:0}.cell-title{font-weight:bold;text-align:center;padding:2mm;border-bottom:1px solid #222;background:#f3f5f6}.main{padding:3mm;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}.categories{padding:2mm 3mm;display:flex;flex-direction:column;gap:4mm}.choice{display:flex;align-items:center;gap:2mm}.box{width:5mm;height:5mm;border:1px solid #222;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}.small{font-size:8pt}.line{display:inline-block;min-width:28mm;border-bottom:1px dotted #333;height:5mm;vertical-align:bottom}.signs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #222;min-height:18mm}.sign{padding:2mm 3mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm;border-left:1px solid #222}.sign:last-child{border-left:0}.bottom{display:grid;grid-template-columns:1fr 1fr;border:1px solid #222;border-top:0;min-height:13mm}.bottom div{padding:2mm 3mm;border-left:1px solid #222}.bottom div:last-child{border-left:0}@media print{body{padding:0}.sheet{margin:0;width:200mm;min-height:138mm;border:1.3px solid #222;break-inside:avoid}.cell-title,.head{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main class="sheet"><header class="head"><img src="/brand/logo.jpg" alt="لوگوی شرکت"><div><div class="head-title">امور بهره‌برداری و نگهداری</div><div class="head-title">درخواست تعمیرات و خدمات فنی</div><div class="small">تجهیز مرتبط: ${escape(pump(data.equipmentTag))} — ${escape(data.equipmentName)}</div></div><div class="head-meta">تاریخ: ${escape(data.requestDate)}<br>شماره: ${escape(letterNo)}<br>واحد درخواست‌کننده: ${escape(data.requestingUnit)}<br>وضعیت: ${escape(statusLabel)}</div></header><section class="grid"><div class="cell"><div class="cell-title">بخش موردنیاز تعمیرات</div><div class="categories">${categories}</div></div><div class="cell"><div class="cell-title">شرح درخواست</div><div class="main">${escape(data.requestDescription)}</div><div class="signs"><div class="sign"><span>نام درخواست‌کننده:</span><span>${escape(data.requesterName)}</span><span>تاریخ:</span><span>${escape(data.requestDate)}</span><span>امضاء:</span><span></span></div><div class="sign"><span>نام:</span><span></span><span>تاریخ:</span><span></span><span>امضاء:</span><span></span></div></div></div><div class="cell"><div class="cell-title">شرح تعمیرات — تکمیل توسط واحد تعمیرات</div><div class="main"></div><div class="signs"><div class="sign"><span>نام:</span><span></span><span>تاریخ:</span><span></span><span>امضاء:</span><span></span></div><div class="sign"><span>شرح خدمات / پیگیری:</span><span></span><span>تاریخ:</span><span></span><span>امضاء:</span><span></span></div></div></div></section><footer class="bottom"><div>تحویل‌گیرنده:</div><div>سرپرست ایستگاه پمپاژ زیرزمینی:</div></footer></main></body></html>`;
 }
 
+
+function numOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function renderMeggerReport(report: ChannelSnapshot): string {
+  const data = obj(report.payload);
+  const letterNo = formatReportNumber(report.id, report.day);
+  const temp = numOrNull(data.windingTemp);
+  const windings = [
+    { group: "استاتور", title: "U1", r30: data.statorU30, u30: data.statorU30Unit, r60: data.statorU, u60: data.statorU60Unit ?? data.unit, dar: data.statorUDar, cap: data.statorUCapNf, pi: data.piStatorU },
+    { group: "استاتور", title: "V1", r30: data.statorV30, u30: data.statorV30Unit, r60: data.statorV, u60: data.statorV60Unit ?? data.unit, dar: data.statorVDar, cap: data.statorVCapNf, pi: data.piStatorV },
+    { group: "استاتور", title: "W1", r30: data.statorW30, u30: data.statorW30Unit, r60: data.statorW, u60: data.statorW60Unit ?? data.unit, dar: data.statorWDar, cap: data.statorWCapNf, pi: data.piStatorW },
+    { group: "رتور", title: "U", r30: data.rotorU30, u30: data.rotorU30Unit, r60: data.rotorU, u60: data.rotorU60Unit ?? data.unit, dar: data.rotorUDar, cap: data.rotorUCapNf, pi: data.piRotor },
+    { group: "رتور", title: "V", r30: data.rotorV30, u30: data.rotorV30Unit, r60: data.rotorV, u60: data.rotorV60Unit ?? data.unit, dar: data.rotorVDar, cap: data.rotorVCapNf, pi: null },
+    { group: "رتور", title: "W", r30: data.rotorW30, u30: data.rotorW30Unit, r60: data.rotorW, u60: data.rotorW60Unit ?? data.unit, dar: data.rotorWDar, cap: data.rotorWCapNf, pi: null },
+  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) as number | null }, temp) }));
+  const moisture = worstMoisture(windings.map((w) => w.a));
+  const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
+  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
+  const tableHtml = (group: string, voltage: unknown) => `<h2>برگهٔ تست مقاومت عایقی (مگر) — ${escape(group)}${
+    numOrNull(voltage) !== null ? ` <span class="ltr">(${escape(numOrNull(voltage))} VDC)</span>` : ""
+  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
+  const guide = MEGGER_GUIDE_LINES.map((line) => `<li>${escape(line)}</li>`).join("");
+  const signs = `<table class="sign-table"><thead><tr><th style="width:50%">امضای سرپرست پمپاژخانه</th><th style="width:50%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td></td><td></td></tr></tbody></table>`;
+  const humidity = numOrNull(data.humidity);
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>تاریخ تست:</b> ${escape(report.day)}</span><span><b>شیفت / اپراتورها:</b> ${escape(report.operators)}</span><span><b>دمای سیم‌پیچ هنگام تست:</b> ${temp === null ? "—" : `${escape(temp)} °C`}</span>${humidity === null ? "" : `<span><b>رطوبت محیط:</b> ${escape(humidity)}٪</span>`}<span><b>وضعیت رطوبت سیم‌پیچ:</b> ${escape(MOISTURE_FA[moisture])}</span><span><b>نتیجهٔ کلی:</b> ${escape(overall)}</span></div>${tableHtml("استاتور", data.testVoltage)}${tableHtml("رتور", data.testVoltageRotor)}${data.note ? `<div class="para-box"><b>توضیحات:</b> ${escape(data.note)}</div>` : ""}<h2>راهنمای ارزیابی مقاومت عایقی</h2><div class="para-box"><ul style="margin:0;padding-inline-start:14px">${guide}</ul></div>${signs}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+}
+
 function renderRecordReport(report: ChannelSnapshot): string {
   const data = obj(report.payload);
   const letterNo = formatReportNumber(report.id, report.day);
@@ -191,6 +232,7 @@ export function renderChannelReport(report: ChannelSnapshot): string {
   if (report.kind === "monthly_totals") return renderMonthlyTotalsReport(report);
   if (report.kind === "registry") return renderRegistryReport(report);
   if (report.kind === "trend") return renderTrendReport(report);
+  if (report.kind === "megger") return renderMeggerReport(report);
   if (report.kind !== "daily" && report.kind !== "aux") {
     if (!["motor_service", "motor_overhaul", "motor_state", "megger", "oil", "pm", "assistant_manual"].includes(report.kind)) throw new Error("ارسال فایل برای این نوع گزارش پشتیبانی نمی‌شود");
     return renderRecordReport(report);

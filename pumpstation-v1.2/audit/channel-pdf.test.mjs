@@ -66,6 +66,10 @@ writeFileSync(pdfPath, "%PDF-1.4\\n1 0 obj<<>>endobj\\n" + "0".repeat(120) + "\\
   assert(reportQueueSource.includes("renderHtmlToPdf"), "report queue converts HTML reports to PDF");
   assert(reportQueueSource.includes('".pdf"'), "report queue builds .pdf filenames");
   assert(reportQueueSource.includes('"application/pdf"'), "report queue sends application/pdf mimeType");
+  assert(!reportQueueSource.includes('"text/html"'), "report queue never falls back to sending HTML files");
+  assert(!reportQueueSource.includes('.html"'), "report queue builds no .html filenames");
+  assert(reportQueueSource.includes("reportFilename"), "report queue builds dated/shifted PDF filenames");
+  assert(reportQueueSource.includes("شیفت"), "PDF filename includes the shift label");
 
   console.log("PASS: Bale channel PDF rendering and MIME upload contract");
 } finally {

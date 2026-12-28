@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useApp } from "./context";
 import { Icon } from "./ui";
 import JalaliDatePicker from "./JalaliDatePicker";
+import { assessWinding, formatReading, MOISTURE_FA, worstMoisture, type MeggerResult } from "@/lib/megger-assessment";
 
 const PHASES = ["U", "V", "W"] as const;
 
@@ -91,45 +92,124 @@ export function MotorServiceForm({ tag }: { tag: string }) {
 }
 
 /** تست مگر — فقط ۴ آیتم قفل‌شده + ولتاژ تست */
+type MeggerWindingState = { r30: string; r30Unit: string; r60: string; r60Unit: string; cap: string };
+const emptyMeggerWinding = (): MeggerWindingState => ({ r30: "", r30Unit: "MΩ", r60: "", r60Unit: "MΩ", cap: "" });
+
+function parseMeggerNum(raw: string): number | null {
+  const cleaned = raw.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace("٫", ".");
+  if (cleaned === "") return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
 export function MeggerForm({ tag }: { tag: string }) {
   const { state, act, busy, closeModal } = useApp();
   const [meggerDay, setMeggerDay] = useState(state.now.day);
   const [shiftKey, setShiftKey] = useState(state.shift.key);
-  const [f, setF] = useState<Record<string, string>>({ testVoltage: "1000", testVoltageRotor: "1000", unit: "MΩ" });
-  const set = (k: string, v: string) => setF((x) => ({ ...x, [k]: v }));
+  const [voltStator, setVoltStator] = useState("5000");
+  const [voltRotor, setVoltRotor] = useState("2000");
+  const [windingTemp, setWindingTemp] = useState("");
+  const [humidity, setHumidity] = useState("");
+  const [note, setNote] = useState("");
+  const [pi, setPi] = useState<Record<string, string>>({});
+  const [stator, setStator] = useState<MeggerWindingState[]>(() => [emptyMeggerWinding(), emptyMeggerWinding(), emptyMeggerWinding()]);
+  const [rotor, setRotor] = useState<MeggerWindingState[]>(() => [emptyMeggerWinding(), emptyMeggerWinding(), emptyMeggerWinding()]);
   const history = state.meggers.filter((m) => m.tag === tag);
   const shiftOptions = shiftListOf(state);
+  const setWinding = (which: "stator" | "rotor", idx: number, patch: Partial<MeggerWindingState>) => {
+    const setter = which === "stator" ? setStator : setRotor;
+    setter((prev) => prev.map((w, i) => (i === idx ? { ...w, ...patch } : w)));
+  };
+  const temp = parseMeggerNum(windingTemp);
+  const assessRow = (w: MeggerWindingState) => assessWinding({ r30: parseMeggerNum(w.r30), r30Unit: w.r30Unit, r60: parseMeggerNum(w.r60), r60Unit: w.r60Unit, dar: null, pi: null }, temp);
+  const allAssessed = [...stator.map(assessRow), ...rotor.map(assessRow)];
+  const moisture = worstMoisture(allAssessed);
+  const overall: MeggerResult = allAssessed.some((a) => a.result === "مردود") ? "مردود" : allAssessed.some((a) => a.result === "مرزی") ? "مرزی" : allAssessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const id = await act("motor.megger", { tag, ...f, testVoltage: Number(f.testVoltage), testVoltageRotor: Number(f.testVoltageRotor || f.testVoltage), unit: f.unit || "MΩ", day: meggerDay, shiftKey });
+    const windPayload = (prefix: string, w: MeggerWindingState) => ({
+      [`${prefix}30`]: parseMeggerNum(w.r30),
+      [`${prefix}30Unit`]: w.r30Unit,
+      [`${prefix}60Unit`]: w.r60Unit,
+      [`${prefix}CapNf`]: parseMeggerNum(w.cap),
+    });
+    const statorKeys = ["statorU", "statorV", "statorW"];
+    const rotorKeys = ["rotorU", "rotorV", "rotorW"];
+    const payload: Record<string, unknown> = {
+      tag, day: meggerDay, shiftKey,
+      testVoltage: parseMeggerNum(voltStator) ?? 1000,
+      testVoltageRotor: parseMeggerNum(voltRotor) ?? parseMeggerNum(voltStator) ?? 1000,
+      unit: stator[0].r60Unit,
+      windingTemp: temp,
+      humidity: parseMeggerNum(humidity),
+      note: note.trim(),
+      pi: parseMeggerNum(pi.pi ?? ""),
+      piStatorU: parseMeggerNum(pi.piStatorU ?? ""), piStatorV: parseMeggerNum(pi.piStatorV ?? ""), piStatorW: parseMeggerNum(pi.piStatorW ?? ""),
+      piRotor: parseMeggerNum(pi.piRotor ?? ""),
+    };
+    stator.forEach((w, i) => { payload[statorKeys[i]] = parseMeggerNum(w.r60); Object.assign(payload, windPayload(statorKeys[i], w)); });
+    rotor.forEach((w, i) => { payload[rotorKeys[i]] = parseMeggerNum(w.r60); Object.assign(payload, windPayload(rotorKeys[i], w)); });
+    const id = await act("motor.megger", payload);
     if (id) closeModal();
   }
+
+  const windingTable = (which: "stator" | "rotor", rows: MeggerWindingState[], labels: string[], voltage: string, setVoltage: (v: string) => void) => (
+    <div style={{ marginTop: 12 }}>
+      <div className="form-grid" style={{ marginBottom: 6 }}>
+        <div className="field"><label>{which === "stator" ? "ولتاژ تست استاتور (V)" : "ولتاژ تست رتور (V)"}</label><input className="input mono" type="text" placeholder={which === "stator" ? "مثلاً 5000" : "مثلاً 2000"} value={voltage} onChange={(e) => setVoltage(e.target.value)} /></div>
+      </div>
+      <div className="table-wrap">
+        <table className="data megger-grid">
+          <thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>واحد</th><th>مقاومت ۱ دقیقه</th><th>واحد</th><th>DAR (خودکار)</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+          <tbody>{rows.map((w, i) => {
+            const a = assessRow(w);
+            return (
+              <tr key={labels[i]}>
+                <td className="mono"><b>{labels[i]}</b></td>
+                <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.r30} onChange={(e) => setWinding(which, i, { r30: e.target.value })} placeholder="—" /></td>
+                <td><select className="input megger-unit" value={w.r30Unit} onChange={(e) => setWinding(which, i, { r30Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
+                <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.r60} onChange={(e) => setWinding(which, i, { r60: e.target.value })} placeholder="—" /></td>
+                <td><select className="input megger-unit" value={w.r60Unit} onChange={(e) => setWinding(which, i, { r60Unit: e.target.value })}><option value="MΩ">MΩ</option><option value="GΩ">GΩ</option></select></td>
+                <td className="mono">{a.dar === null ? "—" : a.dar}</td>
+                <td><input className="input mono megger-num" type="text" inputMode="decimal" value={w.cap} onChange={(e) => setWinding(which, i, { cap: e.target.value })} placeholder="—" /></td>
+                <td><span className={`chip ${a.result === "قابل قبول" ? "live" : a.result === "مرزی" ? "warn" : a.result === "مردود" ? "danger" : "muted"}`}>{a.result}</span></td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+    </div>
+  );
+
   return (
     <form onSubmit={submit}>
       <div className="form-grid" style={{ marginBottom: 10 }}>
         <div className="field"><JalaliDatePicker label="تاریخ تست" value={meggerDay} onChange={setMeggerDay} max={state.now.operationalDay} /></div>
         <div className="field"><label>شیفت ثبت‌کننده</label><select className="input" value={shiftKey} onChange={(e) => setShiftKey(e.target.value)}>{shiftOptions.map((r) => <option key={r.key} value={r.key}>{r.label}{r.members.length ? ` — ${r.members.join(" و ")}` : ""}</option>)}</select></div>
+        <div className="field"><label>دمای سیم‌پیچ هنگام تست (°C)</label><input className="input mono" type="text" inputMode="decimal" value={windingTemp} onChange={(e) => setWindingTemp(e.target.value)} placeholder="مثلاً 25" /></div>
+        <div className="field"><label>رطوبت محیط هنگام تست (٪)</label><input className="input mono" type="text" inputMode="decimal" value={humidity} onChange={(e) => setHumidity(e.target.value)} placeholder="مثلاً 45" /></div>
       </div>
-      <div className="panel-title" style={{ fontSize: 14, marginBottom: 6 }}>مقاومت عایقی استاتور ({f.unit || "MΩ"})</div>
-      <div className="form-grid">{["statorU", "statorV", "statorW"].map((k, i) => <div className="field" key={k}><label>{["U1", "V1", "W1"][i]}</label><input className="input mono" type="number" step="any" value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)} /></div>)}</div>
-      <div className="panel-title" style={{ fontSize: 14, margin: "10px 0 6px" }}>مقاومت عایقی رتور ({f.unit || "MΩ"})</div>
-      <div className="form-grid">{["rotorU", "rotorV", "rotorW"].map((k, i) => <div className="field" key={k}><label>{["U1", "V1", "W1"][i]}</label><input className="input mono" type="number" step="any" value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)} /></div>)}</div>
-      <div className="form-grid" style={{ marginTop: 10 }}>
-        <div className="field"><label>دمای سیم‌پیچ (°C)</label><input className="input mono" type="number" step="any" value={f.windingTemp ?? ""} onChange={(e) => set("windingTemp", e.target.value)} /></div>
-        <div className="field"><label>یکا</label><select className="input" value={f.unit ?? "MΩ"} onChange={(e) => set("unit", e.target.value)}><option value="MΩ">مگااهم (MΩ)</option><option value="GΩ">گیگااهم (GΩ)</option></select></div>
-        <div className="field"><label>ولتاژ تست استاتور</label><select className="input" value={f.testVoltage} onChange={(e) => set("testVoltage", e.target.value)}>{[500, 1000, 2500, 5000].map((v) => <option key={v} value={v}>{v} V</option>)}</select></div>
-        <div className="field"><label>ولتاژ تست رتور</label><select className="input" value={f.testVoltageRotor} onChange={(e) => set("testVoltageRotor", e.target.value)}>{[500, 1000, 2500, 5000].map((v) => <option key={v} value={v}>{v} V</option>)}</select></div>
+      {windingTable("stator", stator, ["U1", "V1", "W1"], voltStator, setVoltStator)}
+      {windingTable("rotor", rotor, ["U", "V", "W"], voltRotor, setVoltRotor)}
+      <div className="panel-title" style={{ fontSize: 14, margin: "12px 0 6px" }}>ضریب پلاریزاسیون (PI) — اختیاری، برای تست ۱۰ دقیقه‌ای</div>
+      <div className="form-grid">{["piStatorU", "piStatorV", "piStatorW"].map((k, i) => <div className="field" key={k}><label>{["PI‑U1 استاتور", "PI‑V1 استاتور", "PI‑W1 استاتور"][i]}</label><input className="input mono" type="text" inputMode="decimal" value={pi[k] ?? ""} onChange={(e) => setPi((x) => ({ ...x, [k]: e.target.value }))} /></div>)}
+        <div className="field"><label>PI رتور</label><input className="input mono" type="text" inputMode="decimal" value={pi.piRotor ?? ""} onChange={(e) => setPi((x) => ({ ...x, piRotor: e.target.value }))} /></div>
       </div>
-      <div className="panel-title" style={{ fontSize: 14, margin: "10px 0 6px" }}>ضریب پلاریزاسیون (PI) هر سیم‌پیچ</div>
-      <div className="form-grid">{["piStatorU", "piStatorV", "piStatorW"].map((k, i) => <div className="field" key={k}><label>{["PI‑U1", "PI‑V1", "PI‑W1"][i]}</label><input className="input mono" type="number" step="any" value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)} /></div>)}
-        <div className="field"><label>PI رتور</label><input className="input mono" type="number" step="any" value={f.piRotor ?? ""} onChange={(e) => set("piRotor", e.target.value)} /></div>
+      <div className="field" style={{ marginTop: 10 }}><label>توضیحات</label><textarea value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 60 }} placeholder="توضیحات تکمیلی تست (اختیاری)…" /></div>
+      <div className="note" style={{ marginTop: 8 }}>
+        نتیجهٔ زنده: وضعیت رطوبت سیم‌پیچ: <b>{MOISTURE_FA[moisture]}</b> — نتیجهٔ کلی: <b>{overall}</b>. DAR از تقسیم مقاومت ۱ دقیقه بر ۳۰ ثانیه به‌صورت خودکار محاسبه می‌شود و مقاومت پس از تصحیح به دمای ۴۰ درجه با حداقل ۱۰۰ مگااهم (IEEE 43) مقایسه می‌شود.
       </div>
-      <div className="field"><label>یادداشت</label><textarea value={f.note ?? ""} onChange={(e) => set("note", e.target.value)} style={{ minHeight: 60 }} /></div>
-      <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn ghost" onClick={closeModal}>انصراف</button><button type="submit" className="btn primary" disabled={busy}>ثبت تست مگر</button></div>
+      <div className="row" style={{ justifyContent: "flex-end", marginTop: 10 }}><button type="button" className="btn ghost" onClick={closeModal}>انصراف</button><button type="submit" className="btn primary" disabled={busy}>ثبت تست مگر</button></div>
       {history.length > 0 && (
         <div className="table-wrap" style={{ marginTop: 12 }}>
-          <table className="data"><thead><tr><th>تاریخ</th><th>U1/V1/W1 استاتور</th><th>U1/V1/W1 رتور</th><th>دما</th><th>PI استاتور / رتور</th><th>ولتاژ S/R</th></tr></thead>
-            <tbody>{history.map((m) => <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{m.statorU ?? "—"} / {m.statorV ?? "—"} / {m.statorW ?? "—"}</td><td className="mono">{m.rotorU ?? "—"} / {m.rotorV ?? "—"} / {m.rotorW ?? "—"}</td><td className="mono">{m.windingTemp ?? "—"}</td><td className="mono">{[m.piStatorU, m.piStatorV, m.piStatorW, m.piRotor].some((x) => x !== null && x !== undefined) ? `${m.piStatorU ?? "—"}/${m.piStatorV ?? "—"}/${m.piStatorW ?? "—"} | ${m.piRotor ?? "—"}` : (m.pi ?? "—")}</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td></tr>)}</tbody></table>
+          <table className="data"><thead><tr><th>تاریخ</th><th>استاتور ۱ دقیقه (U1/V1/W1)</th><th>رتور ۱ دقیقه (U/V/W)</th><th>DAR استاتور</th><th>دما / رطوبت</th><th>ولتاژ S/R</th><th>نتیجه</th></tr></thead>
+            <tbody>{history.map((m) => {
+              const a = [...[m.statorU, m.statorV, m.statorW].map((r60, i) => assessWinding({ r30: [m.statorU30, m.statorV30, m.statorW30][i], r30Unit: [m.statorU30Unit, m.statorV30Unit, m.statorW30Unit][i], r60, r60Unit: [m.statorU60Unit, m.statorV60Unit, m.statorW60Unit][i] ?? m.unit, dar: [m.statorUDar, m.statorVDar, m.statorWDar][i], pi: [m.piStatorU, m.piStatorV, m.piStatorW][i] }, m.windingTemp)), ...[m.rotorU, m.rotorV, m.rotorW].map((r60, i) => assessWinding({ r30: [m.rotorU30, m.rotorV30, m.rotorW30][i], r30Unit: [m.rotorU30Unit, m.rotorV30Unit, m.rotorW30Unit][i], r60, r60Unit: [m.rotorU60Unit, m.rotorV60Unit, m.rotorW60Unit][i] ?? m.unit, dar: [m.rotorUDar, m.rotorVDar, m.rotorWDar][i], pi: i === 0 ? m.piRotor : null }, m.windingTemp))];
+              const res = a.some((x) => x.result === "مردود") ? "مردود" : a.some((x) => x.result === "مرزی") ? "مرزی" : a.every((x) => x.result === "نامشخص") ? "نامشخص" : "قابل قبول";
+              const f1 = (v: number | null, u: string) => formatReading(v, u);
+              return <tr key={m.id}><td className="mono">{m.day}</td><td className="mono">{f1(m.statorU, m.statorU60Unit ?? m.unit)} / {f1(m.statorV, m.statorV60Unit ?? m.unit)} / {f1(m.statorW, m.statorW60Unit ?? m.unit)}</td><td className="mono">{f1(m.rotorU, m.rotorU60Unit ?? m.unit)} / {f1(m.rotorV, m.rotorV60Unit ?? m.unit)} / {f1(m.rotorW, m.rotorW60Unit ?? m.unit)}</td><td className="mono">{[m.statorUDar, m.statorVDar, m.statorWDar].map((x) => x ?? "—").join(" / ")}</td><td className="mono">{m.windingTemp ?? "—"}°C / {m.humidity ?? "—"}٪</td><td className="mono">{m.testVoltage}/{m.testVoltageRotor ?? m.testVoltage}</td><td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td></tr>;
+            })}</tbody></table>
         </div>
       )}
     </form>

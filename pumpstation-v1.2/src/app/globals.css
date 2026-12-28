@@ -1123,6 +1123,11 @@ table.data tr:hover td {
   background: #eaf4f8;
 }
 
+/* جدول ورود تست مگر */
+table.data.megger-grid td { padding: 4px 6px; }
+table.data .megger-num { width: 96px; min-width: 76px; text-align: center; }
+table.data .megger-unit { width: 74px; text-align: center; }
+
 .inspection-heading {
   margin: 0 0 4px;
   font-size: 13.5px;

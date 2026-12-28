@@ -12,11 +12,13 @@ import { displayMotorHours, displayServiceReason } from "@/lib/hour-format";
 import { INSPECTION_ITEMS, parseManualReport, reportLines } from "@/lib/manual-report";
 import { formatReportNumber } from "@/lib/report-number";
 import { REPORT_KINDS } from "@/lib/reporting";
+import { assessWinding, formatReading, MEGGER_GUIDE_LINES, MOISTURE_FA, worstMoisture } from "@/lib/megger-assessment";
 
 export const dynamic = "force-dynamic";
 
 type Any = Record<string, unknown>;
 const v = (x: unknown) => (x === null || x === undefined || x === "" ? "—" : String(x));
+const numOrNull = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 const reportTag = (tag: unknown) => pumpTagOf(String(tag ?? ""));
 const reportText = (value: unknown) => String(value ?? "").replace(/M-(0[1-8])\b/g, "P-$1");
 const kindOf = (k: string) => (k === "on" ? "روشن" : k === "off" ? "خاموش" : k === "service" ? "در حال سرویس" : k === "ready" ? "آماده به کار" : k === "motor_service" ? "سرویس موتور" : k === "motor_overhaul" ? "سرویس اورهال" : k === "pm" ? "PM" : "گزارش سرویس");
@@ -72,10 +74,17 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         {row.kind === "trend" && <Trend d={d} />}
         {row.kind === "assistant_manual" && <Simple rows={[["تجهیز مرتبط", v(d.equipmentTag)], ["خلاصه", v(d.summary)], ["شرح", v(d.details)]]} />}
 
-        <table className="sign-table">
-          <thead><tr><th style={{ width: "33%" }}>اپراتور</th><th style={{ width: "34%" }}>سرپرست ایستگاه پمپاژ</th><th style={{ width: "33%" }}>مدیر پروژه</th></tr></thead>
-          <tbody><tr><td><div className="signature-space"></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td></td><td></td></tr></tbody>
-        </table>
+        {row.kind === "megger" ? (
+          <table className="sign-table">
+            <thead><tr><th style={{ width: "50%" }}>امضای سرپرست پمپاژخانه</th><th style={{ width: "50%" }}>امضای مدیر پروژه</th></tr></thead>
+            <tbody><tr><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
+          </table>
+        ) : (
+          <table className="sign-table">
+            <thead><tr><th style={{ width: "33%" }}>اپراتور</th><th style={{ width: "34%" }}>سرپرست ایستگاه پمپاژ</th><th style={{ width: "33%" }}>مدیر پروژه</th></tr></thead>
+            <tbody><tr><td><div className="signature-space"></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td></td><td></td></tr></tbody>
+          </table>
+        )}
         <div className="print-foot">{ORG_NAME} — {APP_NAME} — تولیدشده توسط {row.operators}</div>
       </article>
     </main>
@@ -258,29 +267,85 @@ function MotorService({ d }: { d: Any }) {
       <table><thead><tr><th>فاز</th>{Array.from({ length: 8 }, (_, i) => <th key={i} className="center">برس {i + 1}</th>)}</tr></thead>
         <tbody>{["U", "V", "W"].map((ph) => <tr key={ph}><td className="ltr"><b>{ph}</b></td>{Array.from({ length: 8 }, (_, i) => <td key={i} className="ltr center">{brush[`${ph}${i + 1}`] ?? "—"}</td>)}</tr>)}</tbody></table>
       <h2>آخرین تست مگر</h2>
-      {megger ? <Simple rows={[["تاریخ", v(megger.day)], [`استاتور U1/V1/W1 (${megger.unit || "MΩ"})`, `${v(megger.statorU)} / ${v(megger.statorV)} / ${v(megger.statorW)}`], [`رتور U1/V1/W1 (${megger.unit || "MΩ"})`, `${v(megger.rotorU)} / ${v(megger.rotorV)} / ${v(megger.rotorW)}`], ["دمای سیم‌پیچ", v(megger.windingTemp)], ["PI استاتور / رتور", (megger.piStatorU ?? megger.piStatorV ?? megger.piStatorW ?? megger.piRotor) != null ? `${v(megger.piStatorU)}/${v(megger.piStatorV)}/${v(megger.piStatorW)} | ${v(megger.piRotor)}` : v(megger.pi)], ["ولتاژ تست S/R", `${v(megger.testVoltage)} / ${v(megger.testVoltageRotor ?? megger.testVoltage)} V`]]} /> : <p className="print-para">ثبت نشده است.</p>}
+      {megger ? <MotorMeggerSummary megger={megger} /> : <p className="print-para">ثبت نشده است.</p>}
       <h2>آخرین تعویض روغن پمپ</h2>
       {oil ? <Simple rows={[["تاریخ", v(oil.day)], ["ساعت کارکرد", displayMotorHours(oil.hours)], ["یادداشت", v(oil.note)]]} /> : <p className="print-para">ثبت نشده است.</p>}
     </>
   );
 }
 
+
+function MotorMeggerSummary({ megger }: { megger: Any }) {
+  const fmt = (value: unknown, unit: unknown) => formatReading(numOrNull(value), unit);
+  const temp = numOrNull(megger.windingTemp);
+  const windings = [
+    { r30: megger.statorU30, u30: megger.statorU30Unit, r60: megger.statorU, u60: megger.statorU60Unit ?? megger.unit, dar: megger.statorUDar, cap: megger.statorUCapNf, pi: megger.piStatorU },
+    { r30: megger.statorV30, u30: megger.statorV30Unit, r60: megger.statorV, u60: megger.statorV60Unit ?? megger.unit, dar: megger.statorVDar, cap: megger.statorVCapNf, pi: megger.piStatorV },
+    { r30: megger.statorW30, u30: megger.statorW30Unit, r60: megger.statorW, u60: megger.statorW60Unit ?? megger.unit, dar: megger.statorWDar, cap: megger.statorWCapNf, pi: megger.piStatorW },
+    { r30: megger.rotorU30, u30: megger.rotorU30Unit, r60: megger.rotorU, u60: megger.rotorU60Unit ?? megger.unit, dar: megger.rotorUDar, cap: megger.rotorUCapNf, pi: megger.piRotor },
+    { r30: megger.rotorV30, u30: megger.rotorV30Unit, r60: megger.rotorV, u60: megger.rotorV60Unit ?? megger.unit, dar: megger.rotorVDar, cap: megger.rotorVCapNf, pi: null },
+    { r30: megger.rotorW30, u30: megger.rotorW30Unit, r60: megger.rotorW, u60: megger.rotorW60Unit ?? megger.unit, dar: megger.rotorWDar, cap: megger.rotorWCapNf, pi: null },
+  ];
+  const assessed = windings.map((w) => assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp));
+  const moisture = worstMoisture(assessed);
+  const overall = assessed.some((a) => a.result === "مردود") ? "مردود" : assessed.some((a) => a.result === "مرزی") ? "مرزی" : assessed.every((a) => a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
+  const darOf = (w: (typeof windings)[number], a: (typeof assessed)[number]) => (a.dar === null ? "—" : String(a.dar));
+  return <Simple rows={[
+    ["تاریخ آخرین تست مگر", v(megger.day)],
+    ["استاتور U1/V1/W1 (۱ دقیقه)", `${fmt(megger.statorU, megger.statorU60Unit ?? megger.unit)} / ${fmt(megger.statorV, megger.statorV60Unit ?? megger.unit)} / ${fmt(megger.statorW, megger.statorW60Unit ?? megger.unit)}`],
+    ["استاتور U1/V1/W1 (۳۰ ثانیه)", `${fmt(megger.statorU30, megger.statorU30Unit)} / ${fmt(megger.statorV30, megger.statorV30Unit)} / ${fmt(megger.statorW30, megger.statorW30Unit)}`],
+    ["DAR استاتور U1/V1/W1", `${darOf(windings[0], assessed[0])} / ${darOf(windings[1], assessed[1])} / ${darOf(windings[2], assessed[2])}`],
+    ["رتور U/V/W (۱ دقیقه)", `${fmt(megger.rotorU, megger.rotorU60Unit ?? megger.unit)} / ${fmt(megger.rotorV, megger.rotorV60Unit ?? megger.unit)} / ${fmt(megger.rotorW, megger.rotorW60Unit ?? megger.unit)}`],
+    ["رتور U/V/W (۳۰ ثانیه)", `${fmt(megger.rotorU30, megger.rotorU30Unit)} / ${fmt(megger.rotorV30, megger.rotorV30Unit)} / ${fmt(megger.rotorW30, megger.rotorW30Unit)}`],
+    ["DAR رتور U/V/W", `${darOf(windings[3], assessed[3])} / ${darOf(windings[4], assessed[4])} / ${darOf(windings[5], assessed[5])}`],
+    ["ظرفیت خازنی استاتور (nF)", `${v(megger.statorUCapNf)} / ${v(megger.statorVCapNf)} / ${v(megger.statorWCapNf)}`],
+    ["ظرفیت خازنی رتور (nF)", `${v(megger.rotorUCapNf)} / ${v(megger.rotorVCapNf)} / ${v(megger.rotorWCapNf)}`],
+    ["دمای سیم‌پیچ هنگام تست", temp === null ? "—" : `${temp} °C`],
+    ["رطوبت محیط هنگام تست", numOrNull(megger.humidity) === null ? "—" : `${numOrNull(megger.humidity)}٪`],
+    ["وضعیت رطوبت سیم‌پیچ", MOISTURE_FA[moisture]],
+    ["ولتاژ تست S/R", `${v(megger.testVoltage)} / ${v(megger.testVoltageRotor ?? megger.testVoltage)} V`],
+    ["نتیجهٔ کلی تست مگر", overall],
+  ]} />;
+}
+
 function Megger({ d }: { d: Any }) {
+  const temp = numOrNull(d.windingTemp);
+  const windings = [
+    { group: "استاتور", title: "U1", r30: d.statorU30, u30: d.statorU30Unit, r60: d.statorU, u60: d.statorU60Unit ?? d.unit, dar: d.statorUDar, cap: d.statorUCapNf, pi: d.piStatorU },
+    { group: "استاتور", title: "V1", r30: d.statorV30, u30: d.statorV30Unit, r60: d.statorV, u60: d.statorV60Unit ?? d.unit, dar: d.statorVDar, cap: d.statorVCapNf, pi: d.piStatorV },
+    { group: "استاتور", title: "W1", r30: d.statorW30, u30: d.statorW30Unit, r60: d.statorW, u60: d.statorW60Unit ?? d.unit, dar: d.statorWDar, cap: d.statorWCapNf, pi: d.piStatorW },
+    { group: "رتور", title: "U", r30: d.rotorU30, u30: d.rotorU30Unit, r60: d.rotorU, u60: d.rotorU60Unit ?? d.unit, dar: d.rotorUDar, cap: d.rotorUCapNf, pi: d.piRotor },
+    { group: "رتور", title: "V", r30: d.rotorV30, u30: d.rotorV30Unit, r60: d.rotorV, u60: d.rotorV60Unit ?? d.unit, dar: d.rotorVDar, cap: d.rotorVCapNf, pi: null },
+    { group: "رتور", title: "W", r30: d.rotorW30, u30: d.rotorW30Unit, r60: d.rotorW, u60: d.rotorW60Unit ?? d.unit, dar: d.rotorWDar, cap: d.rotorWCapNf, pi: null },
+  ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, dar: numOrNull(w.dar), pi: numOrNull(w.pi) }, temp) }));
+  const moisture = worstMoisture(windings.map((w) => w.a));
+  const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
+  const table = (group: string, voltage: unknown) => {
+    const rows = windings.filter((w) => w.group === group);
+    const volt = numOrNull(voltage);
+    return (<>
+      <h2>برگهٔ تست مقاومت عایقی (مگر) — {group}{volt !== null ? <span className="ltr"> ({volt} VDC)</span> : null}</h2>
+      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
+    </>);
+  };
   return (
     <>
-      <Simple rows={[["پمپ", v(reportTag(d.tag))], ["تاریخ", v(d.day)], ["ولتاژ تست استاتور", `${v(d.testVoltage)} V`], ["ولتاژ تست رتور", `${v(d.testVoltageRotor ?? d.testVoltage)} V`], ["شیفت ثبت‌کننده", v(d.shiftLabel ?? d.workers)]]} />
-      <h2>نتایج</h2>
-      <table><thead><tr><th>آیتم</th><th className="center">U1</th><th className="center">V1</th><th className="center">W1</th></tr></thead>
-        <tbody>
-          <tr><td>مقاومت عایقی استاتور ({String(d.unit || "MΩ")})</td><td className="ltr center">{v(d.statorU)}</td><td className="ltr center">{v(d.statorV)}</td><td className="ltr center">{v(d.statorW)}</td></tr>
-          <tr><td>مقاومت عایقی رتور ({String(d.unit || "MΩ")})</td><td className="ltr center">{v(d.rotorU)}</td><td className="ltr center">{v(d.rotorV)}</td><td className="ltr center">{v(d.rotorW)}</td></tr>
-          <tr><td>دمای سیم‌پیچ (°C)</td><td className="ltr center" colSpan={3}>{v(d.windingTemp)}</td></tr>
-          {d.piStatorU != null || d.piStatorV != null || d.piStatorW != null || d.piRotor != null ? (<>
-            <tr><td>PI استاتور (U1/V1/W1)</td><td className="ltr center">{v(d.piStatorU)}</td><td className="ltr center">{v(d.piStatorV)}</td><td className="ltr center">{v(d.piStatorW)}</td></tr>
-            <tr><td>PI رتور</td><td className="ltr center" colSpan={3}>{v(d.piRotor)}</td></tr>
-          </>) : (<tr><td>ضریب پلاریزاسیون (PI)</td><td className="ltr center" colSpan={3}>{v(d.pi)}</td></tr>)}
-        </tbody></table>
-      {d.note ? <p className="print-para">یادداشت: {String(d.note)}</p> : null}
+      <Simple rows={[
+        ["پمپ", v(reportTag(d.tag))],
+        ["تاریخ تست", v(d.day)],
+        ["شیفت ثبت‌کننده", v(d.shiftLabel ?? d.workers)],
+        ["دمای سیم‌پیچ هنگام تست", temp === null ? "—" : `${temp} °C`],
+        ["رطوبت محیط هنگام تست", numOrNull(d.humidity) === null ? "—" : `${numOrNull(d.humidity)}٪`],
+        ["وضعیت رطوبت سیم‌پیچ", MOISTURE_FA[moisture]],
+        ["نتیجهٔ کلی تست", overall],
+        ...(d.pi !== null && d.pi !== undefined ? [["ضریب پلاریزاسیون (PI)", v(d.pi)] as [string, string]] : []),
+      ]} />
+      {table("استاتور", d.testVoltage)}
+      {table("رتور", d.testVoltageRotor ?? d.testVoltage)}
+      {d.note ? <p className="print-para">توضیحات: {String(d.note)}</p> : null}
+      <h2>راهنمای ارزیابی مقاومت عایقی</h2>
+      <ul className="print-para">{MEGGER_GUIDE_LINES.map((line, i) => <li key={i}>{line}</li>)}</ul>
     </>
   );
 }

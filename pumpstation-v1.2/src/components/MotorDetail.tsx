@@ -6,6 +6,7 @@ import { MOTOR_PARAM_GROUPS } from "@/lib/domain";
 import { displayMotorHours } from "@/lib/hour-format";
 import { INTERVALS } from "@/lib/jalali";
 import { assessIso10816Vibration, assessThreePhaseElectrical, computeTrendSlope } from "@/lib/motor-diagnostics";
+import { assessWinding, formatReading, toMohm } from "@/lib/megger-assessment";
 import { Icon } from "./ui";
 import JalaliDatePicker from "./JalaliDatePicker";
 import { MeggerForm, OilForm } from "./ServiceForm";
@@ -32,7 +33,7 @@ export default function MotorDetail({ tag }: { tag: string }) {
   const meggerSlope = computeTrendSlope(
     meggerHistory
       .map((r) => {
-        const vals = [r.statorU, r.statorV, r.statorW].filter((n): n is number => typeof n === "number" && Number.isFinite(n));
+        const vals = [0, 1, 2].map((i) => toMohm([r.statorU, r.statorV, r.statorW][i], [r.statorU60Unit, r.statorV60Unit, r.statorW60Unit][i] ?? r.unit)).filter((n): n is number => n !== null);
         return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : NaN;
       })
       .filter((n) => Number.isFinite(n)),
@@ -287,7 +288,7 @@ export default function MotorDetail({ tag }: { tag: string }) {
             {(() => {
               const pts = meggerHistory
                 .map((r) => {
-                  const vals = [r.statorU, r.statorV, r.statorW].filter((n): n is number => typeof n === "number" && Number.isFinite(n));
+                  const vals = [0, 1, 2].map((i) => toMohm([r.statorU, r.statorV, r.statorW][i], [r.statorU60Unit, r.statorV60Unit, r.statorW60Unit][i] ?? r.unit)).filter((n): n is number => n !== null);
                   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
                   const piAvg = [r.piStatorU, r.piStatorV, r.piStatorW, r.pi].filter((n): n is number => typeof n === "number" && Number.isFinite(n));
                   const piVal = piAvg.length ? piAvg.reduce((a, b) => a + b, 0) / piAvg.length : null;
@@ -317,18 +318,27 @@ export default function MotorDetail({ tag }: { tag: string }) {
             <div className="table-wrap" style={{ maxHeight: 180 }}>
               <table className="data">
                 <thead>
-                  <tr><th>تاریخ</th><th>استاتور (U/V/W)</th><th>رتور (U/V/W)</th><th>PI</th><th>دمای سیم‌پیچ</th></tr>
+                  <tr><th>تاریخ</th><th>استاتور ۱ دقیقه (U1/V1/W1)</th><th>رتور ۱ دقیقه (U/V/W)</th><th>DAR استاتور</th><th>دما / رطوبت</th><th>نتیجه</th></tr>
                 </thead>
                 <tbody>
-                  {meggerHistory.slice(-10).reverse().map((r) => (
+                  {meggerHistory.slice(-10).reverse().map((r) => {
+                    const assessed = [
+                      ...[0, 1, 2].map((i) => assessWinding({ r30: [r.statorU30, r.statorV30, r.statorW30][i], r30Unit: [r.statorU30Unit, r.statorV30Unit, r.statorW30Unit][i], r60: [r.statorU, r.statorV, r.statorW][i], r60Unit: [r.statorU60Unit, r.statorV60Unit, r.statorW60Unit][i] ?? r.unit, dar: [r.statorUDar, r.statorVDar, r.statorWDar][i], pi: [r.piStatorU, r.piStatorV, r.piStatorW][i] }, r.windingTemp)),
+                      ...[0, 1, 2].map((i) => assessWinding({ r30: [r.rotorU30, r.rotorV30, r.rotorW30][i], r30Unit: [r.rotorU30Unit, r.rotorV30Unit, r.rotorW30Unit][i], r60: [r.rotorU, r.rotorV, r.rotorW][i], r60Unit: [r.rotorU60Unit, r.rotorV60Unit, r.rotorW60Unit][i] ?? r.unit, dar: [r.rotorUDar, r.rotorVDar, r.rotorWDar][i], pi: i === 0 ? r.piRotor : null }, r.windingTemp)),
+                    ];
+                    const res = assessed.some((x) => x.result === "مردود") ? "مردود" : assessed.some((x) => x.result === "مرزی") ? "مرزی" : assessed.every((x) => x.result === "نامشخص") ? "نامشخص" : "قابل قبول";
+                    const fr = (v: number | null, u: string) => formatReading(v, u);
+                    return (
                     <tr key={r.id}>
                       <td className="mono tiny">{r.day}</td>
-                      <td className="mono tiny" dir="ltr">{[r.statorU, r.statorV, r.statorW].map((v) => v ?? "—").join(" / ")} {r.unit}</td>
-                      <td className="mono tiny" dir="ltr">{[r.rotorU, r.rotorV, r.rotorW].map((v) => v ?? "—").join(" / ")} {r.unit}</td>
-                      <td className="mono tiny">{r.pi ?? r.piStatorU ?? "—"}</td>
-                      <td className="mono tiny">{r.windingTemp !== null ? `${r.windingTemp}°C` : "—"}</td>
+                      <td className="mono tiny" dir="ltr">{fr(r.statorU, r.statorU60Unit ?? r.unit)} / {fr(r.statorV, r.statorV60Unit ?? r.unit)} / {fr(r.statorW, r.statorW60Unit ?? r.unit)}</td>
+                      <td className="mono tiny" dir="ltr">{fr(r.rotorU, r.rotorU60Unit ?? r.unit)} / {fr(r.rotorV, r.rotorV60Unit ?? r.unit)} / {fr(r.rotorW, r.rotorW60Unit ?? r.unit)}</td>
+                      <td className="mono tiny">{[r.statorUDar, r.statorVDar, r.statorWDar].map((x) => x ?? "—").join(" / ")}</td>
+                      <td className="mono tiny">{r.windingTemp !== null ? `${r.windingTemp}°C` : "—"} / {r.humidity !== null ? `${r.humidity}٪` : "—"}</td>
+                      <td><span className={`chip ${res === "قابل قبول" ? "live" : res === "مرزی" ? "warn" : res === "مردود" ? "danger" : "muted"}`}>{res}</span></td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

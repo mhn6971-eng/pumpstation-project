@@ -10,9 +10,16 @@ let activeRun: Promise<{ sent: number; attempted: number }> | null = null;
 const retryDelaysMs = [15_000, 30_000, 60_000, 120_000, 300_000, 600_000];
 const retryDelay = (attempt: number) => retryDelaysMs[Math.min(Math.max(0, attempt - 1), retryDelaysMs.length - 1)];
 
-function safeFilename(title: string, id: number, ext: ".pdf" | ".html" = ".pdf") {
-  const clean = title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").trim().slice(0, 100);
+function safeFilename(title: string, id: number, ext: ".pdf" = ".pdf") {
+  const clean = title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").trim().slice(0, 140);
   return `${clean || "گزارش"}-${id}${ext}`;
+}
+
+/** نام فایل PDF کانال: عنوان — تاریخ — شیفت — شماره گزارش (همیشه PDF). */
+function reportFilename(report: { title: string; day: string; operators: string; shiftKey: string; id: number }): string {
+  const shiftLabel = (report.operators.includes(" — ") ? report.operators.split(" — ")[0] : report.shiftKey || "").trim();
+  const parts = [report.title, report.day, shiftLabel ? `شیفت ${shiftLabel}` : ""].filter(Boolean);
+  return safeFilename(parts.join(" — "), report.id);
 }
 
 async function sendOne(id: number, force: boolean) {
@@ -43,24 +50,17 @@ async function sendOne(id: number, force: boolean) {
     const html = renderChannelReport({ id: report.id, kind: report.kind, title: report.title, day: report.day, operators: report.operators, createdAt: report.createdAt, payload: report.payload });
     const provider = channel.provider === "bale" ? "bale" : "eitaa";
     const dateCaption = report.kind === "monthly_operations" ? `ماه: ${String(report.payload.month ?? report.day.slice(0, 7))}` : `روز: ${report.day}`;
+    // همهٔ گزارش‌های کانال به‌صورت PDF ارسال می‌شوند (بدون fallback به HTML)؛
+    // اگر مرورگر پیدا نشود خطای واضح ثبت و ارسال با تلاش مجدد ادامه پیدا می‌کند.
     const browserPath = await findPdfBrowser();
-    let docBytes: Uint8Array;
-    let ext: ".pdf" | ".html" = ".pdf";
-    let mimeType = "application/pdf";
-    if (provider === "bale" || browserPath) {
-      docBytes = await renderHtmlToPdf(html, browserPath ? { browserPath } : undefined);
-    } else {
-      docBytes = new TextEncoder().encode(html);
-      ext = ".html";
-      mimeType = "text/html";
-    }
+    const docBytes = await renderHtmlToPdf(html, browserPath ? { browserPath } : undefined);
     await sendBotDocument({
       provider,
       token: channel.token,
       chatId: channel.chatId,
-      filename: safeFilename(report.title, report.id, ext),
+      filename: reportFilename({ title: report.title, day: report.day, operators: report.operators, shiftKey: report.shiftKey, id: report.id }),
       data: docBytes,
-      mimeType,
+      mimeType: "application/pdf",
       caption: `${report.title}\n${dateCaption}${report.operators ? `\n${report.operators}` : ""}`,
     });
     await db.update(sendQueue).set({ status: "sent", sentAt: jalaliNow(), lastError: "", nextAttemptAt: "" }).where(eq(sendQueue.id, item.id));

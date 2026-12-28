@@ -32,7 +32,7 @@ assert(dashboard.includes("سه جریان فاز، دما") && dashboard.includ
 assert(reportsHub.includes("/api/report-files?${params}") && reportsHub.includes("گزارش‌های قدیمی‌تر") && reportsHub.includes("params.set(\"day\", day)"), "report center pages the complete archive by selected date instead of relying on the 300-item state snapshot");
 assert(reportFiles.includes("url.searchParams.get(\"day\")") && reportFiles.includes("eq(reports.day, day)"), "report archive API filters historical records directly by day");
 assert(reportPage.includes("p.legacyByInterval") && reportPage.includes("ثبت‌های تاریخی با بازه‌های چهار ساعتهٔ قدیمی"), "printable historical reports include original six-slot readings alongside the unified schedule");
-assert(reportQueue.includes("renderChannelReport") && reportQueue.includes("sendBotDocument") && reportQueue.includes("safeFilename(report.title"), "Eitaa queue renders the saved report and sends it as a named document, not as a text-only test");
+assert(reportQueue.includes("renderChannelReport") && reportQueue.includes("sendBotDocument") && reportQueue.includes("reportFilename("), "Eitaa queue renders the saved report and sends it as a named PDF document (with date and shift in the filename), not as a text-only test");
 assert(login.includes("طراح برنامه: محسن نقی‌پور"), "login footer carries requested design credit");
 assert(seed.includes("Keep the configured provider (Bale or Eitaa)") && seed.includes("provider: \"eitaa\", chatId: \"\", token: \"\", enabled: false"), "channel seed preserves configured Bale or Eitaa provider");
 assert(actions.includes("p.provider === \"bale\"") && actions.includes("sendBotText({ provider: ch.provider === \"bale\"") , "admin channel setup and text test dispatch to the selected provider");
