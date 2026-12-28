@@ -195,7 +195,7 @@ export async function buildState(input: { who: { key: string; label: string; rol
   for (const logRow of motorLogRows) {
     const instant = parseStoredInstant(logRow.at);
     if (instant === null) continue;
-    const entry: MotorHourLog = { tag: logRow.tag, fromState: logRow.fromState, toState: logRow.toState, at: logRow.at, instant };
+    const entry: MotorHourLog = { tag: logRow.tag, fromState: logRow.fromState, toState: logRow.toState, at: logRow.at, instant, hoursDelta: logRow.hoursDelta ?? null };
     const list = motorLogsByTag.get(logRow.tag);
     if (list) list.push(entry);
     else motorLogsByTag.set(logRow.tag, [entry]);

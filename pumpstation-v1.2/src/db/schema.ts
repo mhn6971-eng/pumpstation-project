@@ -115,6 +115,9 @@ export const motorStateLogs = pgTable("motor_state_logs", {
   toState: text("to_state").notNull(),
   at: text("at").notNull(),
   shiftKey: text("shift_key").notNull(),
+  // رویداد اصلاح لنگر ساعت کارکرد (ثبت/اصلاح شمارنده HMI): اختلاف ساعت نسبت به مقدار محاسباتی؛
+  // در گزارش روزانه/ماهانه به همان روز اضافه می‌شود تا با داشبورد یکی شود. در تغییر وضعیت عادی null است.
+  hoursDelta: doublePrecision("hours_delta"),
 });
 
 /** سرویس ماهانه موتور اصلی: ۲۴ قرائت ذغال (۸ برس × ۳ فاز) + ساعت HMI */

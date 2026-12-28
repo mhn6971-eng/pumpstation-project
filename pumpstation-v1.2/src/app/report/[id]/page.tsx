@@ -35,6 +35,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (row.kind === "repair_request") {
     return <main className="report-page"><PrintBar title={`${reportText(row.title)} — شماره ${letterNumber}`} reportId={row.id} /><RepairRequestForm row={row} d={d} letterNumber={letterNumber} /></main>;
   }
+  const [opShift, opMembers] = row.operators.includes(" — ") ? row.operators.split(" — ") : [row.operators || row.shiftKey, ""];
   const letterSubject = reportText(REPORT_KINDS[row.kind] ?? row.title);
 
   return (
@@ -74,8 +75,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         {row.kind === "assistant_manual" && <Simple rows={[["تجهیز مرتبط", v(d.equipmentTag)], ["خلاصه", v(d.summary)], ["شرح", v(d.details)]]} />}
 
         <table className="sign-table">
-          <thead><tr><th style={{ width: "50%" }}>امضای سرپرست پمپاژخانه</th><th style={{ width: "50%" }}>امضای مدیر پروژه</th></tr></thead>
-          <tbody><tr><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
+          <thead><tr><th style={{ width: "34%" }}>امضای اپراتور</th><th style={{ width: "33%" }}>امضای سرپرست پمپاژخانه</th><th style={{ width: "33%" }}>امضای مدیر پروژه</th></tr></thead>
+          <tbody><tr><td><div className="signature-space"></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
         </table>
         <div className="print-foot">{ORG_NAME} — {APP_NAME} — تولیدشده توسط {row.operators}</div>
       </article>

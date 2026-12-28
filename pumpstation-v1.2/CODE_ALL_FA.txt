@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.64   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 02b1ea4
-تاریخ تولید: 2026-12-28   |   286 فایل   |   48,184 خط
+نسخهٔ برنامه: 1.4.65   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: fff1621
+تاریخ تولید: 2026-12-28   |   287 فایل   |   48,215 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   336 خط
+     CHANGES-LOG-FA.txt                                   348 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -34,7 +34,7 @@
 
   ۲) دیتابیس و مهاجرت‌ها
      src/db/index.ts                                      115 خط
-     src/db/schema.ts                                     519 خط
+     src/db/schema.ts                                     522 خط
      src/db/seed.ts                                       342 خط
      src/lib/seed-helpers.ts                              12 خط
      data/roster.sample.json                              10 خط
@@ -87,14 +87,14 @@
      src/lib/remote-browser-status.ts                     10 خط
      src/lib/sqlite-cloud.ts                              41 خط
      src/lib/bot.ts                                       77 خط
-     src/lib/channel-report.ts                            282 خط
+     src/lib/channel-report.ts                            283 خط
      src/lib/zip.ts                                       108 خط
      src/lib/update-zip.ts                                153 خط
      src/lib/updater.ts                                   48 خط
 
   ۴) مسیرهای API (src/app/api)
      src/app/api/auth/route.ts                            180 خط
-     src/app/api/actions/route.ts                         1688 خط
+     src/app/api/actions/route.ts                         1692 خط
      src/app/api/state/route.ts                           48 خط
      src/app/api/alerts/history/route.ts                  26 خط
      src/app/api/history/route.ts                         46 خط
@@ -120,9 +120,9 @@
      src/app/error.tsx                                    26 خط
      src/app/loading.tsx                                  11 خط
      src/app/not-found.tsx                                14 خط
-     src/app/report/[id]/page.tsx                         533 خط
+     src/app/report/[id]/page.tsx                         534 خط
      src/app/totals/page.tsx                              80 خط
-     src/app/globals.css                                  2731 خط
+     src/app/globals.css                                  2736 خط
      src/proxy.ts                                         157 خط
      src/instrumentation.ts                               32 خط
      src/instrumentation.node.ts                          72 خط
@@ -287,7 +287,7 @@
      src/lib/chat-sound.ts                                59 خط
      src/lib/megger-assessment.ts                         117 خط
      src/lib/motor-diagnostics.ts                         120 خط
-     src/lib/motor-hours.ts                               271 خط
+     src/lib/motor-hours.ts                               274 خط
      src/lib/peer-fetch.ts                                304 خط
      src/lib/peer-health.ts                               59 خط
      src/lib/periodic-alert-rules.ts                      66 خط
@@ -320,6 +320,7 @@
      drizzle/0009_motor_hours_anchor.sql                  8 خط
      drizzle/0010_megger_r30_dar.sql                      64 خط
      drizzle/0011_megger_pi10.sql                         28 خط
+     drizzle/0012_motor_hours_delta.sql                   2 خط
 
 ==============================================================================
 
@@ -379,7 +380,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.64",
+  "version": "1.4.65",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -391,13 +392,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.64",
+  "version": "1.4.65",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.64",
+      "version": "1.4.65",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7562,7 +7563,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (336 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (348 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7578,14 +7579,26 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
 ------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.65: هر سه امضا در همهٔ خروجی‌ها + A4 افقی قاب‌دار + همگام‌سازی ساعت کارکرد داشبورد و گزارش ماهانه
+------------------------------------------------------------------------------
+- درخواست کاربر:
+  - پایین همهٔ گزارش‌ها و در همهٔ خروجی‌ها (چاپ و PDF کانال) امضای اپراتور، امضای سرپرست پمپاژخانه و امضای مدیر پروژه بیاید.
+  - گزارش‌ها مطابق کاغذ A4 و افقی (Landscape) و زیبا با کادر بندی مطابق برگهٔ A4 باشند؛ به‌جز فرم تعمیرات که قبلاً نهایی شده و همان قبلی می‌ماند.
+  - ساعت کارکرد موتورها در داشبورد ایراد دارد و با گزارش‌ها یکی نیست؛ بررسی و رفع.
+- تغییرات:
+  - امضاها: جدول امضای عمومی همهٔ گزارش‌ها سه‌ستونه شد: «امضای اپراتور» (با نام شیفت و اعضا زیر محل امضا) | «امضای سرپرست پمپاژخانه» | «امضای مدیر پروژه» — در برگ چاپ و PDF کانال (شامل مگر). امضاهای عملکردی تحویل شیفت و فرم تعمیرات بدون تغییر ماندند.
+  - A4 افقی: `@page` پیش‌فرض چاپ به A4 landscape تغییر کرد و برگ چاپ قاب (border) گرفت؛ CSS کانال هم A4 landscape با قاب دور سند شد. فرم درخواست تعمیرات همان A5 landscape قبلی ماند. PM از قبل افقی بود.
+  - ساعت کارکرد (علت اختلاف): داشبورد از لنگر اصلاح‌شده با شمارندهٔ HMI می‌خواند ولی گزارش روزانه/ماهانه فقط از روی لاگ وضعیت حساب می‌شد و اصلاح شمارنده را نمی‌دید. حالا مهاجرت `0012_motor_hours_delta.sql` ستون `hours_delta` به لاگ وضعیت اضافه می‌کند؛ هنگام ثبت/اصلاح شمارندهٔ HMI و ثبت سرویس، اختلاف نسبت به مقدار محاسباتی به‌صورت رویداد در لاگ ثبت می‌شود و در محاسبهٔ روزانه/ماهانه به همان روز اضافه می‌گردد تا جمع ماه با داشبورد یکی شود. رویدادهای اصلاح بین دو سیستم هم مثل بقیهٔ لاگ‌ها سینک می‌شوند.
+- وضعیت آزمون‌ها: typecheck/lint/build، تست‌های مرتبط و نصب تازه در حال اجرا. بستهٔ آپدیت 1.4.65 با همان آپدیتر تأییدشده. (توجه: برای یکی‌شدن کامل عددهای دو سیستم، هر دو باید روی همین نسخه باشند.)
+------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.64: امضای سرپرست پمپاژخانه و مدیر پروژه در همهٔ گزارش‌ها
 ------------------------------------------------------------------------------
 - درخواست کاربر: در همهٔ گزارش‌ها جای امضای اپراتور شیفت و نام‌هایشان حذف شود و فقط امضای سرپرست پمپاژخانه و امضای مدیر پروژه باشد.
 - تغییرات:
-  - برگ چاپ همهٔ گزارش‌ها (`src/app/report/[id]/page.tsx`): جدول امضای عمومی سه‌ستونه (اپراتور + نام شیفت و اعضا | سرپرست ایستگاه پمپاژ | مدیر پروژه) با جدول دو ستونهٔ «امضای سرپرست پمپاژخانه | امضای مدیر پروژه» جایگزین شد؛ شاخهٔ ویژهٔ مگر هم در همین جدول یکپارچه ادغام شد.
-  - PDF کانال (`src/lib/channel-report.ts`): تابع مشترک `signFooter` در همهٔ رندررها (روزانه، پیوست، ماهانه‌ها، کارکرد موتور، مگر و…) همین دو امضا را دارد.
+  - برگ چاپ همهٔ گزارش‌ها: جدول امضای عمومی سه‌ستونه (اپراتور + نام شیفت و اعضا | سرپرست ایستگاه پمپاژ | مدیر پروژه) با جدول دو ستونهٔ «امضای سرپرست پمپاژخانه | امضای مدیر پروژه» جایگزین شد.
+  - PDF کانال: تابع مشترک `signFooter` در همهٔ رندررها همین دو امضا را دارد.
   - امضاهای عملکردی خود فرم‌ها دست نخوردند: تحویل‌دهنده/تحویل‌گیرنده در گزارش تحویل شیفت و امضاهای درخواست‌کننده/تعمیرات/تحویل‌گیرنده در فرم درخواست تعمیرات.
-- وضعیت آزمون‌ها: typecheck/lint/build و تست‌های مرتبط در حال اجرا. بستهٔ آپدیت 1.4.64 با همان آپدیتر تأییدشده.
+- وضعیت آزمون‌ها: typecheck/lint/build و تست‌های مرتبط پاس. بستهٔ آپدیت 1.4.64 با همان آپدیتر تأییدشده.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.63: افزودن ستون مقاومت ۱۰ دقیقه به جدول‌های تست مگر
 ------------------------------------------------------------------------------
@@ -8588,7 +8601,7 @@ export const client = {
 
 export default db;
 
-── FILE: src/db/schema.ts  (519 خط) ──
+── FILE: src/db/schema.ts  (522 خط) ──
 
 import { sql } from "drizzle-orm";
 import {
@@ -8707,6 +8720,9 @@ export const motorStateLogs = pgTable("motor_state_logs", {
   toState: text("to_state").notNull(),
   at: text("at").notNull(),
   shiftKey: text("shift_key").notNull(),
+  // رویداد اصلاح لنگر ساعت کارکرد (ثبت/اصلاح شمارنده HMI): اختلاف ساعت نسبت به مقدار محاسباتی؛
+  // در گزارش روزانه/ماهانه به همان روز اضافه می‌شود تا با داشبورد یکی شود. در تغییر وضعیت عادی null است.
+  hoursDelta: doublePrecision("hours_delta"),
 });
 
 /** سرویس ماهانه موتور اصلی: ۲۴ قرائت ذغال (۸ برس × ۳ فاز) + ساعت HMI */
@@ -12639,7 +12655,7 @@ export async function buildState(input: { who: { key: string; label: string; rol
   for (const logRow of motorLogRows) {
     const instant = parseStoredInstant(logRow.at);
     if (instant === null) continue;
-    const entry: MotorHourLog = { tag: logRow.tag, fromState: logRow.fromState, toState: logRow.toState, at: logRow.at, instant };
+    const entry: MotorHourLog = { tag: logRow.tag, fromState: logRow.fromState, toState: logRow.toState, at: logRow.at, instant, hoursDelta: logRow.hoursDelta ?? null };
     const list = motorLogsByTag.get(logRow.tag);
     if (list) list.push(entry);
     else motorLogsByTag.set(logRow.tag, [entry]);
@@ -13328,7 +13344,7 @@ export async function buildMotorHoursPayload(month: string) {
   ]);
   const logs: MotorHourLog[] = logsRaw.flatMap((log) => {
     const instant = parseStoredInstant(log.at);
-    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant }];
+    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant, hoursDelta: log.hoursDelta ?? null }];
   });
   return computeMonthlyMotorHours({ month, logs, currentRows, nowMs: Date.now() });
 }
@@ -15624,7 +15640,7 @@ export async function sendBotText(opts: {
   await assertBotSuccess(res, opts.provider);
 }
 
-── FILE: src/lib/channel-report.ts  (282 خط) ──
+── FILE: src/lib/channel-report.ts  (283 خط) ──
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15692,10 +15708,10 @@ function readable(value: unknown): string {
 }
 
 const CHANNEL_REPORT_CSS = `
-@page{size:A4 portrait;margin:5mm 6mm}
+@page{size:A4 landscape;margin:5mm 6mm}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;padding:0;background:#fff;color:#10202e;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:9px;line-height:1.3}
-.doc{width:100%;max-width:none;margin:0 auto;padding:0}
+.doc{width:100%;max-width:none;margin:0 auto;padding:4mm;border:1.5px solid #0b2745}
 header.doc-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:5px;border-bottom:1.5px solid #0b2745;padding-bottom:3px;margin-bottom:3px;line-height:1.25}
 header.doc-head .org-col{display:grid;justify-items:start;gap:1px}
 header.doc-head .org-logo{height:28px;width:auto}
@@ -15737,7 +15753,7 @@ td.ltr{direction:ltr;font-variant-numeric:tabular-nums}
 .sign-table td{height:20px;vertical-align:bottom;font-size:8.5px}
 .doc-foot{margin-top:3px;padding-top:2px;border-top:1px solid #dbe5ef;font-size:7.8px;color:#64748b;text-align:center}
 @media print{
-  .doc{max-width:none;padding:0}
+  .doc{max-width:none;padding:4mm}
   .scroll{overflow:visible}
 }
 `;
@@ -15748,8 +15764,9 @@ function docLetterhead(reportNumber: string, reportDate: string, subject: string
   return `<header class="doc-head"><div class="org-col">${logoTag}<div class="org">شرکت سهامی آب منطقه‌ای اصفهان</div><div class="org-sub">سامانه پایش ایستگاه پمپاژ زیرزمینی</div></div><div class="center-col"><b>امور بهره برداری و نگهداری</b><div class="sub">طرح انتقال آب زاینده رود به کاشان</div><div class="tunnel">پمپاژخانه زیر زمینی - تونل گلاب</div></div><div class="meta-col"><div>شماره : <b>${escape(reportNumber)}</b></div><div>تاریخ : <b>${escape(reportDate)}</b></div></div></header><div class="letter-head"><div><b>به :</b> ${escape(recipient)}</div><div><b>موضوع :</b> ${escape(subject)}</div></div>`;
 }
 
-function signFooter(): string {
-  return `<table class="sign-table"><thead><tr><th style="width:50%">امضای سرپرست پمپاژخانه</th><th style="width:50%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td></td><td></td></tr></tbody></table>`;
+function signFooter(operators: string): string {
+  const [opShift, opMembers] = operators.includes(" — ") ? operators.split(" — ") : [operators || "—", ""];
+  return `<table class="sign-table"><thead><tr><th style="width:34%">امضای اپراتور</th><th style="width:33%">امضای سرپرست پمپاژخانه</th><th style="width:33%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td><b>${escape(opShift)}</b>${opMembers ? `<br>${escape(opMembers)}` : ""}</td><td></td><td></td></tr></tbody></table>`;
 }
 
 function renderRepairRequestReport(report: ChannelSnapshot): string {
@@ -15788,7 +15805,7 @@ function renderMeggerReport(report: ChannelSnapshot): string {
   }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>مقاومت ۱۰ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
   const guide = MEGGER_GUIDE_LINES.map((line) => `<li>${escape(line)}</li>`).join("");
   const humidity = numOrNull(data.humidity);
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>تاریخ تست:</b> ${escape(report.day)}</span><span><b>شیفت / اپراتورها:</b> ${escape(report.operators)}</span><span><b>دمای سیم‌پیچ هنگام تست:</b> ${temp === null ? "—" : `${escape(temp)} °C`}</span>${humidity === null ? "" : `<span><b>رطوبت محیط:</b> ${escape(humidity)}٪</span>`}<span><b>وضعیت رطوبت سیم‌پیچ:</b> ${escape(MOISTURE_FA[moisture])}</span><span><b>نتیجهٔ کلی:</b> ${escape(overall)}</span></div>${tableHtml("استاتور", data.testVoltage)}${tableHtml("رتور", data.testVoltageRotor)}${data.note ? `<div class="para-box"><b>توضیحات:</b> ${escape(data.note)}</div>` : ""}<h2>راهنمای ارزیابی مقاومت عایقی</h2><div class="para-box"><ul style="margin:0;padding-inline-start:14px">${guide}</ul></div>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>تاریخ تست:</b> ${escape(report.day)}</span><span><b>شیفت / اپراتورها:</b> ${escape(report.operators)}</span><span><b>دمای سیم‌پیچ هنگام تست:</b> ${temp === null ? "—" : `${escape(temp)} °C`}</span>${humidity === null ? "" : `<span><b>رطوبت محیط:</b> ${escape(humidity)}٪</span>`}<span><b>وضعیت رطوبت سیم‌پیچ:</b> ${escape(MOISTURE_FA[moisture])}</span><span><b>نتیجهٔ کلی:</b> ${escape(overall)}</span></div>${tableHtml("استاتور", data.testVoltage)}${tableHtml("رتور", data.testVoltageRotor)}${data.note ? `<div class="para-box"><b>توضیحات:</b> ${escape(data.note)}</div>` : ""}<h2>راهنمای ارزیابی مقاومت عایقی</h2><div class="para-box"><ul style="margin:0;padding-inline-start:14px">${guide}</ul></div>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderRecordReport(report: ChannelSnapshot): string {
@@ -15798,7 +15815,7 @@ function renderRecordReport(report: ChannelSnapshot): string {
     .filter(([key]) => !["id", "serviceId", "overhaulId"].includes(key))
     .map(([key, value]) => `<tr><th>${escape(fieldLabels[key] ?? key)}</th><td class="text-start">${escape(readable(value))}</td></tr>`)
     .join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span><span><b>انجام‌دهندگان:</b> ${escape(report.operators)}</span><span><b>زمان ثبت:</b> ${escape(report.createdAt)}</span></div><table><tbody>${rows}</tbody></table>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span><span><b>انجام‌دهندگان:</b> ${escape(report.operators)}</span><span><b>زمان ثبت:</b> ${escape(report.createdAt)}</span></div><table><tbody>${rows}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderMonthlyOperationsReport(report: ChannelSnapshot): string {
@@ -15809,7 +15826,7 @@ function renderMonthlyOperationsReport(report: ChannelSnapshot): string {
   const rows = pumps.map((p) => `<tr><td class="ltr">${escape(p.pumpTag)}</td><td class="ltr">${escape(p.motorTag)}</td><td class="ltr">${p.hours === null || p.hours === undefined ? "0h" : escape(formatMotorHoursCompact(Number(p.hours)))}</td><td>${p.complete ? "کامل" : `${escape(p.knownDays)} از ${escape(p.monthDays)} روز`}</td></tr>`).join("");
   const manual = [["کمپرسور ۱ (ساعت)", equipment.compressor1], ["کمپرسور ۲ (ساعت)", equipment.compressor2], ["دیزل سولهٔ تهویه (ساعت)", equipment.dieselVentilation], ["دیزل داخل تونل (ساعت)", equipment.dieselTunnel]]
     .map(([label, value]) => `<tr><th>${escape(label)}</th><td class="ltr">${escape(value === null || value === undefined ? "نامشخص" : value)}</td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>ثبت‌کننده:</b> ${escape(report.operators)}</span></div><h2>جمع ماهانهٔ کارکرد پمپ‌های اصلی (ساعت)</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>ساعت ماهانه</th><th>پوشش داده</th></tr></thead><tbody>${rows}</tbody></table><h2>دبی کل ماهانه</h2><div class="para-box"><b>${data.monthlyFlow === null || data.monthlyFlow === undefined ? "نامشخص — توتالی ثبت نشده" : `${escape(data.monthlyFlow)} m³`}</b></div><h2>اعداد ثبت‌شدهٔ دستی (ساعت)</h2><table><tbody>${manual}</tbody></table>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>ثبت‌کننده:</b> ${escape(report.operators)}</span></div><h2>جمع ماهانهٔ کارکرد پمپ‌های اصلی (ساعت)</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>ساعت ماهانه</th><th>پوشش داده</th></tr></thead><tbody>${rows}</tbody></table><h2>دبی کل ماهانه</h2><div class="para-box"><b>${data.monthlyFlow === null || data.monthlyFlow === undefined ? "نامشخص — توتالی ثبت نشده" : `${escape(data.monthlyFlow)} m³`}</b></div><h2>اعداد ثبت‌شدهٔ دستی (ساعت)</h2><table><tbody>${manual}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderMotorHoursReport(report: ChannelSnapshot): string {
@@ -15827,14 +15844,14 @@ function renderMotorHoursReport(report: ChannelSnapshot): string {
     return `<tr><td class="ltr">${escape(row.day)}</td>${cells}</tr>`;
   }).join("");
   const footerTotals = monthly.map((m) => `<td class="ltr"><b>${escape(formatMotorHoursCompact(Number(m.hours ?? 0)))}</b></td>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}</tbody></table><h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}</tr></thead><tbody>${dailyRows}<tr><th>جمع ماه هر موتور</th>${footerTotals}</tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.month)}</span><span><b>تهیه‌کننده:</b> ${escape(report.operators)}</span></div><h2>توتال کارکرد ماهانهٔ هر موتور</h2><table><thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه</th><th>بازهٔ محاسبه</th></tr></thead><tbody>${summaryRows}</tbody></table><h2>کارکرد روزانهٔ هر موتور از یکم تا آخر ماه</h2><div class="scroll"><table><thead><tr><th>تاریخ</th>${headers}</tr></thead><tbody>${dailyRows}<tr><th>جمع ماه هر موتور</th>${footerTotals}</tr></tbody></table></div><p class="note">* کارکرد روز جاری تا لحظهٔ تهیهٔ گزارش محاسبه شده است.</p>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderMonthlyTotalsReport(report: ChannelSnapshot): string {
   const data = obj(report.payload);
   const letterNo = formatReportNumber(report.id, report.day);
   const rows = list(data.rows).map(obj).map((r) => `<tr><td class="ltr">${escape(r.d)}</td><td class="ltr">${escape(r.day)}</td><td class="ltr"><b>${r.value === null || r.value === undefined ? "—" : escape(Number(r.value).toLocaleString("en-US"))}</b></td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.monthLabel)}</span><span><b>ثبت‌شده:</b> ${escape(data.count)} از ${escape(data.days)} روز</span><span><b>جمع کل:</b> ${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</span></div><table><thead><tr><th>روز</th><th>تاریخ</th><th>مقدار توتال دبی (m³)</th></tr></thead><tbody>${rows}<tr><th colspan="2">جمع کل ${escape(data.monthLabel)}</th><td class="ltr"><b>${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</b></td></tr></tbody></table>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>ماه:</b> ${escape(data.monthLabel)}</span><span><b>ثبت‌شده:</b> ${escape(data.count)} از ${escape(data.days)} روز</span><span><b>جمع کل:</b> ${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</span></div><table><thead><tr><th>روز</th><th>تاریخ</th><th>مقدار توتال دبی (m³)</th></tr></thead><tbody>${rows}<tr><th colspan="2">جمع کل ${escape(data.monthLabel)}</th><td class="ltr"><b>${escape(Number(data.sum ?? 0).toLocaleString("en-US"))} m³</b></td></tr></tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderRegistryReport(report: ChannelSnapshot): string {
@@ -15842,7 +15859,7 @@ function renderRegistryReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const items = list(data.items).map(obj);
   const rows = items.map((e) => `<tr><td class="ltr">${escape(e.tag)}</td><td class="text-start">${escape(e.name)}</td><td>${escape(e.category)}</td><td>${escape(e.spec)}</td><td>${escape(e.statusFa)}</td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>دامنه:</b> ${escape(data.scope)}</span><span><b>تعداد تجهیزات:</b> ${escape(items.length)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span></div><table><thead><tr><th>تگ</th><th>نام تجهیز</th><th>دسته</th><th>مشخصات</th><th>وضعیت</th></tr></thead><tbody>${rows || '<tr><td colspan="5">—</td></tr>'}</tbody></table>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>دامنه:</b> ${escape(data.scope)}</span><span><b>تعداد تجهیزات:</b> ${escape(items.length)}</span><span><b>تاریخ:</b> ${escape(report.day)}</span></div><table><thead><tr><th>تگ</th><th>نام تجهیز</th><th>دسته</th><th>مشخصات</th><th>وضعیت</th></tr></thead><tbody>${rows || '<tr><td colspan="5">—</td></tr>'}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 function renderTrendReport(report: ChannelSnapshot): string {
@@ -15851,7 +15868,7 @@ function renderTrendReport(report: ChannelSnapshot): string {
   const letterNo = formatReportNumber(report.id, report.day);
   const points = list(data.points).slice(0, 200).map(obj);
   const rows = points.map((p) => `<tr><td class="ltr">${escape(p.day || p.x)}</td><td>${escape(p.slotLabel ?? p.x)}</td><td class="ltr"><b>${escape(p.y)}</b></td><td>${escape(p.shift)}</td></tr>`).join("");
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>بازه:</b> ${escape(data.from)} تا ${escape(data.to)}</span><span><b>میانگین:</b> ${escape(stats.avg)}</span><span><b>کمینه/بیشینه:</b> ${escape(stats.min)} / ${escape(stats.max)}</span></div><table><thead><tr><th>تاریخ</th><th>بازه / تجهیز</th><th>مقدار (${escape(data.unit)})</th><th>شیفت / توضیح</th></tr></thead><tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody></table>${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${docLetterhead(letterNo, faDigits(report.day), pump(report.title))}<h1 class="doc-title">${escape(pump(report.title))}</h1><div class="meta-bar"><span><b>شماره گزارش:</b> ${escape(letterNo)}</span><span><b>بازه:</b> ${escape(data.from)} تا ${escape(data.to)}</span><span><b>میانگین:</b> ${escape(stats.avg)}</span><span><b>کمینه/بیشینه:</b> ${escape(stats.min)} / ${escape(stats.max)}</span></div><table><thead><tr><th>تاریخ</th><th>بازه / تجهیز</th><th>مقدار (${escape(data.unit)})</th><th>شیفت / توضیح</th></tr></thead><tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody></table>${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 export function renderChannelReport(report: ChannelSnapshot): string {
@@ -15905,7 +15922,7 @@ export function renderChannelReport(report: ChannelSnapshot): string {
   const manualSection = `<h2>گزارش دستی اپراتور</h2><div class="para-box"><b>شرح عملیات انجام‌شده:</b>\n${escape(reportLines(note.operations))}</div>${legacyFailures}`;
   const auxiliarySection = `<h2>تجهیزات جانبی</h2><div class="scroll"><table><thead><tr><th>تگ</th><th>نام</th><th>دسته</th><th>وضعیت</th><th>توضیح</th></tr></thead><tbody>${equipmentRows || '<tr><td colspan="5">—</td></tr>'}</tbody></table></div><h2>گزارش‌های سرویس</h2><div class="scroll"><table><thead><tr><th>تگ</th><th>شرح</th><th>اپراتور</th><th>زمان</th></tr></thead><tbody>${services || '<tr><td colspan="4">—</td></tr>'}</tbody></table></div>`;
   const isDaily = report.kind === "daily";
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${header}<h1 class="doc-title">${escape(report.title)}</h1>${meta}${d.empty === true ? '<p class="warn-note">گزارشی ثبت نگردیده — داده‌ای برای این تاریخ وارد نشده است</p>' : ""}${processSection}${legacyReadingsSection}${motorSection}${inspection}${manualSection}${isDaily ? "" : auxiliarySection}${signFooter()}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"><title>${escape(report.title)}</title><style>${CHANNEL_REPORT_CSS}</style></head><body><main class="doc">${header}<h1 class="doc-title">${escape(report.title)}</h1>${meta}${d.empty === true ? '<p class="warn-note">گزارشی ثبت نگردیده — داده‌ای برای این تاریخ وارد نشده است</p>' : ""}${processSection}${legacyReadingsSection}${motorSection}${inspection}${manualSection}${isDaily ? "" : auxiliarySection}${signFooter(report.operators)}<footer class="doc-foot">تولیدشده از سامانه پایش ایستگاه پمپاژ زیرزمینی</footer></main></body></html>`;
 }
 
 ── FILE: src/lib/zip.ts  (108 خط) ──
@@ -16405,7 +16422,7 @@ export async function DELETE(request: Request) {
   }
 }
 
-── FILE: src/app/api/actions/route.ts  (1688 خط) ──
+── FILE: src/app/api/actions/route.ts  (1692 خط) ──
 
 import { randomUUID } from "node:crypto";
 import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -16501,7 +16518,7 @@ async function loadMotorLogs(d: Db, tag: string): Promise<MotorHourLog[]> {
   const rows = await d.select().from(motorStateLogs).where(eq(motorStateLogs.tag, tag)).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id));
   return rows.flatMap((row) => {
     const instant = parseStoredInstant(row.at);
-    return instant === null ? [] : [{ tag: row.tag, fromState: row.fromState, toState: row.toState, at: row.at, instant }];
+    return instant === null ? [] : [{ tag: row.tag, fromState: row.fromState, toState: row.toState, at: row.at, instant, hoursDelta: row.hoursDelta ?? null }];
   });
 }
 
@@ -16894,6 +16911,8 @@ async function handlePost(request: Request) {
           const anchor = resolveMotorAnchor(row);
           const onTimeBaseHours = anchor.baseAtMs === null ? 0 : motorOnTimeMs(motorLogs, anchor.baseAtMs, now.getTime(), anchor.baseState) / 3_600_000;
           await d.update(motors).set({ totalHours: hours, hoursBase: hours - onTimeBaseHours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
+          const delta = Math.round((hours - currentHours) * 100) / 100;
+          if (delta !== 0) await d.insert(motorStateLogs).values({ tag, fromState: row.state, toState: row.state, at: jalaliNow(now), shiftKey, hoursDelta: delta });
           await logActivity(shiftKey, hours < currentHours ? "اصلاح شمارنده HMI (ادمین)" : "ثبت شمارنده HMI", `${tag}: ${currentHours} ← ${hours} ${str(p.reason)}`, d);
         });
         return Response.json({ ok: true });
@@ -16925,6 +16944,8 @@ async function handlePost(request: Request) {
           const anchor = resolveMotorAnchor(row);
           const hoursBase = totalHours > currentHours ? anchor.hoursBase + (totalHours - currentHours) : anchor.hoursBase;
           await d.update(motors).set({ totalHours, hoursBase, lastServiceHours: hours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
+          const serviceDelta = Math.round((totalHours - currentHours) * 100) / 100;
+          if (serviceDelta !== 0) await d.insert(motorStateLogs).values({ tag, fromState: row.state, toState: row.state, at: jalaliNow(now), shiftKey: recShift.shiftKey, hoursDelta: serviceDelta });
           await d.insert(equipmentReports).values({ tag, kind: "motor_service", reason: `سرویس ماهانه — ساعت ${hours}${note ? ` — ${note}` : ""}`, operator: workers || recShift.shift.label, shiftKey: recShift.shiftKey, at: jalaliNow(now) });
           await d.update(equipment).set({ description: `سرویس ماهانه انجام شد (ساعت ${hours})${note ? ` — ${note}` : ""}`, descriptionAt: jalaliNow(now), descriptionBy: workers || recShift.shift.label, updatedAt: jalaliNow(now) }).where(eq(equipment.tag, tag));
           const latest = await latestMotorRecords(tag, d);
@@ -19572,7 +19593,7 @@ export default function NotFound() {
   );
 }
 
-── FILE: src/app/report/[id]/page.tsx  (533 خط) ──
+── FILE: src/app/report/[id]/page.tsx  (534 خط) ──
 
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -19611,6 +19632,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (row.kind === "repair_request") {
     return <main className="report-page"><PrintBar title={`${reportText(row.title)} — شماره ${letterNumber}`} reportId={row.id} /><RepairRequestForm row={row} d={d} letterNumber={letterNumber} /></main>;
   }
+  const [opShift, opMembers] = row.operators.includes(" — ") ? row.operators.split(" — ") : [row.operators || row.shiftKey, ""];
   const letterSubject = reportText(REPORT_KINDS[row.kind] ?? row.title);
 
   return (
@@ -19650,8 +19672,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         {row.kind === "assistant_manual" && <Simple rows={[["تجهیز مرتبط", v(d.equipmentTag)], ["خلاصه", v(d.summary)], ["شرح", v(d.details)]]} />}
 
         <table className="sign-table">
-          <thead><tr><th style={{ width: "50%" }}>امضای سرپرست پمپاژخانه</th><th style={{ width: "50%" }}>امضای مدیر پروژه</th></tr></thead>
-          <tbody><tr><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
+          <thead><tr><th style={{ width: "34%" }}>امضای اپراتور</th><th style={{ width: "33%" }}>امضای سرپرست پمپاژخانه</th><th style={{ width: "33%" }}>امضای مدیر پروژه</th></tr></thead>
+          <tbody><tr><td><div className="signature-space"></div><div style={{ fontWeight: 700 }}>{opShift}</div><div>{opMembers}</div></td><td><div className="signature-space"></div></td><td><div className="signature-space"></div></td></tr></tbody>
         </table>
         <div className="print-foot">{ORG_NAME} — {APP_NAME} — تولیدشده توسط {row.operators}</div>
       </article>
@@ -20189,7 +20211,7 @@ export default async function TotalsPage({ searchParams }: { searchParams: Promi
   );
 }
 
-── FILE: src/app/globals.css  (2731 خط) ──
+── FILE: src/app/globals.css  (2736 خط) ──
 
 @import "tailwindcss";
 
@@ -22279,7 +22301,7 @@ textarea.input {
 }
 
 .print-sheet {
-  width: min(860px, 100%);
+  width: min(1150px, 100%);
   margin: 0 auto;
   background: #fff;
   color: #10202e;
@@ -22685,8 +22707,13 @@ textarea.input {
     -webkit-print-color-adjust: exact;
   }
   @page {
-    size: A4;
+    size: A4 landscape;
     margin: 5mm 6mm;
+  }
+  .print-sheet {
+    border: 1.5px solid #0b2745;
+    padding: 3mm 4mm;
+    box-shadow: none;
   }
 }
 
@@ -39103,7 +39130,7 @@ export async function GET(request: Request) {
   ]);
   const logs: MotorHourLog[] = logsRaw.flatMap((log) => {
     const instant = parseStoredInstant(log.at);
-    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant }];
+    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant, hoursDelta: log.hoursDelta ?? null }];
   });
   const payload = computeMonthlyMotorHours({ month: supplied, logs, currentRows, nowMs: Date.now() });
   return Response.json(payload, { headers: { "cache-control": "no-store" } });
@@ -44198,7 +44225,7 @@ export function computeTrendSlope(values: number[]): {
   };
 }
 
-── FILE: src/lib/motor-hours.ts  (271 خط) ──
+── FILE: src/lib/motor-hours.ts  (274 خط) ──
 
 import { MOTORS } from "./domain.ts";
 import { addDaysToDay, isValidJalaliDay, parseStoredInstant } from "./jalali.ts";
@@ -44209,6 +44236,8 @@ export type MotorHourLog = {
   toState: string;
   at: string;
   instant: number;
+  /** اختلاف اصلاح شمارندهٔ HMI نسبت به مقدار محاسباتی (ساعت)؛ روی روزِ رویداد اعمال می‌شود. */
+  hoursDelta?: number | null;
 };
 
 export type MotorHourCurrent = {
@@ -44344,6 +44373,7 @@ function computeMotorDays(
       segmentStart = eventAt;
       state = event.toState;
       logIndex += 1;
+      if (event.hoursDelta) runningMs += event.hoursDelta * 3_600_000;
     }
     if (state === "on" && end > segmentStart) {
       runningMs += end - segmentStart;
@@ -49078,3 +49108,7 @@ ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "rotor_w10_unit" text NOT NU
 ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "pi_rotor_v" double precision;
 --> statement-breakpoint
 ALTER TABLE "megger_tests" ADD COLUMN IF NOT EXISTS "pi_rotor_w" double precision;
+
+── FILE: drizzle/0012_motor_hours_delta.sql  (2 خط) ──
+
+ALTER TABLE "motor_state_logs" ADD COLUMN IF NOT EXISTS "hours_delta" double precision;

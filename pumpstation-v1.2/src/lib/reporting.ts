@@ -459,7 +459,7 @@ export async function buildMotorHoursPayload(month: string) {
   ]);
   const logs: MotorHourLog[] = logsRaw.flatMap((log) => {
     const instant = parseStoredInstant(log.at);
-    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant }];
+    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant, hoursDelta: log.hoursDelta ?? null }];
   });
   return computeMonthlyMotorHours({ month, logs, currentRows, nowMs: Date.now() });
 }

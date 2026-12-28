@@ -92,7 +92,7 @@ async function loadMotorLogs(d: Db, tag: string): Promise<MotorHourLog[]> {
   const rows = await d.select().from(motorStateLogs).where(eq(motorStateLogs.tag, tag)).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id));
   return rows.flatMap((row) => {
     const instant = parseStoredInstant(row.at);
-    return instant === null ? [] : [{ tag: row.tag, fromState: row.fromState, toState: row.toState, at: row.at, instant }];
+    return instant === null ? [] : [{ tag: row.tag, fromState: row.fromState, toState: row.toState, at: row.at, instant, hoursDelta: row.hoursDelta ?? null }];
   });
 }
 
@@ -485,6 +485,8 @@ async function handlePost(request: Request) {
           const anchor = resolveMotorAnchor(row);
           const onTimeBaseHours = anchor.baseAtMs === null ? 0 : motorOnTimeMs(motorLogs, anchor.baseAtMs, now.getTime(), anchor.baseState) / 3_600_000;
           await d.update(motors).set({ totalHours: hours, hoursBase: hours - onTimeBaseHours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
+          const delta = Math.round((hours - currentHours) * 100) / 100;
+          if (delta !== 0) await d.insert(motorStateLogs).values({ tag, fromState: row.state, toState: row.state, at: jalaliNow(now), shiftKey, hoursDelta: delta });
           await logActivity(shiftKey, hours < currentHours ? "اصلاح شمارنده HMI (ادمین)" : "ثبت شمارنده HMI", `${tag}: ${currentHours} ← ${hours} ${str(p.reason)}`, d);
         });
         return Response.json({ ok: true });
@@ -516,6 +518,8 @@ async function handlePost(request: Request) {
           const anchor = resolveMotorAnchor(row);
           const hoursBase = totalHours > currentHours ? anchor.hoursBase + (totalHours - currentHours) : anchor.hoursBase;
           await d.update(motors).set({ totalHours, hoursBase, lastServiceHours: hours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
+          const serviceDelta = Math.round((totalHours - currentHours) * 100) / 100;
+          if (serviceDelta !== 0) await d.insert(motorStateLogs).values({ tag, fromState: row.state, toState: row.state, at: jalaliNow(now), shiftKey: recShift.shiftKey, hoursDelta: serviceDelta });
           await d.insert(equipmentReports).values({ tag, kind: "motor_service", reason: `سرویس ماهانه — ساعت ${hours}${note ? ` — ${note}` : ""}`, operator: workers || recShift.shift.label, shiftKey: recShift.shiftKey, at: jalaliNow(now) });
           await d.update(equipment).set({ description: `سرویس ماهانه انجام شد (ساعت ${hours})${note ? ` — ${note}` : ""}`, descriptionAt: jalaliNow(now), descriptionBy: workers || recShift.shift.label, updatedAt: jalaliNow(now) }).where(eq(equipment.tag, tag));
           const latest = await latestMotorRecords(tag, d);

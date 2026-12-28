@@ -2086,7 +2086,7 @@ textarea.input {
 }
 
 .print-sheet {
-  width: min(860px, 100%);
+  width: min(1150px, 100%);
   margin: 0 auto;
   background: #fff;
   color: #10202e;
@@ -2492,8 +2492,13 @@ textarea.input {
     -webkit-print-color-adjust: exact;
   }
   @page {
-    size: A4;
+    size: A4 landscape;
     margin: 5mm 6mm;
+  }
+  .print-sheet {
+    border: 1.5px solid #0b2745;
+    padding: 3mm 4mm;
+    box-shadow: none;
   }
 }
 

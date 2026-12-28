@@ -7,6 +7,8 @@ export type MotorHourLog = {
   toState: string;
   at: string;
   instant: number;
+  /** اختلاف اصلاح شمارندهٔ HMI نسبت به مقدار محاسباتی (ساعت)؛ روی روزِ رویداد اعمال می‌شود. */
+  hoursDelta?: number | null;
 };
 
 export type MotorHourCurrent = {
@@ -142,6 +144,7 @@ function computeMotorDays(
       segmentStart = eventAt;
       state = event.toState;
       logIndex += 1;
+      if (event.hoursDelta) runningMs += event.hoursDelta * 3_600_000;
     }
     if (state === "on" && end > segmentStart) {
       runningMs += end - segmentStart;

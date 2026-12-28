@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   ]);
   const logs: MotorHourLog[] = logsRaw.flatMap((log) => {
     const instant = parseStoredInstant(log.at);
-    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant }];
+    return instant === null ? [] : [{ tag: log.tag, fromState: log.fromState, toState: log.toState, at: log.at, instant, hoursDelta: log.hoursDelta ?? null }];
   });
   const payload = computeMonthlyMotorHours({ month: supplied, logs, currentRows, nowMs: Date.now() });
   return Response.json(payload, { headers: { "cache-control": "no-store" } });
