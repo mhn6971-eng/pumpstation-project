@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.62   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 8844812
-تاریخ تولید: 2026-12-28   |   286 فایل   |   48,174 خط
+نسخهٔ برنامه: 1.4.63   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 9dd7d42
+تاریخ تولید: 2026-12-28   |   286 فایل   |   48,185 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   318 خط
+     CHANGES-LOG-FA.txt                                   327 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -120,7 +120,7 @@
      src/app/error.tsx                                    26 خط
      src/app/loading.tsx                                  11 خط
      src/app/not-found.tsx                                14 خط
-     src/app/report/[id]/page.tsx                         539 خط
+     src/app/report/[id]/page.tsx                         541 خط
      src/app/totals/page.tsx                              80 خط
      src/app/globals.css                                  2731 خط
      src/proxy.ts                                         157 خط
@@ -379,7 +379,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.62",
+  "version": "1.4.63",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -391,13 +391,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.62",
+  "version": "1.4.63",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.62",
+      "version": "1.4.63",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7562,7 +7562,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (318 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (327 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7577,6 +7577,15 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.63: افزودن ستون مقاومت ۱۰ دقیقه به جدول‌های تست مگر
+------------------------------------------------------------------------------
+- درخواست کاربر: «۱۰ دقیقه رو به تایم‌های جدول اضافه کن» — خوانش ۱۰ دقیقه در کنار ۳۰ ثانیه و ۱ دقیقه در همهٔ جدول‌های مگر باشد.
+- تغییرات:
+  - برگ چاپ (`src/app/report/[id]/page.tsx`) و PDF کانال (`src/lib/channel-report.ts`): ستون «مقاومت ۱۰ دقیقه» بین ۱ دقیقه و DAR اضافه شد تا هر سه زمان تست کنار هم دیده شوند (مقدار خالی «—»).
+  - خلاصهٔ «آخرین تست مگر» در گزارش سرویس موتور: ردیف‌های مقاومت ۱۰ دقیقهٔ استاتور و رتور اضافه شدند.
+  - فرم ورود از قبل ستون ۱۰ دقیقه و PI خودکار داشت (نسخهٔ 1.4.62) و بدون تغییر ماند.
+- وضعیت آزمون‌ها: typecheck/lint/build، تست‌های مرتبط و نصب تازه در حال اجرا. بستهٔ آپدیت 1.4.63 با همان آپدیتر تأییدشده.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.62: PI خودکار در تست مگر (از مقاومت ۱۰ دقیقه) و حذف توتال روزانه از گزارش کارکرد موتورها
 ------------------------------------------------------------------------------
@@ -15765,10 +15774,10 @@ function renderMeggerReport(report: ChannelSnapshot): string {
   ].map((w) => ({ ...w, a: assessWinding({ r30: numOrNull(w.r30), r30Unit: w.u30, r60: numOrNull(w.r60), r60Unit: w.u60, r10: numOrNull(w.r10), r10Unit: w.u10, dar: numOrNull(w.dar), pi: numOrNull(w.pi) as number | null }, temp) }));
   const moisture = worstMoisture(windings.map((w) => w.a));
   const overall = windings.some((w) => w.a.result === "مردود") ? "مردود" : windings.some((w) => w.a.result === "مرزی") ? "مرزی" : windings.every((w) => w.a.result === "نامشخص") ? "نامشخص" : "قابل قبول";
-  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${w.a.pi === null ? "—" : escape(w.a.pi)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
+  const rowHtml = (w: (typeof windings)[number]) => `<tr><td class="ltr"><b>${escape(w.title)}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r30), w.u30))}</td><td class="ltr"><b>${escape(formatReading(numOrNull(w.r60), w.u60))}</b></td><td class="ltr">${escape(formatReading(numOrNull(w.r10), w.u10))}</td><td class="ltr">${w.a.dar === null ? "—" : escape(w.a.dar)}</td><td class="ltr">${w.a.pi === null ? "—" : escape(w.a.pi)}</td><td class="ltr">${numOrNull(w.cap) === null ? "—" : escape(numOrNull(w.cap))}</td><td>${escape(w.a.result)}</td></tr>`;
   const tableHtml = (group: string, voltage: unknown) => `<h2>برگهٔ تست مقاومت عایقی (مگر) — ${escape(group)}${
     numOrNull(voltage) !== null ? ` <span class="ltr">(${escape(numOrNull(voltage))} VDC)</span>` : ""
-  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
+  }</h2><table class="checklist"><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>مقاومت ۱۰ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead><tbody>${windings.filter((w) => w.group === group).map(rowHtml).join("")}</tbody></table>`;
   const guide = MEGGER_GUIDE_LINES.map((line) => `<li>${escape(line)}</li>`).join("");
   const signs = `<table class="sign-table"><thead><tr><th style="width:50%">امضای سرپرست پمپاژخانه</th><th style="width:50%">امضای مدیر پروژه</th></tr></thead><tbody><tr><td></td><td></td></tr></tbody></table>`;
   const humidity = numOrNull(data.humidity);
@@ -19556,7 +19565,7 @@ export default function NotFound() {
   );
 }
 
-── FILE: src/app/report/[id]/page.tsx  (539 خط) ──
+── FILE: src/app/report/[id]/page.tsx  (541 خط) ──
 
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -19854,10 +19863,12 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
     ["تاریخ آخرین تست مگر", v(megger.day)],
     ["استاتور U1/V1/W1 (۱ دقیقه)", `${fmt(megger.statorU, megger.statorU60Unit ?? megger.unit)} / ${fmt(megger.statorV, megger.statorV60Unit ?? megger.unit)} / ${fmt(megger.statorW, megger.statorW60Unit ?? megger.unit)}`],
     ["استاتور U1/V1/W1 (۳۰ ثانیه)", `${fmt(megger.statorU30, megger.statorU30Unit)} / ${fmt(megger.statorV30, megger.statorV30Unit)} / ${fmt(megger.statorW30, megger.statorW30Unit)}`],
+    ["استاتور U1/V1/W1 (۱۰ دقیقه)", `${fmt(megger.statorU10, megger.statorU10Unit)} / ${fmt(megger.statorV10, megger.statorV10Unit)} / ${fmt(megger.statorW10, megger.statorW10Unit)}`],
     ["DAR استاتور U1/V1/W1", `${darOf(windings[0], assessed[0])} / ${darOf(windings[1], assessed[1])} / ${darOf(windings[2], assessed[2])}`],
     ["PI استاتور U1/V1/W1 (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[0].pi ?? "—"} / ${assessed[1].pi ?? "—"} / ${assessed[2].pi ?? "—"}`],
     ["رتور U/V/W (۱ دقیقه)", `${fmt(megger.rotorU, megger.rotorU60Unit ?? megger.unit)} / ${fmt(megger.rotorV, megger.rotorV60Unit ?? megger.unit)} / ${fmt(megger.rotorW, megger.rotorW60Unit ?? megger.unit)}`],
     ["رتور U/V/W (۳۰ ثانیه)", `${fmt(megger.rotorU30, megger.rotorU30Unit)} / ${fmt(megger.rotorV30, megger.rotorV30Unit)} / ${fmt(megger.rotorW30, megger.rotorW30Unit)}`],
+    ["رتور U/V/W (۱۰ دقیقه)", `${fmt(megger.rotorU10, megger.rotorU10Unit)} / ${fmt(megger.rotorV10, megger.rotorV10Unit)} / ${fmt(megger.rotorW10, megger.rotorW10Unit)}`],
     ["DAR رتور U/V/W", `${darOf(windings[3], assessed[3])} / ${darOf(windings[4], assessed[4])} / ${darOf(windings[5], assessed[5])}`],
     ["PI رتور U/V/W (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[3].pi ?? "—"} / ${assessed[4].pi ?? "—"} / ${assessed[5].pi ?? "—"}`],
     ["ظرفیت خازنی استاتور (nF)", `${v(megger.statorUCapNf)} / ${v(megger.statorVCapNf)} / ${v(megger.statorWCapNf)}`],
@@ -19887,8 +19898,8 @@ function Megger({ d }: { d: Any }) {
     const volt = numOrNull(voltage);
     return (<>
       <h2>برگهٔ تست مقاومت عایقی (مگر) — {group}{volt !== null ? <span className="ltr"> ({volt} VDC)</span> : null}</h2>
-      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
-        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{w.a.pi === null ? "—" : w.a.pi}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>مقاومت ۱۰ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{formatReading(numOrNull(w.r10), w.u10)}</td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{w.a.pi === null ? "—" : w.a.pi}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
     </>);
   };
   return (

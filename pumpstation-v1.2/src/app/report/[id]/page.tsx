@@ -294,10 +294,12 @@ function MotorMeggerSummary({ megger }: { megger: Any }) {
     ["تاریخ آخرین تست مگر", v(megger.day)],
     ["استاتور U1/V1/W1 (۱ دقیقه)", `${fmt(megger.statorU, megger.statorU60Unit ?? megger.unit)} / ${fmt(megger.statorV, megger.statorV60Unit ?? megger.unit)} / ${fmt(megger.statorW, megger.statorW60Unit ?? megger.unit)}`],
     ["استاتور U1/V1/W1 (۳۰ ثانیه)", `${fmt(megger.statorU30, megger.statorU30Unit)} / ${fmt(megger.statorV30, megger.statorV30Unit)} / ${fmt(megger.statorW30, megger.statorW30Unit)}`],
+    ["استاتور U1/V1/W1 (۱۰ دقیقه)", `${fmt(megger.statorU10, megger.statorU10Unit)} / ${fmt(megger.statorV10, megger.statorV10Unit)} / ${fmt(megger.statorW10, megger.statorW10Unit)}`],
     ["DAR استاتور U1/V1/W1", `${darOf(windings[0], assessed[0])} / ${darOf(windings[1], assessed[1])} / ${darOf(windings[2], assessed[2])}`],
     ["PI استاتور U1/V1/W1 (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[0].pi ?? "—"} / ${assessed[1].pi ?? "—"} / ${assessed[2].pi ?? "—"}`],
     ["رتور U/V/W (۱ دقیقه)", `${fmt(megger.rotorU, megger.rotorU60Unit ?? megger.unit)} / ${fmt(megger.rotorV, megger.rotorV60Unit ?? megger.unit)} / ${fmt(megger.rotorW, megger.rotorW60Unit ?? megger.unit)}`],
     ["رتور U/V/W (۳۰ ثانیه)", `${fmt(megger.rotorU30, megger.rotorU30Unit)} / ${fmt(megger.rotorV30, megger.rotorV30Unit)} / ${fmt(megger.rotorW30, megger.rotorW30Unit)}`],
+    ["رتور U/V/W (۱۰ دقیقه)", `${fmt(megger.rotorU10, megger.rotorU10Unit)} / ${fmt(megger.rotorV10, megger.rotorV10Unit)} / ${fmt(megger.rotorW10, megger.rotorW10Unit)}`],
     ["DAR رتور U/V/W", `${darOf(windings[3], assessed[3])} / ${darOf(windings[4], assessed[4])} / ${darOf(windings[5], assessed[5])}`],
     ["PI رتور U/V/W (خودکار از تست ۱۰ دقیقه‌ای)", `${assessed[3].pi ?? "—"} / ${assessed[4].pi ?? "—"} / ${assessed[5].pi ?? "—"}`],
     ["ظرفیت خازنی استاتور (nF)", `${v(megger.statorUCapNf)} / ${v(megger.statorVCapNf)} / ${v(megger.statorWCapNf)}`],
@@ -327,8 +329,8 @@ function Megger({ d }: { d: Any }) {
     const volt = numOrNull(voltage);
     return (<>
       <h2>برگهٔ تست مقاومت عایقی (مگر) — {group}{volt !== null ? <span className="ltr"> ({volt} VDC)</span> : null}</h2>
-      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
-        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{w.a.pi === null ? "—" : w.a.pi}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>سیم‌پیچ</th><th>مقاومت ۳۰ ثانیه</th><th>مقاومت ۱ دقیقه</th><th>مقاومت ۱۰ دقیقه</th><th>DAR</th><th>PI</th><th>ظرفیت خازنی سیم‌پیچ (nF)</th><th>نتیجهٔ سیم‌پیچ</th></tr></thead>
+        <tbody>{rows.map((w) => <tr key={w.title}><td className="ltr"><b>{w.title}</b></td><td className="ltr center">{formatReading(numOrNull(w.r30), w.u30)}</td><td className="ltr center"><b>{formatReading(numOrNull(w.r60), w.u60)}</b></td><td className="ltr center">{formatReading(numOrNull(w.r10), w.u10)}</td><td className="ltr center">{w.a.dar === null ? "—" : w.a.dar}</td><td className="ltr center">{w.a.pi === null ? "—" : w.a.pi}</td><td className="ltr center">{v(w.cap)}</td><td className="center">{w.a.result}</td></tr>)}</tbody></table>
     </>);
   };
   return (
