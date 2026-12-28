@@ -22,7 +22,7 @@ import { addDaysToDay, INTERVALS, LEGACY_INTERVALS, PERSIAN_MONTHS, jalaliNow, m
 import { persistReportFolder } from "@/lib/report-files";
 import { MOTORS, MOTOR_PARAMS, PROCESS_PARAMS, STATUS_FA } from "@/lib/domain";
 import { parseManualReport } from "@/lib/manual-report";
-import { computeMonthlyMotorHours, type MotorHourLog } from "@/lib/motor-hours";
+import { computeMonthlyMotorHours, motorLifetimeHours, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
 import { motorStateAtDayEnd } from "@/lib/motor-history";
 import { sampleTrendPoints } from "@/lib/trend-sampling";
 import { mergeOperatorAndWinccTrendPoints, type WinccHourlyDayMap, type WinccHourlyEntry } from "@/lib/wincc-hourly";
@@ -169,7 +169,8 @@ export async function buildOperationalPayload(kind: "daily" | "aux", day: string
 
 export async function buildShiftHandoverPayload(day: string, shift: ShiftLike) {
   const base = await buildOperationalPayload("daily", day, shift);
-  const [motorRows, openAlertRows, todayAlertRows, chatRow] = await Promise.all([
+  const [motorLogRows, motorRows, openAlertRows, todayAlertRows, chatRow] = await Promise.all([
+    db.select().from(motorStateLogs).where(inArray(motorStateLogs.tag, MOTORS.map((motor) => motor.tag))).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
     db.select().from(motors),
     db.select().from(alerts).where(eq(alerts.resolvedAt, "")).orderBy(desc(alerts.id)).limit(40),
     db.select().from(alerts).where(eq(alerts.day, day)).orderBy(desc(alerts.id)).limit(40),
@@ -186,15 +187,26 @@ export async function buildShiftHandoverPayload(day: string, shift: ShiftLike) {
       at: String(m.at ?? ""),
     };
   });
+  const handoverLogsByTag = new Map<string, MotorHourLog[]>();
+  for (const logRow of motorLogRows) {
+    const instant = parseStoredInstant(logRow.at);
+    if (instant === null) continue;
+    const entry: MotorHourLog = { tag: logRow.tag, fromState: logRow.fromState, toState: logRow.toState, at: logRow.at, instant };
+    const list = handoverLogsByTag.get(logRow.tag);
+    if (list) list.push(entry);
+    else handoverLogsByTag.set(logRow.tag, [entry]);
+  }
+  const handoverNow = Date.now();
   const motorsSnapshot = MOTORS.map((meta) => {
     const row = motorRows.find((r) => r.tag === meta.tag);
+    const lifetime = row ? motorLifetimeHours({ ...resolveMotorAnchor(row), logs: handoverLogsByTag.get(meta.tag) ?? [], nowMs: handoverNow }) : 0;
     return {
       tag: meta.tag,
       pumpTag: meta.pumpTag,
       state: row?.state ?? "off",
       stateFa: STATUS_FA[row?.state ?? "off"] ?? "خاموش",
-      totalHours: Math.round((row?.totalHours ?? 0) * 10) / 10,
-      hoursSinceService: Math.max(0, Math.round(((row?.totalHours ?? 0) - (row?.lastServiceHours ?? 0)) * 10) / 10),
+      totalHours: Math.round(lifetime * 10) / 10,
+      hoursSinceService: Math.max(0, Math.round((lifetime - (row?.lastServiceHours ?? 0)) * 10) / 10),
     };
   });
   return {

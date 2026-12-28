@@ -406,6 +406,19 @@ try {
   if (Test-Path -LiteralPath (Join-Path $appDir '.env.local') -PathType Leaf) {
     Copy-Item -LiteralPath (Join-Path $appDir '.env.local') -Destination (Join-Path $stageApp '.env.local') -Force
   }
+  $carryCatalogSource = Join-Path $appDir 'public\equipment-catalogs'
+  if (Test-Path -LiteralPath $carryCatalogSource -PathType Container) {
+    $carryCatalogDest = Join-Path $stageApp 'public\equipment-catalogs'
+    New-Item -ItemType Directory -Path $carryCatalogDest -Force | Out-Null
+    Get-ChildItem -LiteralPath $carryCatalogSource -File | ForEach-Object {
+      $carryCatalogFile = Join-Path $carryCatalogDest $_.Name
+      if (-not (Test-Path -LiteralPath $carryCatalogFile -PathType Leaf)) {
+        Copy-Item -LiteralPath $_.FullName -Destination $carryCatalogFile -Force
+        Write-Host "Carried over existing catalog file: $($_.Name)" -ForegroundColor DarkGray
+      }
+    }
+  }
+
 
   $dependencyFingerprint = Get-DependencyFingerprint $sourceLockPath
   $dependenciesReady = $false

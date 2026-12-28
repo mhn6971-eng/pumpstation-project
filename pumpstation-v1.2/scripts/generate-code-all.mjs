@@ -26,7 +26,7 @@ const FA_NUM = ["۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
 const SECTIONS = [
   { title: "پیکربندی و نقشهٔ پروژه", files: [
-    "package.json", "package-lock.json", "CODE-MAP_FA.md", "docs/AI_MAINTENANCE_GUIDE_FA.md", "docs/UPDATE_REDESIGN_FA.md", "docs/SELECTED_BACKUP_FA.md", "docs/SECOND_ROOM_DRAFT_FA.md", "next.config.ts", "tsconfig.json", "eslint.config.mjs",
+    "package.json", "package-lock.json", "CODE-MAP_FA.md", "CHANGES-LOG-FA.txt", "docs/AI_MAINTENANCE_GUIDE_FA.md", "docs/UPDATE_REDESIGN_FA.md", "docs/SELECTED_BACKUP_FA.md", "docs/SECOND_ROOM_DRAFT_FA.md", "next.config.ts", "tsconfig.json", "eslint.config.mjs",
     "postcss.config.mjs", "drizzle.config.json", ".env.example", ".gitignore",
   ] },
   { title: "دیتابیس و مهاجرت‌ها", files: [

@@ -198,6 +198,9 @@ async function runSeed() {
       totalHours: profiles[i].total,
       lastServiceHours: profiles[i].last,
       stateChangedAt: now,
+      hoursBase: profiles[i].total,
+      baseAt: now,
+      baseState: profiles[i].state,
     })),
   );
 

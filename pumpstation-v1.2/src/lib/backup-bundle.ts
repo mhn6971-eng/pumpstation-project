@@ -580,6 +580,11 @@ async function restoreSnapshotFromBundle(root: string, manifest: BundleManifest,
           const restored = row.file ? archiveNames.get(safeLeaf(String(row.file))) : "";
           row.file = restored ? path.join(ARCHIVE_DIR, restored) : "";
         }
+        if (item.table === "motors") {
+          row.hoursBase = typeof row.hoursBase === "number" ? row.hoursBase : (typeof row.totalHours === "number" ? row.totalHours : 0);
+          row.baseAt = typeof row.baseAt === "string" && row.baseAt ? row.baseAt : String(row.stateChangedAt ?? "");
+          row.baseState = typeof row.baseState === "string" && row.baseState ? row.baseState : String(row.state ?? "off");
+        }
         batch.push(row);
         if (batch.length >= RESTORE_BATCH) await flush();
       });

@@ -267,34 +267,6 @@ function MotorHoursReportPanel() {
     {loading && <div className="empty">در حال محاسبهٔ ساعات از لاگ وضعیت موتورها…</div>}
     {data && !loading && <>
       <div className="note no-print" style={{ marginBottom: 10 }}>{data.note}</div>
-      <h4>توتال کارکرد ماهانهٔ موتورها — {data.month}</h4>
-      <div className="table-wrap" style={{ marginBottom: 14 }}>
-        <table className="data">
-          <thead><tr><th>پمپ</th><th>موتور</th><th>توتال کارکرد در ماه (ساعت)</th><th>میانگین روزانه</th><th>بازهٔ محاسبه</th></tr></thead>
-          <tbody>
-            {data.monthly.map((item) => {
-              const elapsed = item.elapsedDays ?? item.knownDays;
-              const avg = elapsed > 0 && item.hours !== null ? item.hours / elapsed : 0;
-              return (
-                <tr key={item.tag}>
-                  <td className="mono">{item.pumpTag}</td>
-                  <td className="mono">{item.tag}</td>
-                  <td className="mono" style={{ fontWeight: 700 }} dir="ltr">{item.hours === null ? "0h" : formatMotorHoursCompact(item.hours)}</td>
-                  <td className="mono" dir="ltr">{formatMotorHoursCompact(avg)}</td>
-                  <td>{elapsed} از {item.monthDays} روز</td>
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th colSpan={2}>جمع کل (توتال ایستگاه در ماه)</th>
-              <td className="mono" style={{ fontWeight: 800 }} dir="ltr">{formatMotorHoursCompact(stationTotal)}</td>
-              <td colSpan={2} className="small">{stationTotal.toFixed(2)} ساعت در مجموع ۸ موتور</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
       <h4>کارکرد روزانه از یکم تا آخر ماه — {data.month}</h4>
       <div className="table-wrap" style={{ maxHeight: 520 }}>
         <table className="data">

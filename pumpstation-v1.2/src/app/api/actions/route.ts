@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { AppError, badRequest, errorResponse, forbidden } from "@/lib/errors";
 import {
@@ -48,7 +48,8 @@ import { withIdempotencyLock } from "@/lib/idempotency-lock";
 import { withSyncActionGate } from "@/lib/sync-pull-gate";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 import { buildMonthlyTotalsPayload, buildMotorHoursPayload, buildOperationalPayload, buildRegistryPayload, buildShiftHandoverPayload, buildTrendPayload, createReport, latestMotorRecords, normalizeRange, REPORT_KINDS } from "@/lib/reporting";
-import { addDaysToDay, addIntervalToDay, INTERVALS, isValidJalaliDay, jalaliNow, motorHoursAt, operationalDay, storedIntervalForCurrent } from "@/lib/jalali";
+import { addDaysToDay, addIntervalToDay, INTERVALS, isValidJalaliDay, jalaliNow, operationalDay, parseStoredInstant, storedIntervalForCurrent } from "@/lib/jalali";
+import { motorLifetimeHours, motorOnTimeMs, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
 import { sendBotText } from "@/lib/bot";
 import { processPendingReports } from "@/lib/report-queue";
 import { persistReportFolderById } from "@/lib/report-files";
@@ -85,6 +86,18 @@ function inRange(value: number, limits: [number, number], label: string, unit: s
 }
 
 type Db = typeof db;
+
+async function loadMotorLogs(d: Db, tag: string): Promise<MotorHourLog[]> {
+  const rows = await d.select().from(motorStateLogs).where(eq(motorStateLogs.tag, tag)).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id));
+  return rows.flatMap((row) => {
+    const instant = parseStoredInstant(row.at);
+    return instant === null ? [] : [{ tag: row.tag, fromState: row.fromState, toState: row.toState, at: row.at, instant }];
+  });
+}
+
+function lifetimeOf(row: typeof motors.$inferSelect, logs: MotorHourLog[], nowMs: number): number {
+  return motorLifetimeHours({ ...resolveMotorAnchor(row), logs, nowMs });
+}
 /** اجرای اتمیک چند نوشتن پشت‌سرهم (C5) — اگر یکی شکست بخورد هیچ‌کدام اعمال نمی‌شود */
 async function runTx<T>(fn: (d: Db) => Promise<T>): Promise<T> {
   return (await db.transaction(async (tx) => fn(tx as unknown as Db))) as T;
@@ -431,7 +444,7 @@ async function handlePost(request: Request) {
           if (!row) throw badRequest("موتور پیدا نشد");
           if (row.state === state) return;
           changed = true;
-          const totalHours = motorHoursAt(row.totalHours, row.state, row.stateChangedAt, nowMs);
+          const totalHours = lifetimeOf(row, await loadMotorLogs(d, tag), nowMs);
           await d.update(motors).set({ state, totalHours, stateChangedAt }).where(eq(motors.tag, tag));
           await d.insert(motorStateLogs).values({ tag, fromState: row.state, toState: state, at: jalaliNow(now), shiftKey: recShift.shiftKey });
           await d.update(equipment).set({ status: state === "service" ? "in_service" : "ready", updatedAt: jalaliNow(now) }).where(eq(equipment.tag, tag));
@@ -463,11 +476,14 @@ async function handlePost(request: Request) {
           // Compare against the accrued counter, not the stale baseline stored
           // when the motor last changed state. Otherwise an operator can lose
           // hours accrued while the computer was off without an admin correction.
-          const currentHours = motorHoursAt(row.totalHours, row.state, row.stateChangedAt, now.getTime());
+          const motorLogs = await loadMotorLogs(d, tag);
+          const currentHours = lifetimeOf(row, motorLogs, now.getTime());
           if (hours < currentHours && !isAdmin) throw forbidden("شمارنده کمتر از مقدار فعلی است؛ اصلاح فقط توسط ادمین با ذکر دلیل");
           if (hours < currentHours && !str(p.reason)) throw badRequest("برای اصلاح شمارنده، دلیل را بنویسید");
           await audit(shiftKey, "hours", tag, "HMI", currentHours, hours, d);
-          await d.update(motors).set({ totalHours: hours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
+          const anchor = resolveMotorAnchor(row);
+          const onTimeBaseHours = anchor.baseAtMs === null ? 0 : motorOnTimeMs(motorLogs, anchor.baseAtMs, now.getTime(), anchor.baseState) / 3_600_000;
+          await d.update(motors).set({ totalHours: hours, hoursBase: hours - onTimeBaseHours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
           await logActivity(shiftKey, hours < currentHours ? "اصلاح شمارنده HMI (ادمین)" : "ثبت شمارنده HMI", `${tag}: ${currentHours} ← ${hours} ${str(p.reason)}`, d);
         });
         return Response.json({ ok: true });
@@ -492,11 +508,13 @@ async function handlePost(request: Request) {
           // not a reason to roll back the current running counter or status.
           const row = (await d.select().from(motors).where(eq(motors.tag, tag)).limit(1))[0];
           if (!row) throw badRequest("موتور پیدا نشد");
-          const currentHours = motorHoursAt(row.totalHours, row.state, row.stateChangedAt, now.getTime());
+          const currentHours = lifetimeOf(row, await loadMotorLogs(d, tag), now.getTime());
           const hours = enteredHours ?? currentHours;
           const totalHours = Math.max(currentHours, hours);
           const sid = (await d.insert(motorServices).values({ tag, day, hours, workers, note, brush, at: jalaliNow(), shiftKey: recShift.shiftKey, shiftLabel: recShift.shift.label, serviceKind: "monthly" }).returning({ id: motorServices.id }))[0].id;
-          await d.update(motors).set({ totalHours, lastServiceHours: hours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
+          const anchor = resolveMotorAnchor(row);
+          const hoursBase = totalHours > currentHours ? anchor.hoursBase + (totalHours - currentHours) : anchor.hoursBase;
+          await d.update(motors).set({ totalHours, hoursBase, lastServiceHours: hours, ...(row.state === "on" ? { stateChangedAt: now.toISOString() } : {}) }).where(eq(motors.tag, tag));
           await d.insert(equipmentReports).values({ tag, kind: "motor_service", reason: `سرویس ماهانه — ساعت ${hours}${note ? ` — ${note}` : ""}`, operator: workers || recShift.shift.label, shiftKey: recShift.shiftKey, at: jalaliNow(now) });
           await d.update(equipment).set({ description: `سرویس ماهانه انجام شد (ساعت ${hours})${note ? ` — ${note}` : ""}`, descriptionAt: jalaliNow(now), descriptionBy: workers || recShift.shift.label, updatedAt: jalaliNow(now) }).where(eq(equipment.tag, tag));
           const latest = await latestMotorRecords(tag, d);
@@ -583,7 +601,7 @@ async function handlePost(request: Request) {
               const nowMs = Date.now();
               const now = new Date(nowMs);
               const nextState = status === "in_service" ? "service" : "off";
-              const totalHours = motorHoursAt(motor.totalHours, motor.state, motor.stateChangedAt, nowMs);
+              const totalHours = lifetimeOf(motor, await loadMotorLogs(d, tag), nowMs);
               await d.update(motors).set({ state: nextState, totalHours, stateChangedAt: now.toISOString() }).where(eq(motors.tag, tag));
               if (motor.state !== nextState) await d.insert(motorStateLogs).values({ tag, fromState: motor.state, toState: nextState, at: jalaliNow(now), shiftKey: recShift.shiftKey });
             }

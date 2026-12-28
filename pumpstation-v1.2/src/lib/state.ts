@@ -1,10 +1,11 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   shifts,
   settings,
   equipment,
   motors,
+  motorStateLogs,
   processReadings,
   dailyTotals,
   motorReadings,
@@ -27,7 +28,8 @@ import {
 } from "@/db/schema";
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { appendActivity } from "@/lib/audit";
-import { INTERVALS, LEGACY_INTERVALS, currentIntervalForStored, daysBetweenJalaliDays, isValidJalaliDay, jalaliNow, motorHoursAt, operationalDay } from "@/lib/jalali";
+import { INTERVALS, LEGACY_INTERVALS, currentIntervalForStored, daysBetweenJalaliDays, isValidJalaliDay, jalaliNow, operationalDay, parseStoredInstant } from "@/lib/jalali";
+import { motorLifetimeHours, resolveMotorAnchor, type MotorHourLog } from "@/lib/motor-hours";
 import { syncPeriodicMotorAlerts } from "@/lib/periodic-alerts";
 import { plannedShift } from "@/lib/shift-calendar";
 import { MOTORS, MOTOR_PARAMS, MOTOR_STATE_FA, PROCESS_PARAMS, STATUS_FA, type Severity } from "@/lib/domain";
@@ -141,8 +143,9 @@ export async function buildState(input: { who: { key: string; label: string; rol
       db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(80),
     ]);
 
-  const [motorStateRows, serviceLogs, auditRows, pmT, pmR, queueRows, channelRows, shiftRows, monthlyTotals, vibrationRows] = await Promise.all([
+  const [motorStateRows, motorLogRows, serviceLogs, auditRows, pmT, pmR, queueRows, channelRows, shiftRows, monthlyTotals, vibrationRows] = await Promise.all([
     db.select().from(motors).orderBy(motors.tag),
+    db.select().from(motorStateLogs).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
     
     db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(120),
     db.select().from(valueAudits).orderBy(desc(valueAudits.id)).limit(60),
@@ -188,6 +191,16 @@ export async function buildState(input: { who: { key: string; label: string; rol
   });
 
   const runtimeNow = Date.now();
+  const motorLogsByTag = new Map<string, MotorHourLog[]>();
+  for (const logRow of motorLogRows) {
+    const instant = parseStoredInstant(logRow.at);
+    if (instant === null) continue;
+    const entry: MotorHourLog = { tag: logRow.tag, fromState: logRow.fromState, toState: logRow.toState, at: logRow.at, instant };
+    const list = motorLogsByTag.get(logRow.tag);
+    if (list) list.push(entry);
+    else motorLogsByTag.set(logRow.tag, [entry]);
+  }
+
   const motorsView: MotorView[] = MOTORS.map((m) => {
     const stateRow = motorStateRows.find((r) => r.tag === m.tag);
     const motorRows = visibleMotorRows.filter((r) => r.tag === m.tag);
@@ -222,7 +235,18 @@ export async function buildState(input: { who: { key: string; label: string; rol
     if (avgCurrent !== null && avgCurrent > 5) add("I", "جریان میانگین", Number(avgCurrent.toFixed(1)), cfg.currentWarn, cfg.currentCrit, "A");
 
     const state = (stateRow?.state ?? "off") as MotorView["state"];
-    const totalHours = motorHoursAt(stateRow?.totalHours ?? 0, state, stateRow?.stateChangedAt ?? "", runtimeNow);
+    const totalHours = motorLifetimeHours({
+      ...resolveMotorAnchor({
+        hoursBase: stateRow?.hoursBase,
+        baseAt: stateRow?.baseAt,
+        baseState: stateRow?.baseState,
+        totalHours: stateRow?.totalHours ?? 0,
+        stateChangedAt: stateRow?.stateChangedAt ?? "",
+        state,
+      }),
+      logs: motorLogsByTag.get(m.tag) ?? [],
+      nowMs: runtimeNow,
+    });
     const lastServiceHours = stateRow?.lastServiceHours ?? 0;
     const hoursSinceService = Math.max(0, totalHours - lastServiceHours);
     const servicePct = Math.min(150, (hoursSinceService / (cfg.serviceInterval || 1)) * 100);

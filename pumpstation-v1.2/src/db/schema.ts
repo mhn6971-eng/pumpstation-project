@@ -63,6 +63,9 @@ export const motors = pgTable("motors", {
   state: text("state").notNull().default("off"),
   totalHours: doublePrecision("total_hours").notNull().default(0),
   lastServiceHours: doublePrecision("last_service_hours").notNull().default(0),
+  hoursBase: doublePrecision("hours_base").notNull().default(0),
+  baseAt: text("base_at").notNull().default(""),
+  baseState: text("base_state").notNull().default("off"),
   stateChangedAt: text("state_changed_at").notNull(),
 });
 

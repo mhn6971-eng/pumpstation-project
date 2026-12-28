@@ -98,9 +98,16 @@ function computeMotorDays(
     }
     if (!hasBefore) {
       // No log before the 1st of the month: if the first recorded transition starts from
-      // off/service/unknown, runtime prior to that transition is 0. If it starts from "on"
-      // with no earlier start timestamp, keep pre-log state as "unknown" to avoid inventing 24h/day.
-      state = logs[0].fromState === "on" ? "unknown" : logs[0].fromState;
+      // off/service/unknown, runtime prior to that transition is 0. If it starts from "on",
+      // the motor may have been left running across the month boundary (e.g. while the PC
+      // was off); carry "on" only when the persisted stateChangedAt proves the current run
+      // started at or before the month start, otherwise keep "unknown" to avoid inventing 24h/day.
+      if (logs[0].fromState === "on") {
+        const changedAt = current ? parseStoredInstant(current.stateChangedAt) : null;
+        state = current?.state === "on" && changedAt !== null && changedAt <= firstStart ? "on" : "unknown";
+      } else {
+        state = logs[0].fromState;
+      }
     }
   } else if (current?.state === "on") {
     state = "unknown";
@@ -207,4 +214,57 @@ export function computeMonthlyMotorHours(params: {
 export function formatMotorHoursCompact(hours: number): string {
   const rounded = Math.round(hours * 10) / 10;
   return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}h`;
+}
+
+/**
+ * لنگر ساعت کارکرد: مقدار پایهٔ HMI در لحظهٔ baseAt با وضعیت baseState.
+ * ساعت کارکرد زنده = پایه + مدت روشن‌بودن از لاگ‌های تغییر وضعیت از baseAt تا اکنون؛
+ * بنابراین با خاموشی رایانه هم پیوسته می‌شمارد (بازه‌ها از روی timestampها ساخته می‌شوند، نه تیکِ در حال اجرا).
+ */
+export type MotorAnchor = {
+  hoursBase: number;
+  baseAtMs: number | null;
+  baseState: string;
+};
+
+export function resolveMotorAnchor(row: {
+  hoursBase?: number | null;
+  baseAt?: string | null;
+  baseState?: string | null;
+  totalHours: number;
+  stateChangedAt: string;
+  state: string;
+}): MotorAnchor {
+  const hasAnchor = typeof row.baseAt === "string" && row.baseAt.trim().length > 0;
+  const hoursBase = hasAnchor && typeof row.hoursBase === "number" && Number.isFinite(row.hoursBase)
+    ? row.hoursBase
+    : Number.isFinite(row.totalHours) ? row.totalHours : 0;
+  const baseAtMs = parseStoredInstant(row.baseAt ?? "") ?? parseStoredInstant(row.stateChangedAt);
+  const baseState = typeof row.baseState === "string" && row.baseState.trim() ? row.baseState : row.state;
+  return { hoursBase, baseAtMs, baseState };
+}
+
+/** مدت روشن‌بودن (میلی‌ثانیه) بین دو لحظه بر اساس لاگ‌ها و وضعیت اولیه؛ بازه‌های خاموشی رایانه اگر موتور روشن مانده باشد کامل شمرده می‌شوند. */
+export function motorOnTimeMs(logs: MotorHourLog[], fromMs: number, toMs: number, initialState: string): number {
+  if (toMs <= fromMs) return 0;
+  const sorted = [...logs].sort((a, b) => a.instant - b.instant);
+  let state = initialState;
+  let cursor = fromMs;
+  let total = 0;
+  for (const log of sorted) {
+    if (log.instant <= fromMs) { state = log.toState; continue; }
+    if (log.instant >= toMs) break;
+    if (state === "on") total += log.instant - cursor;
+    cursor = log.instant;
+    state = log.toState;
+  }
+  if (state === "on") total += toMs - cursor;
+  return total;
+}
+
+/** تنها شمارندهٔ کارکرد موتور در کل سامانه: لنگر + روشن‌بودنِ محاسبه‌شده از لاگ‌ها. */
+export function motorLifetimeHours(params: MotorAnchor & { logs: MotorHourLog[]; nowMs?: number }): number {
+  const nowMs = params.nowMs ?? Date.now();
+  if (params.baseAtMs === null || nowMs <= params.baseAtMs) return params.hoursBase;
+  return params.hoursBase + motorOnTimeMs(params.logs, params.baseAtMs, nowMs, params.baseState) / 3_600_000;
 }

@@ -1,4 +1,4 @@
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
 import {
   alerts,
@@ -18,6 +18,7 @@ import {
   reports,
   settings,
   shifts,
+  motorStateLogs,
 } from "@/db/schema";
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
@@ -57,6 +58,7 @@ type MirrorPayload = {
   settings: { key: string; value: unknown }[];
   equipment: (typeof equipment.$inferSelect)[];
   motors: (typeof motors.$inferSelect)[];
+  motorStateLogs: (typeof motorStateLogs.$inferSelect)[];
   processReadings: (typeof processReadings.$inferSelect)[];
   dailyTotals: (typeof dailyTotals.$inferSelect)[];
   motorReadings: (typeof motorReadings.$inferSelect)[];
@@ -98,6 +100,7 @@ export async function GET() {
     pmRecordRows,
     problemRows,
     reportRows,
+    motorStateLogRows,
   ] = await Promise.all([
     db.select({ key: shifts.key, label: shifts.label, role: shifts.role, members: shifts.members }).from(shifts),
     db.select().from(settings),
@@ -116,6 +119,7 @@ export async function GET() {
     db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(100),
     db.select().from(problems).orderBy(desc(problems.id)).limit(100),
     db.select().from(reports).orderBy(desc(reports.id)).limit(80),
+    db.select().from(motorStateLogs).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
   ]);
 
   const payload: MirrorPayload = {
@@ -125,6 +129,7 @@ export async function GET() {
     settings: settingRows.filter((row) => isSafeMirrorSettingKey(row.key)),
     equipment: equipmentRows,
     motors: motorRows,
+    motorStateLogs: motorStateLogRows,
     processReadings: processRows,
     dailyTotals: dailyTotalRows,
     motorReadings: motorReadingRows,
@@ -257,6 +262,9 @@ export async function POST() {
             totalHours: m.totalHours,
             lastServiceHours: m.lastServiceHours,
             stateChangedAt: m.stateChangedAt,
+            hoursBase: m.hoursBase ?? m.totalHours,
+            baseAt: m.baseAt || m.stateChangedAt,
+            baseState: m.baseState || m.state,
           })
           .onConflictDoUpdate({
             target: motors.tag,
@@ -266,8 +274,21 @@ export async function POST() {
               totalHours: m.totalHours,
               lastServiceHours: m.lastServiceHours,
               stateChangedAt: m.stateChangedAt,
+              hoursBase: m.hoursBase ?? m.totalHours,
+              baseAt: m.baseAt || m.stateChangedAt,
+              baseState: m.baseState || m.state,
             },
           });
+      }
+
+      const existingLogKeys = new Set(
+        (await tx.select({ tag: motorStateLogs.tag, at: motorStateLogs.at, fromState: motorStateLogs.fromState, toState: motorStateLogs.toState }).from(motorStateLogs))
+          .map((r) => `${r.tag}|${r.at}|${r.fromState}|${r.toState}`),
+      );
+      const missingStateLogs = (mirror.motorStateLogs ?? []).filter((r) => !existingLogKeys.has(`${r.tag}|${r.at}|${r.fromState}|${r.toState}`));
+      for (let i = 0; i < missingStateLogs.length; i += 200) {
+        const chunk = missingStateLogs.slice(i, i + 200).map((r) => ({ tag: r.tag, fromState: r.fromState, toState: r.toState, at: r.at, shiftKey: r.shiftKey }));
+        if (chunk.length) await tx.insert(motorStateLogs).values(chunk);
       }
 
       for (const row of mirror.processReadings) {
