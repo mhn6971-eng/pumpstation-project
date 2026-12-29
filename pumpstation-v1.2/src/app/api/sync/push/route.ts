@@ -1,7 +1,7 @@
 import { getSessionUser } from "@/lib/auth";
-import { centralSessionFor, clearCentralSession } from "@/lib/central-session";
+import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
 import { peerFetch } from "@/lib/peer-fetch";
-import { parseConfiguredPeerAddress } from "@/lib/peer-target";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { getAllSettings } from "@/db/seed";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { withSyncActionGate } from "@/lib/sync-pull-gate";
@@ -15,11 +15,11 @@ type SyncEvent = { id: string; action: string; payload: Record<string, unknown>;
 async function handlePush(request: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ ok: false, error: "ابتدا وارد نسخهٔ محلی شوید" }, { status: 401, headers });
-  if (process.env.PUMPSTATION_NODE_ROLE !== "secondary") return Response.json({ ok: false, error: "این قابلیت فقط روی سیستم دوم فعال است" }, { status: 404, headers });
+  const role = selfRole();
   const config = await getAllSettings();
-  const target = parseConfiguredPeerAddress(config.system1Address || process.env.PUMPSTATION_PRIMARY_URL || "");
-  if (!target) return Response.json({ ok: false, error: "مقصد امن سیستم اصلی تنظیم نشده است" }, { status: 409, headers });
-  const session = centralSessionFor(user.key);
+  const target = parseConfiguredPeerAddress(peerAddressFor(role, config));
+  if (!target) return Response.json({ ok: false, error: "مقصد امن سیستم مقابل تنظیم نشده است" }, { status: 409, headers });
+  const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
   if (!session) return Response.json({ ok: false, needsConnect: true, error: "برای همگام‌سازی، ابتدا اتصال امن را تأیید کنید" }, { status: 401, headers });
 
   const parsed = await readBoundedJson(request, 250_000);
@@ -59,17 +59,17 @@ async function handlePush(request: Request) {
         expectedFingerprint: config.peerTlsFingerprint,
       });
       if (response.status === 401) {
-        clearCentralSession(user.key);
-        return Response.json({ ok: false, needsConnect: true, syncedIds, conflicts, error: "نشست سیستم اصلی منقضی شده؛ اتصال امن را دوباره برقرار کنید" }, { status: 401, headers });
+        if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+        return Response.json({ ok: false, needsConnect: true, syncedIds, conflicts, error: "نشست سیستم مقابل منقضی شده؛ اتصال امن را دوباره برقرار کنید" }, { status: 401, headers });
       }
       let data: { ok?: boolean; error?: string } = {};
       try { data = await response.json() as typeof data; } catch { /* treat unreadable status as uncertain */ }
       if (response.ok && data.ok) {
         syncedIds.push(event.id);
       } else if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-        conflicts.push({ id: event.id, error: data.error ?? `سیستم اصلی ثبت را نپذیرفت (${response.status})` });
+        conflicts.push({ id: event.id, error: data.error ?? `سیستم مقابل ثبت را نپذیرفت (${response.status})` });
       } else {
-        return Response.json({ ok: false, syncedIds, conflicts, retry: true, error: "پاسخ موقت سیستم اصلی نامشخص است؛ ثبت با همان شناسه دوباره بررسی خواهد شد" }, { status: 503, headers });
+        return Response.json({ ok: false, syncedIds, conflicts, retry: true, error: "پاسخ موقت سیستم مقابل نامشخص است؛ ثبت با همان شناسه دوباره بررسی خواهد شد" }, { status: 503, headers });
       }
     } catch {
       return Response.json({ ok: false, syncedIds, conflicts, retry: true, error: "ارتباط امن قطع شد؛ ثبت‌های تأییدنشده در صف باقی می‌مانند" }, { status: 503, headers });
@@ -79,5 +79,5 @@ async function handlePush(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return process.env.PUMPSTATION_NODE_ROLE === "secondary" ? withSyncActionGate(() => handlePush(request)) : handlePush(request);
+  return withSyncActionGate(() => handlePush(request));
 }

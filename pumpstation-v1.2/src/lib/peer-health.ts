@@ -1,6 +1,6 @@
 import { APP_VERSION } from "@/lib/version";
 import { getAllSettings } from "@/db/seed";
-import { centralSessionFor } from "@/lib/central-session";
+import { centralSessionFor, peerCentralSessionFor } from "@/lib/central-session";
 import { peerFetch } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 
@@ -25,7 +25,7 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
       role,
       status: raw.trim() ? "insecure_target" : "not_configured",
       target: "",
-      ...(role === "secondary" && userKey ? { sessionReady: Boolean(centralSessionFor(userKey)) } : {}),
+      ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
     };
   }
 
@@ -53,6 +53,6 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
     status,
     target: target.origin,
     ...(serverVersion ? { serverVersion } : {}),
-    ...(role === "secondary" && userKey ? { sessionReady: Boolean(centralSessionFor(userKey)) } : {}),
+    ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
   };
 }

@@ -1241,7 +1241,12 @@ async function handlePost(request: Request) {
         }
         if (clean.serviceInterval !== undefined && clean.serviceInterval < 100) throw badRequest("بازه سرویس باید حداقل ۱۰۰ ساعت باشد");
         if (clean.meggerIntervalMonths !== undefined && clean.meggerIntervalMonths !== 6 && clean.meggerIntervalMonths !== 12) throw badRequest("دوره تست مگر باید ۶ یا ۱۲ ماه باشد");
+        // Peer addresses/fingerprints are per-node surface settings: a settings
+        // action replayed from the peer (sync/<id>) must never overwrite this
+        // node's own configured peer address.
+        const isSyncReplay = idemRaw.startsWith("sync/");
         for (const key of ["system1Address", "system2Address"] as const) {
+          if (isSyncReplay) continue;
           if (incoming[key] === undefined) continue;
           const value = typeof incoming[key] === "string" ? incoming[key].trim().slice(0, 100) : "";
           if (value && !parseConfiguredPeerAddress(value)) throw badRequest(`نشانی ${key === "system1Address" ? "سیستم اصلی" : "سیستم دوم"} باید IP خصوصی معتبر یا HTTPS://IP:PORT باشد`);
@@ -1687,5 +1692,7 @@ async function handlePost(request: Request) {
 export async function POST(request: Request) {
   const key = (request.headers.get("idempotency-key") ?? "").trim().slice(0, 80);
   const operation = () => withIdempotencyLock(key, () => handlePost(request));
-  return process.env.PUMPSTATION_NODE_ROLE === "secondary" ? withSyncActionGate(operation) : operation();
+  // Bidirectional sync: on BOTH roles the exclusive mirror pull must wait
+  // for in-flight local writes (and vice versa), so actions are always gated.
+  return withSyncActionGate(operation);
 }

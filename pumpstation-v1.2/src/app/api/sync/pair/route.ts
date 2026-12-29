@@ -1,6 +1,6 @@
 import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
-import { setCentralSession } from "@/lib/central-session";
+import { setCentralSession, setPeerCentralSession } from "@/lib/central-session";
 import { peerFetch, resolveAndProbePeer } from "@/lib/peer-fetch";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { APP_VERSION } from "@/lib/version";
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   let sessionReady = false;
   const pin = typeof body.pin === "string" ? body.pin.trim() : "";
   const totp = typeof body.totp === "string" ? body.totp.trim() : "";
-  if (isSecondary && /^\d{4,12}$/.test(pin)) {
+  if (/^\d{4,12}$/.test(pin)) {
     try {
       const cfg = await getAllSettings();
       const authRes = await peerFetch(new URL("/api/auth", probed.origin), {
@@ -61,10 +61,12 @@ export async function POST(request: Request) {
         const cookie = setCookie.split(/,(?=\s*ps_session=)/i).map((p) => p.trim()).find((p) => p.startsWith("ps_session="))?.split(";")[0];
         if (cookie) {
           const authData = await authRes.json() as { expiresAt?: number };
-          setCentralSession(user.key, {
+          const sessionValue = {
             cookie,
             expiresAt: Number(authData.expiresAt) || Date.now() + 8 * 60 * 60 * 1000,
-          });
+          };
+          if (isSecondary) setCentralSession(user.key, sessionValue);
+          else setPeerCentralSession(user.key, sessionValue);
           sessionReady = true;
         }
       }

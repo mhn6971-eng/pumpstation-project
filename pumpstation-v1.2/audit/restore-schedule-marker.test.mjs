@@ -33,7 +33,8 @@ assert.match(bundleSource, /localScheduleMarker[\s\S]*?isProcessIntervalsStartDa
 assert.match(selectedSource, /settings:\s*preserveProcessIntervalsStartDay\(snapshot\.settings, current\.settings\)/, "JSON restore preserves the destination cutover marker");
 assert.match(legacyRestoreSource, /preserveProcessIntervalsStartDay\(snapshot\.settings, \[localMarker\]\)/, "legacy table restore preserves the destination cutover marker");
 assert.match(pgImportSource, /localScheduleMarker[\s\S]*?rows\.filter\(\(row\) => row\?\.key !== "processIntervalsV2StartDay"\)/, "PostgreSQL JSON import preserves an initialized destination marker");
-assert.match(syncPullSource, /status: 410/, "the full-pull API is permanently disabled so stale secondary clients cannot replace data");
+assert.doesNotMatch(syncPullSource, /status: 410/, "pull endpoint is enabled for bidirectional sync (1.4.68)");
+assert.match(syncPullSource, /from "\.\.\/mirror\/route"/, "pull delegates to the bidirectional mirror-pull handler");
 assert.doesNotMatch(syncPullSource, /restoreBackupBundle|fetch\(/, "the pull endpoint cannot restore or retrieve a primary bundle");
 const selectedRouteSource = await readFile(new URL("../src/app/api/backups/selected/route.ts", import.meta.url), "utf8");
 const actionsRouteSource = await readFile(new URL("../src/app/api/actions/route.ts", import.meta.url), "utf8");
@@ -49,4 +50,4 @@ assert.match(adminTabSource, /<BackupInspection \/>[\s\S]*?<RecoveryBundlesPanel
 assert.doesNotMatch(dashboardSource, /confirmRepeatedValues/, "equal measurements in distinct time slots do not block registration");
 assert.match(dashboardSource, /تکرار یک عدد واقعی در دو ساعت متفاوت مجاز است/, "the UI explains that same readings across time slots are valid");
 
-console.log("PASS | restore paths preserve local cutover metadata; secondary full imports are blocked; primary-directed outbox push remains; repeated measurements are allowed");
+console.log("PASS | restore paths preserve local cutover metadata; bidirectional mirror pull delegates safely; outbox push remains; repeated measurements are allowed");

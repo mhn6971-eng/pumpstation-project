@@ -1,20 +1,18 @@
-import { getSessionUser } from "@/lib/auth";
+import { POST as mirrorPost } from "../mirror/route";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const headers = { "cache-control": "no-store" };
 
 /**
- * The primary is the authoritative store; the secondary only submits its
- * queued entries. There is no valid full-pull operation on either node. Keep
- * this endpoint fail-closed so stale clients cannot replace local data.
+ * Bidirectional pull entry point: delegates to the mirror-pull handler, which
+ * fetches the peer node's payload with this node's peer session and upserts
+ * it locally. Active on both the primary and the secondary node.
  */
 export async function POST() {
-  const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سامانه شوید" }, { status: 401, headers });
-  if (user.role !== "admin") return Response.json({ ok: false, error: "دسترسی مدیر لازم است" }, { status: 403, headers });
-  return Response.json({
-    ok: false,
-    error: "دریافت و جایگزینی کامل اطلاعات غیرفعال است؛ سیستم دوم فقط ثبت‌های صف‌شده را به سیستم اصلی می‌فرستد.",
-  }, { status: 410, headers });
+  return mirrorPost();
+}
+
+export async function GET() {
+  return Response.json({ ok: false, error: "روش مجاز نیست" }, { status: 405, headers });
 }

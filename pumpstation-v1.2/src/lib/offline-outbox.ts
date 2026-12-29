@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * Encrypted, browser-profile-persistent replication outbox for the secondary
- * installation. This module only stores requests; transport/replay is deliberately
- * handled by the later sync layer and must not guess whether an ambiguous request
- * was committed.
+ * Encrypted, browser-profile-persistent replication outbox. Every node
+ * (primary and secondary alike) queues its own writes here so they can be
+ * replayed to the peer; the peer's mirror pull brings its writes back.
+ * This module only stores requests; transport/replay must never guess
+ * whether an ambiguous request was committed.
  */
 export type OutboxEvent = {
   id: string;

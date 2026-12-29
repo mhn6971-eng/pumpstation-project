@@ -116,9 +116,8 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     document.body.classList.toggle("app-dark", theme === "dark");
     return () => document.body.classList.remove("app-dark");
   }, [theme]);
-  // Only browsers explicitly marked as the second room send a heartbeat.
+  // Load local outbox state (both nodes queue their own writes for bidirectional sync).
   useEffect(() => {
-    if (nodeRole !== "secondary") return;
     let alive = true;
     const loadCount = () => {
       void Promise.all([countOutboxEvents(), listOutboxEvents()]).then(([count, events]) => {
@@ -128,7 +127,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     loadCount();
     window.addEventListener("ps-outbox-updated", loadCount);
     return () => { alive = false; window.removeEventListener("ps-outbox-updated", loadCount); };
-  }, [nodeRole]);
+  }, []);
   useEffect(() => {
     if (nodeRole !== "primary") return;
     const beat = () => {
@@ -179,24 +178,23 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
       if (!response.ok) throw new Error("status unavailable");
       setSecondSystem(data);
       if (data.status === "connected") {
-        if (nodeRole === "primary") toast("ارتباط شبکه با سیستم دوم برقرار است");
-        else if (data.sessionReady) {
+        if (data.sessionReady) {
           toast("اتصال امن برقرار است؛ ثبت‌های صف‌شده ارسال می‌شوند");
           window.dispatchEvent(new Event("ps-sync-trigger"));
         } else {
-          toast("سیستم اصلی در دسترس است؛ برای همگام‌سازی PIN سیستم اصلی را تأیید کنید");
+          toast("سیستم مقابل در دسترس است؛ برای همگام‌سازی PIN سیستم مقابل را تأیید کنید");
           setConnectDialogOpen(true);
         }
       }
-      else if (data.status === "insecure_target") toast("نشانی سیستم اصلی باید HTTPS و IP خصوصی معتبر باشد", "error");
-      else if (data.status === "version_mismatch") toast(`نسخهٔ دو سیستم یکسان نیست؛ نسخهٔ سیستم اصلی ${data.serverVersion ?? "نامشخص"} است`, "error");
-      else if (data.status === "not_configured") toast("نشانی سیستم اصلی هنوز تنظیم نشده است", "error");
-      else toast("ارتباط با سیستم اصلی برقرار نشد؛ فایروال را خاموش نکنید", "error");
+      else if (data.status === "insecure_target") toast("نشانی سیستم مقابل باید HTTPS و IP خصوصی معتبر باشد", "error");
+      else if (data.status === "version_mismatch") toast(`نسخهٔ دو سیستم یکسان نیست؛ نسخهٔ سیستم مقابل ${data.serverVersion ?? "نامشخص"} است`, "error");
+      else if (data.status === "not_configured") toast("نشانی سیستم مقابل هنوز تنظیم نشده است", "error");
+      else toast("ارتباط با سیستم مقابل برقرار نشد؛ فایروال را خاموش نکنید", "error");
     } catch {
       setSecondSystem({ status: "disconnected", ageSeconds: null });
-      toast("بررسی اتصال ناموفق بود؛ اتصال امن سیستم اصلی را بررسی کنید", "error");
+      toast("بررسی اتصال ناموفق بود؛ اتصال امن سیستم مقابل را بررسی کنید", "error");
     } finally { setConnectionChecking(false); }
-  }, [nodeRole, toast]);
+  }, [toast]);
 
   const etagRef = useRef<{ key: string; value: string } | null>(null);
 
@@ -264,13 +262,13 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   );
 
   const stageForReplication = useCallback(async (action: string, payload: Record<string, unknown>, key: string) => {
-    if (nodeRole !== "secondary" || !shouldQueueAction(action)) return false;
+    if (!shouldQueueAction(action)) return false;
     const count = await enqueueOutboxEvent({ id: key, action, payload, shiftKey: state.me.key, createdAt: Date.now() });
     setSyncPending(count);
     setSyncStorageError("");
     window.dispatchEvent(new Event("ps-outbox-updated"));
     return true;
-  }, [nodeRole, state.me.key]);
+  }, [state.me.key]);
   const discardStagedReplication = useCallback(async (key: string) => {
     try {
       const count = await removeOutboxEvent(key);
@@ -316,7 +314,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (staged && !(error instanceof TransportOutcomeUnknown)) await discardStagedReplication(key);
         if (message === "unauthorized") return false;
         if (error instanceof TransportOutcomeUnknown) {
-          toast(staged ? "نتیجهٔ ثبت روی سیستم دوم نامشخص است؛ مورد برای بررسی و همگام‌سازی ایمن در صف باقی ماند." : error.message, "error");
+          toast(staged ? "نتیجهٔ ثبت نامشخص است؛ مورد برای بررسی و همگام‌سازی ایمن در صف باقی ماند." : error.message, "error");
         } else {
           toast(message, "error");
         }
@@ -329,7 +327,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   );
 
   const syncOutboxNow = useCallback(async () => {
-    if (nodeRole !== "secondary" || syncBusyRef.current || !navigator.onLine) return;
+    if (syncBusyRef.current || !navigator.onLine) return;
     syncBusyRef.current = true;
     let syncedTotal = 0;
     let conflictTotal = 0;
@@ -368,11 +366,11 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
       setSyncPending(count);
       setSyncConflicts(events.filter((event) => event.status === "conflict"));
       window.dispatchEvent(new Event("ps-outbox-updated"));
-      if (syncedTotal) toast(`${syncedTotal} ثبت با شناسهٔ یکتا به سیستم اصلی رسید`);
+      if (syncedTotal) toast(`${syncedTotal} ثبت با شناسهٔ یکتا به سیستم مقابل رسید`);
       if (conflictTotal) toast(`${conflictTotal} ثبت برای بررسی تعارض نگه داشته شد؛ چیزی حذف نشد`, "error");
-      // When the outbox is completely drained with no conflicts, pull fresh primary records into System 2.
-      const remainingConflicts = events.filter((event) => event.status === "conflict").length;
-      if (count === 0 && remainingConflicts === 0 && (syncedTotal > 0 || Date.now() - lastMirrorAtRef.current >= 25_000)) {
+      // Bidirectional pull: fetch the peer node's latest records into this node,
+      // independent of local outbox state (local conflicts never block peer data).
+      if (syncedTotal > 0 || Date.now() - lastMirrorAtRef.current >= 10_000) {
         try {
           const mirrorRes = await fetch("/api/sync/mirror", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(25_000) });
           if (mirrorRes.ok) {
@@ -386,19 +384,19 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     } catch {
       // Transport and response-unknown errors retain queued events for idempotent retry.
     } finally { syncBusyRef.current = false; }
-  }, [nodeRole, refresh, state.me.key, toast]);
+  }, [refresh, state.me.key, toast]);
 
   const connectToPrimaryAccount = useCallback(async () => {
     if (!/^\d{4}$/.test(mainPin) || (mainTotp && !/^\d{6}$/.test(mainTotp))) {
-      toast("PIN سیستم اصلی را چهاررقمی وارد کنید" + (mainNeedsTotp ? " و کد دوعاملی شش‌رقمی را هم وارد کنید" : ""), "error");
+      toast("PIN سیستم مقابل را چهاررقمی وارد کنید" + (mainNeedsTotp ? " و کد دوعاملی شش‌رقمی را هم وارد کنید" : ""), "error");
       return;
     }
     setMainLoginBusy(true);
     try {
       const response = await fetch("/api/sync/connect", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: mainPin, ...(mainTotp ? { totp: mainTotp } : {}) }) });
       const data = await response.json() as { ok?: boolean; error?: string; needsTotp?: boolean; persistent?: boolean };
-      if (data.needsTotp) { setMainNeedsTotp(true); toast("کد دوعاملی سیستم اصلی را وارد کنید", "error"); return; }
-      if (!response.ok || !data.ok) { toast(data.error ?? "ورود به سیستم اصلی ناموفق بود", "error"); return; }
+      if (data.needsTotp) { setMainNeedsTotp(true); toast("کد دوعاملی سیستم مقابل را وارد کنید", "error"); return; }
+      if (!response.ok || !data.ok) { toast(data.error ?? "ورود به سیستم مقابل ناموفق بود", "error"); return; }
       setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false);
       setSecondSystem((current) => ({ ...current, status: "connected", sessionReady: true }));
       toast(data.persistent ? "نشست امن و ماندگار برقرار شد؛ همگام‌سازی شروع می‌شود" : "نشست امن برقرار شد، اما راز دستگاه ماندگار نیست؛ پس از راه‌اندازی مجدد دوباره باید متصل شوید", data.persistent ? "ok" : "error");
@@ -420,7 +418,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         const data = await response.json() as DeviceStatus;
         if (!alive) return;
         setSecondSystem(data);
-        if (nodeRole === "secondary" && data.status === "connected" && data.sessionReady) void syncOutboxNow();
+        if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
       } catch {
         if (alive) setSecondSystem({ status: "unknown", ageSeconds: null });
       }
@@ -432,7 +430,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     window.addEventListener("ps-sync-trigger", runSync);
     window.addEventListener("online", onOnline);
     return () => { alive = false; window.clearInterval(timer); window.removeEventListener("ps-sync-trigger", runSync); window.removeEventListener("online", onOnline); };
-  }, [nodeRole, syncOutboxNow]);
+  }, [syncOutboxNow]);
 
   // آماده‌سازی Web Audio در اولین تعامل کاربر تا زنگ پیامک حتی هنگام بی‌توجهی اپراتور پخش شود
   useEffect(() => {
@@ -723,7 +721,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     window.dispatchEvent(new Event("ps-sync-trigger"));
   }, []);
   const discardConflict = useCallback(async (id: string) => {
-    if (!window.confirm("این ثبت دیگر برای سیستم اصلی ارسال نمی‌شود؛ نسخهٔ محلی آن باقی می‌ماند. حذف از صف را تأیید می‌کنید؟")) return;
+    if (!window.confirm("این ثبت دیگر برای سیستم مقابل ارسال نمی‌شود؛ نسخهٔ محلی آن باقی می‌ماند. حذف از صف را تأیید می‌کنید؟")) return;
     const count = await removeOutboxEvent(id);
     const events = await listOutboxEvents();
     setSyncPending(count);
@@ -778,18 +776,18 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
               title={secondSystem.target ? `وضعیت همتا (${secondSystem.target}) — کلیک برای بررسی` : `بررسی اتصال ${peerName}`}
             >
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: connectionColor }} />
-              {connectionChecking ? "بررسی اتصال…" : `${connectionLabel}${nodeRole === "secondary" && syncPending > 0 ? ` · صف: ${syncPending}` : ""}`}
+              {connectionChecking ? "بررسی اتصال…" : `${connectionLabel}${syncPending > 0 ? ` · صف: ${syncPending}` : ""}`}
             </button>
             <span className="chip accent"><Icon name="clock" size={13} /> {state.now.weekday} {state.now.day} — {state.now.time}</span>
             <button type="button" className="chip live" onClick={() => openModal("تقویم شیفت و مرخصی", <ShiftCalendar />, { wide: true })}><span className="dot live" />{state.shift.label}{state.shift.members.length ? ` — ${state.shift.members.join(" و ")}` : ""} ▾</button>
             {loggedShiftIsPrevious && <span className="chip warn" role="status" title="نشست عمداً به شیفت جدید منتقل نمی‌شود؛ برای ثبت با شیفت برنامه‌ریزی‌شده، خروج کنید و با PIN شیفت جدید وارد شوید.">ورود فعال: {state.me.key} — شیفت برنامهٔ امروز: {scheduledShiftKey}؛ برای تغییر، خروج و ورود کنید</span>}
             {lastSync && <span className="chip" title="آخرین به‌روزرسانی داده از سرور"><Icon name="clock" size={12} /> {lastSync}</span>}
-            {nodeRole === "secondary" && (syncPending > 0 || syncStorageError) && (
-              <span className="chip" role="status" aria-live="polite" title={syncStorageError || "ثبت‌های سیستم دوم در صف محلی پایدار هستند و تا اتصال امن به سیستم اصلی منتظر می‌مانند."} style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>
+            {(syncPending > 0 || syncStorageError) && (
+              <span className="chip" role="status" aria-live="polite" title={syncStorageError || "ثبت‌های این سیستم در صف محلی پایدار هستند و تا اتصال امن به سیستم مقابل منتظر می‌مانند."} style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>
                 <Icon name="wave" size={12} /> {syncStorageError ? "هشدار صف محلی" : `${syncPending} ثبت محلی؛ منتظر همگام‌سازی`}
               </span>
             )}
-            {nodeRole === "secondary" && syncConflicts.length > 0 && <button type="button" className="chip danger" onClick={() => openModal("بررسی ثبت‌های همگام‌نشده", <SyncConflictReview events={syncConflicts} onRetry={retryConflict} onDiscard={discardConflict} />, { wide: true })}>{syncConflicts.length} مورد نیازمند بررسی</button>}
+            {syncConflicts.length > 0 && <button type="button" className="chip danger" onClick={() => openModal("بررسی ثبت‌های همگام‌نشده", <SyncConflictReview events={syncConflicts} onRetry={retryConflict} onDiscard={discardConflict} />, { wide: true })}>{syncConflicts.length} مورد نیازمند بررسی</button>}
             {(pendingQueue.entries.length > 0 || pendingQueue.problem) && (
               <button type="button" className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }} title="ثبت‌های قدیمی به‌صورت خودکار ارسال نمی‌شوند" onClick={() => openModal("بررسی ثبت‌های قدیمی این مرورگر", <LegacyQueueReview />, { wide: true })}>
                 <Icon name="wave" size={12} /> {pendingQueue.problem ? "وضعیت ثبت‌های قدیمی نامشخص؛ نیازمند بررسی" : `${pendingQueue.entries.length} ثبت قدیمی نیازمند بررسی`}
@@ -914,13 +912,13 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
       {connectDialogOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="central-connect-title" onClick={(e) => { if (e.target === e.currentTarget) { setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false); } }}>
           <form className="modal-card small" onSubmit={(e) => { e.preventDefault(); void connectToPrimaryAccount(); }}>
-            <div className="modal-head"><div><h2 id="central-connect-title">اتصال امن به سیستم اصلی</h2><p className="sub">برای تأیید همگام‌سازی، PIN همین شیفت در سیستم اصلی را وارد کنید.</p></div>
+            <div className="modal-head"><div><h2 id="central-connect-title">اتصال امن به سیستم مقابل</h2><p className="sub">برای تأیید همگام‌سازی، PIN همین شیفت در سیستم مقابل را وارد کنید.</p></div>
               <button type="button" className="close-x" onClick={() => { setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false); }} aria-label="بستن">×</button>
             </div>
             <div className="modal-body">
-              <div className="note">PIN فقط از مسیر HTTPS به سیستم اصلی فرستاده می‌شود و در صف یا تنظیمات ذخیره نمی‌شود. اگر ورود دوعاملی فعال است، کد آن را هم وارد کنید.</div>
-              <div className="field"><label htmlFor="central-pin">PIN سیستم اصلی</label><input id="central-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={mainPin} onChange={(e) => setMainPin(e.target.value.replace(/\D/g, "").slice(0, 4))} autoFocus /></div>
-              {mainNeedsTotp && <div className="field"><label htmlFor="central-totp">کد دوعاملی سیستم اصلی</label><input id="central-totp" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={mainTotp} onChange={(e) => setMainTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>}
+              <div className="note">PIN فقط از مسیر HTTPS به سیستم مقابل فرستاده می‌شود و در صف یا تنظیمات ذخیره نمی‌شود. اگر ورود دوعاملی فعال است، کد آن را هم وارد کنید.</div>
+              <div className="field"><label htmlFor="central-pin">PIN سیستم مقابل</label><input id="central-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={mainPin} onChange={(e) => setMainPin(e.target.value.replace(/\D/g, "").slice(0, 4))} autoFocus /></div>
+              {mainNeedsTotp && <div className="field"><label htmlFor="central-totp">کد دوعاملی سیستم مقابل</label><input id="central-totp" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={mainTotp} onChange={(e) => setMainTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>}
               <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}><button type="button" className="btn" disabled={mainLoginBusy} onClick={() => { setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false); }}>بعداً</button><button type="submit" className="btn primary" disabled={mainLoginBusy || mainPin.length !== 4 || (mainNeedsTotp && mainTotp.length !== 6)}>{mainLoginBusy ? "در حال اتصال…" : "تأیید و همگام‌سازی"}</button></div>
             </div>
           </form>

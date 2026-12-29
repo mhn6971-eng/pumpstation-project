@@ -56,7 +56,7 @@ export default function AlertsTab() {
       setPeerStatus(result);
       if (result.status === "connected") {
         toast(`ارتباط ${result.role === "secondary" ? "سیستم اصلی" : "سیستم دوم"} برقرار است: ${result.target ?? ""}`);
-        if (result.role === "secondary" && result.sessionReady) window.dispatchEvent(new Event("ps-sync-trigger"));
+        if (result.sessionReady) window.dispatchEvent(new Event("ps-sync-trigger"));
       }
       else if (result.status === "version_mismatch") toast(`IP در دسترس است اما نسخه‌ها یکسان نیستند (${result.serverVersion ?? "نامشخص"})`, "error");
       else toast(result.status === "not_configured" ? "IP سیستم مقابل هنوز تنظیم نشده است" : result.status === "insecure_target" ? "نشانی معتبر نیست؛ IP خصوصی و HTTPS را وارد کنید" : "پاسخی از سیستم مقابل دریافت نشد؛ برنامهٔ سیستم مقابل باید باز باشد", "error");
@@ -216,7 +216,7 @@ export default function AlertsTab() {
           </span>
           {peerStatus.target && <span className="chip muted mono" dir="ltr">{peerStatus.target}</span>}
           <button type="button" className="btn tiny" disabled={peerChecking} onClick={() => void checkPeer()}><Icon name="refresh" size={13} /> {peerChecking ? "در حال بررسی…" : "به‌روزرسانی اتصال"}</button>
-          {localInfo?.role === "secondary" && (
+          {localInfo && (
             <button type="button" className="btn tiny green" onClick={() => window.dispatchEvent(new Event("ps-sync-trigger"))}>همگام‌سازی الان</button>
           )}
         </div>
@@ -256,7 +256,7 @@ export default function AlertsTab() {
           <div className="field"><label htmlFor="peer-system2">IP سیستم ۲</label><input id="peer-system2" className="input mono" dir="ltr" placeholder="https://192.168.1.11:3443" value={peerAddresses.system2Address} disabled={state.me.role !== "admin"} onChange={(e) => setPeerAddresses((old) => ({ ...old, system2Address: e.target.value }))} /></div>
         </div>
         <div className="row" style={{ justifyContent: "space-between", marginTop: 8 }}>
-          <span className="small muted">در سیستم ۲، ثبت‌ها روی هر دو سیستم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
+          <span className="small muted">ثبت‌های هر سیستم به‌صورت خودکار روی سیستم مقابل هم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
           {state.me.role === "admin" && <button type="button" className="btn primary" disabled={busy} onClick={() => void savePeerAddresses()}>ذخیرهٔ دستی IPها</button>}
         </div>
         {state.me.role !== "admin" && <div className="tiny muted" style={{ marginTop: 6 }}>برای ویرایش یا جفت‌سازی IPها با حساب مدیر وارد شوید.</div>}

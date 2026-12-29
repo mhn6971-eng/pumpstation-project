@@ -22,11 +22,11 @@ import {
 } from "@/db/schema";
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
-import { centralSessionFor, clearCentralSession } from "@/lib/central-session";
+import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
 import { addDaysToDay, operationalDay } from "@/lib/jalali";
 import { peerFetch } from "@/lib/peer-fetch";
-import { parseConfiguredPeerAddress } from "@/lib/peer-target";
-import { withSyncActionGate } from "@/lib/sync-pull-gate";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
+import { withSyncPullGate } from "@/lib/sync-pull-gate";
 import { APP_VERSION } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
@@ -80,7 +80,7 @@ export async function GET() {
 
   await ensureSeed();
   const op = operationalDay();
-  const sinceDay = addDaysToDay(op.day, -35);
+  const sinceDay = addDaysToDay(op.day, -90);
 
   const [
     shiftRows,
@@ -110,15 +110,15 @@ export async function GET() {
     db.select().from(dailyTotals).where(gte(dailyTotals.day, sinceDay)),
     db.select().from(motorReadings).where(gte(motorReadings.day, sinceDay)),
     db.select().from(operatorNotes).where(gte(operatorNotes.day, sinceDay)),
-    db.select().from(alerts).orderBy(desc(alerts.id)).limit(200),
-    db.select().from(motorServices).orderBy(desc(motorServices.id)).limit(100),
-    db.select().from(meggerTests).orderBy(desc(meggerTests.id)).limit(100),
-    db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(100),
-    db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(100),
+    db.select().from(alerts).orderBy(desc(alerts.id)).limit(1000),
+    db.select().from(motorServices).orderBy(desc(motorServices.id)).limit(1000),
+    db.select().from(meggerTests).orderBy(desc(meggerTests.id)).limit(1000),
+    db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(1000),
+    db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(1000),
     db.select().from(pmTemplates),
-    db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(100),
-    db.select().from(problems).orderBy(desc(problems.id)).limit(100),
-    db.select().from(reports).orderBy(desc(reports.id)).limit(80),
+    db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(1000),
+    db.select().from(problems).orderBy(desc(problems.id)).limit(1000),
+    db.select().from(reports).orderBy(desc(reports.id)).limit(500),
     db.select().from(motorStateLogs).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
   ]);
 
@@ -151,20 +151,20 @@ export async function GET() {
 export async function POST() {
   const user = await getSessionUser();
   if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401 });
-  if (process.env.PUMPSTATION_NODE_ROLE !== "secondary") {
-    return Response.json({ ok: false, error: "این مسیر فقط در سیستم دوم فعال است" }, { status: 409 });
-  }
 
-  return withSyncActionGate(async () => {
+  // Bidirectional mirror pull: each node fetches the peer's payload with its
+  // own peer session and upserts it locally, exclusively vs local writes.
+  return withSyncPullGate(async () => {
     await ensureSeed();
+    const role = selfRole();
     const cfg = await getAllSettings();
-    const target = parseConfiguredPeerAddress(cfg.system1Address || process.env.PUMPSTATION_PRIMARY_URL || "");
+    const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
     if (!target) {
-      return Response.json({ ok: false, error: "نشانی سیستم اصلی تنظیم نشده است" }, { status: 400 });
+      return Response.json({ ok: false, error: "نشانی سیستم مقابل تنظیم نشده است" }, { status: 400 });
     }
-    const session = centralSessionFor(user.key);
+    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
     if (!session) {
-      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم اصلی آماده نیست" }, { status: 401 });
+      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم مقابل آماده نیست" }, { status: 401 });
     }
 
     let response;
@@ -180,16 +180,16 @@ export async function POST() {
     }
 
     if (response.status === 401 || response.status === 403) {
-      clearCentralSession(user.key);
-      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم اصلی منقضی شد" }, { status: 401 });
+      if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم مقابل منقضی شد" }, { status: 401 });
     }
     if (!response.ok) {
-      return Response.json({ ok: false, transient: true, error: "دریافت داده‌ها از سیستم اصلی ناموفق بود" }, { status: 502 });
+      return Response.json({ ok: false, transient: true, error: "دریافت داده‌ها از سیستم مقابل ناموفق بود" }, { status: 502 });
     }
 
     const body = (await response.json()) as { ok?: boolean; mirror?: MirrorPayload };
     if (!body?.ok || !body.mirror || body.mirror.version !== APP_VERSION) {
-      return Response.json({ ok: false, error: "نسخه یا ساختار دادهٔ سیستم اصلی هم‌خوان نیست" }, { status: 409 });
+      return Response.json({ ok: false, error: "نسخه یا ساختار دادهٔ سیستم مقابل هم‌خوان نیست" }, { status: 409 });
     }
     const mirror = body.mirror;
 
@@ -641,6 +641,6 @@ export async function POST() {
       }
     });
 
-    return Response.json({ ok: true, syncedAt: new Date().toISOString() });
+    return Response.json({ ok: true, syncMode: role === "primary" ? "pull" : "mirror", syncedAt: new Date().toISOString() });
   });
 }
