@@ -74,7 +74,7 @@ const SECTIONS = [
     "scripts/init-db.mjs", "scripts/doctor.mjs",
     "scripts/mirror-backup.mjs", "scripts/pg-init.mjs", "scripts/pg-dump.mjs",
     "scripts/pg-import-json.mjs", "scripts/serve.mjs", "scripts/bulk-import.mjs", "scripts/update-runner.mjs", "scripts/update-transaction-model.mjs", "scripts/update-journal.mjs", "scripts/update-stage.mjs", "scripts/update-snapshot.mjs", "scripts/update-snapshot-restore.mjs", "scripts/update-process.mjs", "scripts/update-windows-process-observer.mjs", "scripts/update-layout.mjs", "scripts/update-rc1-single-layout.mjs", "scripts/inspect-rc1-installation.mjs", "scripts/update-swap-experimental.mjs", "scripts/update-fixture-coordinator.mjs", "scripts/update-fixture-prepare.mjs", "scripts/update-fixture-activation.mjs", "scripts/update-fixture-recovery.mjs", "scripts/recovery-bundle-import.mjs", "scripts/import-recovery-cli.mjs",
-    "scripts/generate-code-all.mjs", "scripts/extract-code-all.mjs", "scripts/package-update.py", "scripts/test-fresh-install.mjs", "scripts/stackblitz-warning.mjs",
+    "scripts/generate-code-all.mjs", "scripts/extract-code-all.mjs", "scripts/package-update.py", "scripts/update-windows.ps1", "scripts/test-fresh-install.mjs", "scripts/stackblitz-warning.mjs",
   ] },
   { title: "آزمون‌های خودکار (audit)", files: [
     "audit/audit1.mjs", "audit/audit2.mjs", "audit/audit3.mjs", "audit/audit4.mjs",

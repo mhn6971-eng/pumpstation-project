@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.68   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 2d863d3
-تاریخ تولید: 2026-12-29   |   288 فایل   |   48,388 خط
+نسخهٔ برنامه: 1.4.69   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: ba8b0b2
+تاریخ تولید: 2026-12-29   |   294 فایل   |   49,600 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   379 خط
+     CHANGES-LOG-FA.txt                                   390 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -68,7 +68,7 @@
      src/lib/jalali.ts                                    306 خط
      src/lib/shift-calendar.ts                            22 خط
      src/lib/hour-format.ts                               15 خط
-     src/lib/domain.ts                                    341 خط
+     src/lib/domain.ts                                    344 خط
      src/lib/state.ts                                     406 خط
      src/lib/motor-history.ts                             15 خط
      src/lib/reporting.ts                                 492 خط
@@ -94,7 +94,7 @@
 
   ۴) مسیرهای API (src/app/api)
      src/app/api/auth/route.ts                            180 خط
-     src/app/api/actions/route.ts                         1699 خط
+     src/app/api/actions/route.ts                         1702 خط
      src/app/api/state/route.ts                           48 خط
      src/app/api/alerts/history/route.ts                  26 خط
      src/app/api/history/route.ts                         46 خط
@@ -130,7 +130,7 @@
   ۶) رابط کاربری (src/components)
      src/components/context.tsx                           31 خط
      src/components/ui.tsx                                136 خط
-     src/components/AppShell.tsx                          976 خط
+     src/components/AppShell.tsx                          981 خط
      src/components/Login.tsx                             118 خط
      src/components/Dashboard.tsx                         417 خط
      src/components/MotorCard.tsx                         137 خط
@@ -145,7 +145,7 @@
      src/components/ChartModal.tsx                        537 خط
      src/components/PrintBar.tsx                          77 خط
      src/components/PrintHeader.tsx                       43 خط
-     src/components/AlertsTab.tsx                         411 خط
+     src/components/AlertsTab.tsx                         443 خط
      src/components/ProblemsTab.tsx                       27 خط
      src/components/TrainingTab.tsx                       103 خط
      src/components/TechnicalGuides.tsx                   40 خط
@@ -189,6 +189,7 @@
      scripts/generate-code-all.mjs                        216 خط
      scripts/extract-code-all.mjs                         70 خط
      scripts/package-update.py                            76 خط
+     scripts/update-windows.ps1                           563 خط
      scripts/test-fresh-install.mjs                       247 خط
      scripts/stackblitz-warning.mjs                       14 خط
 
@@ -275,6 +276,9 @@
      src/app/api/sync/mirror/route.ts                     647 خط
      src/app/api/sync/pair/route.ts                       87 خط
      src/app/api/sync/pull/route.ts                       19 خط
+     src/app/api/sync/update/apply/route.ts               64 خط
+     src/app/api/sync/update/manifest/route.ts            28 خط
+     src/app/api/sync/update/package/route.ts             32 خط
      src/app/api/wincc-import/route.ts                    167 خط
      src/app/api/wincc-os/route.ts                        356 خط
      src/components/JalaliDatePicker.tsx                  103 خط
@@ -288,8 +292,9 @@
      src/lib/megger-assessment.ts                         117 خط
      src/lib/motor-diagnostics.ts                         120 خط
      src/lib/motor-hours.ts                               274 خط
-     src/lib/peer-fetch.ts                                304 خط
-     src/lib/peer-health.ts                               59 خط
+     src/lib/peer-fetch.ts                                336 خط
+     src/lib/peer-health.ts                               67 خط
+     src/lib/peer-update.ts                               365 خط
      src/lib/periodic-alert-rules.ts                      66 خط
      src/lib/periodic-alerts.ts                           95 خط
      src/lib/repair-request.ts                            77 خط
@@ -311,6 +316,7 @@
      audit/motor-diagnostics.test.mjs                     57 خط
      audit/motor-hours.test.mjs                           73 خط
      audit/peer-chat.test.mjs                             27 خط
+     audit/peer-update.test.mjs                           66 خط
      audit/periodic-alerts.test.mjs                       47 خط
      audit/tag-chart-and-chat-v1456.test.mjs              106 خط
      audit/wincc-import.test.mjs                          310 خط
@@ -343,7 +349,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "doctor": "node scripts/doctor.mjs",
-    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs",
+    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs",
     "test:integration": "node audit/audit1.mjs && node audit/audit2.mjs && node audit/audit3.mjs && node audit/audit4.mjs && node audit/audit5.mjs && node audit/audit6.mjs && node audit/conc.mjs",
     "test:integration:isolated": "node scripts/run-isolated-integration.mjs",
     "test:update-model": "node audit/update-transaction-model.test.mjs && node audit/update-journal.test.mjs",
@@ -381,7 +387,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.68",
+  "version": "1.4.69",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -393,13 +399,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.68",
+  "version": "1.4.69",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.68",
+      "version": "1.4.69",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7564,7 +7570,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (379 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (390 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7579,6 +7585,17 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.69: بروزرسانی خودکار برنامه بین دو سیستم
+------------------------------------------------------------------------------
+- درخواست کاربر: وقتی سیستم ۱ بروزرسانی می‌شود، سیستم ۲ هم خودش برنامه را بگیرد و بروز شود (بدون اینکه لازم باشد ZIP را دستی روی سیستم ۲ هم ببرید).
+- تغییرات:
+  - هر سیستم که نسخهٔ جدیدتری دارد، بستهٔ بروزرسانی‌اش را (همان مجموعه‌فایل و چیدمان ZIP انتشار) از مسیر امن موجود بین دو سیستم عرضه می‌کند؛ سیستم قدیمی‌تر نسخهٔ مقابل را می‌بیند، بسته را می‌گیرد، امضای SHA-256 و ساختار آن را بررسی می‌کند و با همان آپدیتر ویندوزی همیشگی خودش را بروز می‌کند و راه‌اندازی مجدد می‌شود. دفعه‌های بعد فقط کافی است یک سیستم را دستی بروز کنید؛ سیستم دیگر خودش بروز می‌شود.
+  - بررسی و دریافت خودکار است (وقتی برنامه باز است)؛ در پنل «اتصال برنامهٔ سیستم ۱ و سیستم ۲» نسخهٔ آماده نمایش داده می‌شود و مدیر می‌تواند با دکمهٔ «دریافت و بروزرسانی از سیستم مقابل» همان موقع انجامش دهد.
+  - کلید «بروزرسانی خودکار برنامه از سیستم مقابل» در همان پنل برای قطع/وصل این رفتار (پیش‌فرض روشن، فقط روی همان دستگاه).
+  - فقط نسخهٔ کاملاً جدیدتر پذیرفته می‌شود؛ دانلود محدود به ۱۰۰ مگابایت است، اگر تلاشی ناموفق باشد تا ۳۰ دقیقه دوباره تلاش خودکار نمی‌شود و ثبت‌ها و دادهٔ هر سیستم دست‌نخورده می‌مانند (آپدیتر قبل از تعویض، بک‌آپ دیتابیس می‌گیرد).
+- راستی‌آزمایی: شبیه‌سازی واقعی دو گره با نسخه‌های 1.4.69 و 1.4.68 کنار هم: گره قدیمی نسخهٔ جدید را دید، بسته را گرفت و بررسی کرد، بیرون پوشهٔ برنامه آمادهٔ نصب شد؛ تلاش ناموفق عقب می‌افتد، دکمهٔ اجباری مدیر کار می‌کند و کلید قطع/وصل درست عمل می‌کند. typecheck و lint و build و تست‌های خودکار.
+- نصب: این نسخه را یک‌بار روی هر دو سیستم دستی نصب کنید؛ از بروزرسانی بعدی به بعد، فقط یک سیستم را بروز کنید.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.68: همگام‌سازی دوطرفهٔ سیستم ۱ و سیستم ۲
 ------------------------------------------------------------------------------
@@ -12200,7 +12217,7 @@ export function displayServiceReason(value: unknown, kind: unknown): string {
   return text.replace(/^(سرویس ماهانه|اورهال موتور) — ساعت (\d+(?:\.\d+)?)(?=\s|$)/, (_all, prefix: string, hours: string) => `${prefix} — ساعت ${displayMotorHours(hours)}`);
 }
 
-── FILE: src/lib/domain.ts  (341 خط) ──
+── FILE: src/lib/domain.ts  (344 خط) ──
 
 export type EquipmentStatus = "ready" | "in_service";
 export type MotorState = "on" | "off" | "service" | "unknown";
@@ -12332,6 +12349,8 @@ export type Settings = {
   system2Address: string;
   /** اثر انگشت SHA-256 گواهی TLS همتا برای اعتماد امن و خودکار */
   peerTlsFingerprint: string;
+  /** بروزرسانی خودکار برنامه از سیستم مقابل وقتی نسخهٔ جدیدتری دارد (فقط همین دستگاه؛ همگام نمی‌شود) */
+  peerAutoUpdate: boolean;
   vibWarn: number;
   vibCrit: number;
   windingWarn: number;
@@ -12350,6 +12369,7 @@ export const DEFAULT_SETTINGS: Settings = {
   system1Address: "",
   system2Address: "",
   peerTlsFingerprint: "",
+  peerAutoUpdate: true,
   vibWarn: 4.5,
   vibCrit: 7.1,
   windingWarn: 80,
@@ -16515,7 +16535,7 @@ export async function DELETE(request: Request) {
   }
 }
 
-── FILE: src/app/api/actions/route.ts  (1699 خط) ──
+── FILE: src/app/api/actions/route.ts  (1702 خط) ──
 
 import { randomUUID } from "node:crypto";
 import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -17770,6 +17790,9 @@ async function handlePost(request: Request) {
           const value = typeof incoming[key] === "string" ? incoming[key].trim().slice(0, 100) : "";
           if (value && !parseConfiguredPeerAddress(value)) throw badRequest(`نشانی ${key === "system1Address" ? "سیستم اصلی" : "سیستم دوم"} باید IP خصوصی معتبر یا HTTPS://IP:PORT باشد`);
           clean[key] = value;
+        }
+        if (!isSyncReplay && typeof incoming.peerAutoUpdate === "boolean") {
+          clean.peerAutoUpdate = incoming.peerAutoUpdate;
         }
         if ((clean.system1Address !== undefined && !clean.system1Address) || (clean.system2Address !== undefined && !clean.system2Address)) {
           const cur = await getAllSettings();
@@ -23506,7 +23529,7 @@ export function Spinner({ label = "در حال دریافت…" }: { label?: str
   );
 }
 
-── FILE: src/components/AppShell.tsx  (976 خط) ──
+── FILE: src/components/AppShell.tsx  (981 خط) ──
 
 "use client";
 
@@ -23535,7 +23558,7 @@ import { playSmsChime, unlockChatAudio } from "@/lib/chat-sound";
 type PendingAction = { key: string; action: string; payload: Record<string, unknown>; at: number; tries: number };
 const QUEUE_KEY = "ps_pending_v1";
 type QueueRead = { entries: PendingAction[]; problem: "corrupt" | "unavailable" | null };
-type DeviceStatus = { status: "unknown" | "recent" | "stale" | "connected" | "disconnected" | "not_configured" | "insecure_target" | "version_mismatch"; ageSeconds?: number | null; target?: string; serverVersion?: string; sessionReady?: boolean };
+type DeviceStatus = { status: "unknown" | "recent" | "stale" | "connected" | "disconnected" | "not_configured" | "insecure_target" | "version_mismatch"; ageSeconds?: number | null; target?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean };
 function readQueue(): QueueRead {
   let raw: string | null;
   try { raw = localStorage.getItem(QUEUE_KEY); } catch { return { entries: [], problem: "unavailable" }; }
@@ -23606,6 +23629,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   const [mainLoginBusy, setMainLoginBusy] = useState(false);
   const syncBusyRef = useRef(false);
   const lastMirrorAtRef = useRef(0);
+  const peerUpdateAttemptedRef = useRef<Set<string>>(new Set());
   const [secondSystem, setSecondSystem] = useState<DeviceStatus>({ status: "unknown", ageSeconds: null });
   const [connectionChecking, setConnectionChecking] = useState(false);
   const [unreadChat, setUnreadChat] = useState<{ count: number; latest: PeerChatNotice | null }>({ count: 0, latest: null });
@@ -23929,6 +23953,10 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (!alive) return;
         setSecondSystem(data);
         if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
+        if (data.updateAvailable && data.serverVersion && !peerUpdateAttemptedRef.current.has(data.serverVersion)) {
+          peerUpdateAttemptedRef.current.add(data.serverVersion);
+          void fetch("/api/sync/update/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}), cache: "no-store" }).catch(() => {});
+        }
       } catch {
         if (alive) setSecondSystem({ status: "unknown", ageSeconds: null });
       }
@@ -28052,7 +28080,7 @@ export default function PrintHeader({ reportNumber, reportDate, recipient, subje
   );
 }
 
-── FILE: src/components/AlertsTab.tsx  (411 خط) ──
+── FILE: src/components/AlertsTab.tsx  (443 خط) ──
 
 "use client";
 
@@ -28083,8 +28111,9 @@ export default function AlertsTab() {
   const [remote, setRemote] = useState<{ status: "unknown" | "recent" | "stale"; ageSeconds: number | null }>({ status: "unknown", ageSeconds: null });
   const [secondBrowser, setSecondBrowser] = useState(false);
   const [peerAddresses, setPeerAddresses] = useState({ system1Address: state.settings.system1Address, system2Address: state.settings.system2Address });
-  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean }>({ status: "unknown" });
+  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean }>({ status: "unknown" });
   const [peerChecking, setPeerChecking] = useState(false);
+  const [applyingPeerUpdate, setApplyingPeerUpdate] = useState(false);
   const [localInfo, setLocalInfo] = useState<{ role: "primary" | "secondary"; httpsPort: number; ips: string[]; addresses: string[] } | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const [discoveredPeers, setDiscoveredPeers] = useState<{ origin: string; ip: string; port: number; version: string; matchesVersion: boolean }[]>([]);
@@ -28108,7 +28137,7 @@ export default function AlertsTab() {
     setPeerChecking(true);
     try {
       const response = await fetch("/api/sync/status", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(6000) });
-      const result = await response.json() as { status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean };
+      const result = await response.json() as { status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean };
       setPeerStatus(result);
       if (result.status === "connected") {
         toast(`ارتباط ${result.role === "secondary" ? "سیستم اصلی" : "سیستم دوم"} برقرار است: ${result.target ?? ""}`);
@@ -28158,6 +28187,25 @@ export default function AlertsTab() {
     } catch {
       toast("خطا در برقراری اتصال خودکار", "error");
     } finally { setPairing(false); }
+  }
+  async function applyPeerUpdateNow() {
+    setApplyingPeerUpdate(true);
+    try {
+      const response = await fetch("/api/sync/update/apply", {
+        method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ force: true }), signal: AbortSignal.timeout(180_000),
+      });
+      const data = await response.json().catch(() => null) as { ok?: boolean; outcome?: string; version?: string; error?: string } | null;
+      if (!response.ok || !data?.ok) toast(data?.error ?? "دریافت بروزرسانی از سیستم مقابل ناموفق بود", "error");
+      else if (data.outcome === "restarting") toast(`نسخهٔ ${data.version} دریافت شد؛ سامانه در حال بروزرسانی و راه‌اندازی مجدد است…`);
+      else if (data.outcome === "staged") toast(`نسخهٔ ${data.version} دریافت و بررسی شد (اعمال خودکار در این محیط فعال نیست).`);
+      else if (data.outcome === "up-to-date") toast("سیستم مقابل نسخهٔ جدیدتری ندارد");
+      else if (data.outcome === "deferred") toast("بروزرسانی جدید به‌تازگی ناموفق بوده است؛ کمی بعد دوباره تلاش می‌شود");
+      else if (data.outcome === "busy") toast("یک بروزرسانی در حال انجام است");
+      else toast("وضعیت بروزرسانی بررسی شد");
+    } catch {
+      toast("دریافت بروزرسانی از سیستم مقابل ناموفق بود", "error");
+    } finally { setApplyingPeerUpdate(false); }
   }
   async function savePeerAddresses() {
     const ok = await act("admin.settings", { settings: peerAddresses });
@@ -28275,6 +28323,12 @@ export default function AlertsTab() {
           {localInfo && (
             <button type="button" className="btn tiny green" onClick={() => window.dispatchEvent(new Event("ps-sync-trigger"))}>همگام‌سازی الان</button>
           )}
+          {peerStatus.updateAvailable && (
+            <>
+              <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>نسخهٔ {peerStatus.serverVersion} روی سیستم مقابل آماده است</span>
+              {state.me.role === "admin" && <button type="button" className="btn tiny green" disabled={applyingPeerUpdate} onClick={() => void applyPeerUpdateNow()}>{applyingPeerUpdate ? "در حال دریافت…" : "دریافت و بروزرسانی از سیستم مقابل"}</button>}
+            </>
+          )}
         </div>
         {localInfo && localInfo.ips.length > 0 && (
           <div className="note" style={{ marginBottom: 10 }}>
@@ -28315,6 +28369,12 @@ export default function AlertsTab() {
           <span className="small muted">ثبت‌های هر سیستم به‌صورت خودکار روی سیستم مقابل هم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
           {state.me.role === "admin" && <button type="button" className="btn primary" disabled={busy} onClick={() => void savePeerAddresses()}>ذخیرهٔ دستی IPها</button>}
         </div>
+        {state.me.role === "admin" && (
+          <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 10 }}>
+            <input type="checkbox" checked={state.settings.peerAutoUpdate !== false} onChange={(e) => { const checked = e.target.checked; void act("admin.settings", { settings: { peerAutoUpdate: checked } }); }} />
+            <span>بروزرسانی خودکار برنامه از سیستم مقابل: وقتی سیستم مقابل نسخهٔ جدیدتری دارد، این سیستم بستهٔ بروزرسانی را می‌گیرد، بررسی می‌کند و خودش را بروز می‌کند.</span>
+          </label>
+        )}
         {state.me.role !== "admin" && <div className="tiny muted" style={{ marginTop: 6 }}>برای ویرایش یا جفت‌سازی IPها با حساب مدیر وارد شوید.</div>}
       </Panel>
       <Panel title="سیستم اتاق کنترل پایین" icon="database" hint="پایش فعالیت مرورگر دستگاه دوم">
@@ -34078,7 +34138,7 @@ const SECTIONS = [
     "scripts/init-db.mjs", "scripts/doctor.mjs",
     "scripts/mirror-backup.mjs", "scripts/pg-init.mjs", "scripts/pg-dump.mjs",
     "scripts/pg-import-json.mjs", "scripts/serve.mjs", "scripts/bulk-import.mjs", "scripts/update-runner.mjs", "scripts/update-transaction-model.mjs", "scripts/update-journal.mjs", "scripts/update-stage.mjs", "scripts/update-snapshot.mjs", "scripts/update-snapshot-restore.mjs", "scripts/update-process.mjs", "scripts/update-windows-process-observer.mjs", "scripts/update-layout.mjs", "scripts/update-rc1-single-layout.mjs", "scripts/inspect-rc1-installation.mjs", "scripts/update-swap-experimental.mjs", "scripts/update-fixture-coordinator.mjs", "scripts/update-fixture-prepare.mjs", "scripts/update-fixture-activation.mjs", "scripts/update-fixture-recovery.mjs", "scripts/recovery-bundle-import.mjs", "scripts/import-recovery-cli.mjs",
-    "scripts/generate-code-all.mjs", "scripts/extract-code-all.mjs", "scripts/package-update.py", "scripts/test-fresh-install.mjs", "scripts/stackblitz-warning.mjs",
+    "scripts/generate-code-all.mjs", "scripts/extract-code-all.mjs", "scripts/package-update.py", "scripts/update-windows.ps1", "scripts/test-fresh-install.mjs", "scripts/stackblitz-warning.mjs",
   ] },
   { title: "آزمون‌های خودکار (audit)", files: [
     "audit/audit1.mjs", "audit/audit2.mjs", "audit/audit3.mjs", "audit/audit4.mjs",
@@ -34367,6 +34427,571 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+── FILE: scripts/update-windows.ps1  (563 خط) ──
+
+﻿$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+
+$NodeVersion = '22.22.2'
+$NpmVersion = '10.9.4'
+$Registry = 'https://registry.npmjs.org'
+$UpdaterErrorLog = $env:PUMPSTATION_ERROR_LOG
+if ([string]::IsNullOrWhiteSpace($UpdaterErrorLog)) { $UpdaterErrorLog = Join-Path $env:TEMP 'Pumpstation-update-error.log' }
+
+try {
+  $utf8 = [System.Text.UTF8Encoding]::new($false)
+  [Console]::OutputEncoding = $utf8
+  [Console]::InputEncoding = $utf8
+} catch { }
+
+function Write-Host {
+  [CmdletBinding()]
+  param(
+    [Parameter(Position = 0, ValueFromRemainingArguments = $true)] [AllowNull()] [object[]] $Object,
+    [ConsoleColor] $ForegroundColor,
+    [ConsoleColor] $BackgroundColor,
+    [string] $Separator = ' ',
+    [switch] $NoNewline
+  )
+  $shown = @(
+    foreach ($item in $Object) {
+      if ($null -eq $item) { '' }
+      else { [regex]::Replace([string]$item, '[^\x00-\x7F]', '?') }
+    }
+  )
+  $hostParams = @{ Object = $shown; Separator = $Separator }
+  if ($PSBoundParameters.ContainsKey('ForegroundColor')) { $hostParams.ForegroundColor = $ForegroundColor }
+  if ($PSBoundParameters.ContainsKey('BackgroundColor')) { $hostParams.BackgroundColor = $BackgroundColor }
+  if ($NoNewline) { $hostParams.NoNewline = $true }
+  Microsoft.PowerShell.Utility\Write-Host @hostParams
+}
+
+function Write-Title([string]$Text) {
+  Write-Host ''
+  Write-Host ('=' * 68) -ForegroundColor DarkCyan
+  Write-Host $Text -ForegroundColor Cyan
+  Write-Host ('=' * 68) -ForegroundColor DarkCyan
+}
+
+function Get-InstallRoot {
+  $local = [Environment]::GetFolderPath('LocalApplicationData')
+  if ([string]::IsNullOrWhiteSpace($local)) { throw 'Windows LocalAppData could not be determined.' }
+  return Join-Path $local 'Programs\Pumpstation'
+}
+
+function Get-ExistingInstallRoot {
+  $script:PsInstallCandidates = @()
+  function Add-PsInstallCandidate([string]$Path) {
+    try {
+      if ([string]::IsNullOrWhiteSpace($Path)) { return }
+      $full = [IO.Path]::GetFullPath($Path)
+      if ($script:PsInstallCandidates -contains $full) { return }
+      if (Test-Path -LiteralPath (Join-Path $full 'config\install.json') -PathType Leaf) { $script:PsInstallCandidates += $full }
+    } catch { }
+  }
+  Add-PsInstallCandidate $env:PUMPSTATION_HOME
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  # Folders near this script (ZIP extracted inside/near the install root)
+  try {
+    $cursorPath = $PSScriptRoot
+    for ($level = 0; $level -lt 5; $level++) {
+      $cursorPath = Split-Path -Parent $cursorPath
+      if ([string]::IsNullOrWhiteSpace($cursorPath)) { break }
+      Add-PsInstallCandidate $cursorPath
+      try {
+        foreach ($childDir in @(Get-ChildItem -LiteralPath $cursorPath -Directory -ErrorAction SilentlyContinue)) {
+          Add-PsInstallCandidate $childDir.FullName
+        }
+      } catch { }
+    }
+  } catch { }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  # Running Pumpstation server process reveals the exact app folder
+  try {
+    $runningNodes = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue)
+    foreach ($nodeProc in $runningNodes) {
+      $cmdLine = [string]$nodeProc.CommandLine
+      if ($cmdLine -match 'serve\.mjs') {
+        $serveMatch = [regex]::Match($cmdLine, '"([^"]*\\scripts\\serve\.mjs)"')
+        if (-not $serveMatch.Success) { $serveMatch = [regex]::Match($cmdLine, '(\S*\\scripts\\serve\.mjs)') }
+        if ($serveMatch.Success) {
+          $foundAppDir = Split-Path -Parent (Split-Path -Parent $serveMatch.Groups[1].Value)
+          Add-PsInstallCandidate $foundAppDir
+          try { Add-PsInstallCandidate (Split-Path -Parent $foundAppDir) } catch { }
+        }
+      }
+    }
+  } catch { }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  # Desktop/Start Menu shortcut points at the install root
+  try {
+    $shellCom = New-Object -ComObject WScript.Shell
+    $shortcutPaths = @(
+      (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pumpstation.lnk'),
+      (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Pumpstation.lnk')
+    )
+    foreach ($shortcutPath in $shortcutPaths) {
+      try {
+        if (Test-Path -LiteralPath $shortcutPath -PathType Leaf) {
+          $shortcut = $shellCom.CreateShortcut($shortcutPath)
+          if ($shortcut.WorkingDirectory) { Add-PsInstallCandidate ([string]$shortcut.WorkingDirectory) }
+          $shortcutArgs = [string]$shortcut.Arguments
+          if ($shortcutArgs -match '"([^"]+\.vbs)"') { Add-PsInstallCandidate (Split-Path -Parent $Matches[1]) }
+        }
+      } catch { }
+    }
+  } catch { }
+  if ($script:PsInstallCandidates.Count -gt 0) { return $script:PsInstallCandidates[0] }
+  try { Add-PsInstallCandidate (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation') } catch { }
+  try {
+    foreach ($profileDir in @(Get-ChildItem -LiteralPath 'C:\Users' -Directory -ErrorAction SilentlyContinue)) {
+      if ($profileDir.Name -in @('Public', 'Default', 'Default User', 'All Users')) { continue }
+      Add-PsInstallCandidate (Join-Path $profileDir.FullName 'AppData\Local\Programs\Pumpstation')
+    }
+  } catch { }
+  if ($env:ProgramData) { Add-PsInstallCandidate (Join-Path $env:ProgramData 'Pumpstation') }
+  $searchRoots = @()
+  try { $scriptDrive = [IO.Path]::GetPathRoot($PSScriptRoot); if ($scriptDrive) { $searchRoots += $scriptDrive } } catch { }
+  foreach ($driveRoot in @('C:\', 'D:\', 'E:\')) { if (Test-Path -LiteralPath $driveRoot) { $searchRoots += $driveRoot } }
+  $orderedRoots = @()
+  foreach ($preferredDrive in @('D:\', 'C:\', 'E:\')) { if ($searchRoots -contains $preferredDrive) { $orderedRoots += $preferredDrive } }
+  foreach ($anyRoot in $searchRoots) { if ($orderedRoots -notcontains $anyRoot) { $orderedRoots += $anyRoot } }
+  foreach ($rootPath in $orderedRoots) {
+    if ($script:PsInstallCandidates.Count -gt 0) { break }
+    try {
+      $queue = New-Object System.Collections.Generic.Queue[object]
+      $queue.Enqueue([pscustomobject]@{ Path = $rootPath; Depth = 0 })
+      $visitedDirs = 0
+      $scanDeadline = (Get-Date).AddSeconds(90)
+      while ($queue.Count -gt 0 -and $visitedDirs -lt 20000 -and (Get-Date) -lt $scanDeadline) {
+        $queueItem = $queue.Dequeue()
+        $currentDir = [string]$queueItem.Path
+        $currentDepth = [int]$queueItem.Depth
+        $visitedDirs++
+        if ($visitedDirs % 2000 -eq 0) { Write-Host ("Searching drives for existing installation... ({0} folders checked)" -f $visitedDirs) -ForegroundColor DarkGray }
+        if (Test-Path -LiteralPath (Join-Path $currentDir 'config\install.json') -PathType Leaf) {
+          Add-PsInstallCandidate $currentDir
+          if ($script:PsInstallCandidates.Count -gt 0) { break }
+        }
+        if ($currentDepth -ge 4) { continue }
+        try {
+          foreach ($childDir in @(Get-ChildItem -LiteralPath $currentDir -Directory -ErrorAction SilentlyContinue)) {
+            if ($childDir.Name -in @('node_modules', '.next', '.git')) { continue }
+            try {
+              if ($PSScriptRoot -and $PSScriptRoot.Length -gt 3 -and $childDir.FullName.StartsWith($PSScriptRoot, [StringComparison]::OrdinalIgnoreCase)) { continue }
+            } catch { }
+            Add-PsInstallCandidate $childDir.FullName
+            $queue.Enqueue([pscustomobject]@{ Path = $childDir.FullName; Depth = $currentDepth + 1 })
+          }
+          if ($script:PsInstallCandidates.Count -gt 0) { break }
+        } catch { }
+        if ($script:PsInstallCandidates.Count -gt 0) { break }
+      }
+    } catch { }
+  }
+  if ($script:PsInstallCandidates.Count -eq 0) { return $null }
+  if ($script:PsInstallCandidates.Count -gt 1) { Write-Host ("Found existing Pumpstation installations: {0}" -f ($script:PsInstallCandidates -join '; ')) -ForegroundColor Yellow }
+  return $script:PsInstallCandidates[0]
+}
+
+function Get-DependencyFingerprint([string]$LockFile) {
+  $lockText = Get-Content -LiteralPath $LockFile -Raw
+  $topVersionRegex = [regex]::new('(?m)^(\s*"version"\s*:\s*")[^"]*(")')
+  $rootVersionRegex = [regex]::new('(?s)("packages"\s*:\s*\{\s*""\s*:\s*\{.*?"version"\s*:\s*")[^"]*(")')
+  $normalized = $topVersionRegex.Replace($lockText, '$1$2', 1)
+  $normalized = $rootVersionRegex.Replace($normalized, '$1$2', 1)
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try {
+    $digest = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($normalized))
+    return ([BitConverter]::ToString($digest)).Replace('-', '').ToLowerInvariant()
+  } finally { $sha.Dispose() }
+}
+
+function Test-InstalledDependencies([string]$AppDir, [string]$Fingerprint) {
+  if (-not (Test-Path -LiteralPath $AppDir -PathType Container)) { return $false }
+  $stamp = Join-Path $AppDir '.pumpstation-dependencies.sha256'
+  if (-not (Test-Path -LiteralPath $stamp -PathType Leaf)) { return $false }
+  if ((Get-Content -LiteralPath $stamp -Raw).Trim() -ne $Fingerprint) { return $false }
+  foreach ($relative in @(
+    'node_modules/.package-lock.json',
+    'node_modules/next/package.json',
+    'node_modules/drizzle-orm/package.json',
+    'node_modules/@electric-sql/pglite/package.json',
+    'node_modules/typescript/package.json'
+  )) {
+    if (-not (Test-Path -LiteralPath (Join-Path $AppDir $relative) -PathType Leaf)) { return $false }
+  }
+  return $true
+}
+
+function Test-RegistryOnline {
+  try {
+    Invoke-WebRequest -Uri "$Registry/-/ping" -Method Get -TimeoutSec 8 -UseBasicParsing | Out-Null
+    return $true
+  } catch { return $false }
+}
+
+function Test-LocalPortFree([int]$Port) {
+  $listener = $null
+  try {
+    $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $Port)
+    $listener.Start()
+    return $true
+  } catch { return $false }
+  finally { if ($listener) { $listener.Stop() } }
+}
+
+function Set-AppEnvironment($Config) {
+  $env:NODE_ENV = 'production'
+  $env:DATABASE_URL = ''
+  $env:PGLITE_DATA_DIR = $Config.databaseDir
+  $env:BACKUP_DIR = $Config.backupDir
+  $env:CATALOG_DIR = $Config.catalogDir
+  $env:ARCHIVE_DIR = $Config.archiveDir
+  $env:MIRROR_DIR = $Config.mirrorDir
+  $env:PGDUMP_DIR = $Config.pgdumpDir
+  $env:PROCESS_REPORT_DIR = $Config.processReportDir
+  $env:PM_REPORT_DIR = $Config.pmReportDir
+  $env:REPORTS_DIR = if ($Config.reportFilesDir) { $Config.reportFilesDir } else { Join-Path $Config.dataRoot ([string][char]0x06AF + [char]0x0632 + [char]0x0627 + [char]0x0631 + [char]0x0634 + [char]0x200C + [char]0x0647 + [char]0x0627) }
+  $env:ROSTER_FILE = $Config.rosterFile
+  $env:SESSION_SECRET_DIR = $Config.sessionSecretDir
+  $env:MIRROR_TOKEN_FILE = $Config.mirrorTokenFile
+  $env:PUMPSTATION_NODE_ROLE = if ($Config.nodeRole -eq 'secondary') { 'secondary' } else { 'primary' }
+  $env:PUMPSTATION_PRIMARY_URL = if ($Config.nodeRole -eq 'secondary' -and $Config.primaryUrl) { [string]$Config.primaryUrl } else { '' }
+  $env:PUMPSTATION_HOME = $Config.installRoot
+  $env:PUMPSTATION_APP_DIR = $Config.appDir
+  $env:PUMPSTATION_DATA_ROOT = $Config.dataRoot
+  $env:PUMPSTATION_LAUNCHER = Join-Path $Config.installRoot 'launch-pumpstation.ps1'
+  $env:PUMPSTATION_LAUNCHER_KIND = 'powershell'
+  $env:PUMPSTATION_UPDATE_STATUS_FILE = Join-Path $Config.dataRoot 'update-status.json'
+  $env:PUMPSTATION_UPDATE_LOCK_FILE = Join-Path $Config.dataRoot 'update.lock'
+  $env:PUMPSTATION_UPDATE_LOG_FILE = Join-Path $Config.logDir 'auto-update.log'
+  $env:NEXT_TELEMETRY_DISABLED = '1'
+  $env:PUMPSTATION_HTTPS_PORT = if ($Config.httpsPort) { [string]$Config.httpsPort } else { '3443' }
+  $env:TRUST_PROXY = '1'
+  $env:npm_config_color = 'false'
+  $env:FORCE_COLOR = '0'
+  $npmBin = Join-Path (Join-Path $Config.runtimeDir 'npm') 'bin'
+  $env:PATH = $Config.runtimeDir + ';' + $npmBin + ';' + $env:PATH
+}
+
+function Invoke-Checked([string]$Executable, [string[]]$Arguments, [string]$WorkingDirectory, [string]$Description) {
+  Write-Host $Description -ForegroundColor Cyan
+  Push-Location $WorkingDirectory
+  try {
+    & $Executable @Arguments
+    if ($LASTEXITCODE -ne 0) { throw ("Command failed (exit {0}): {1}" -f $LASTEXITCODE, $Description) }
+  } finally { Pop-Location }
+}
+
+function Stop-RunningPumpstation($Config, [string]$InstallRoot, [string]$AppDir) {
+  $tlsPidPath = Join-Path $InstallRoot 'config\tls-proxy.pid'
+  $proxyPids = @()
+  if (Test-Path -LiteralPath $tlsPidPath -PathType Leaf) {
+    $rawTls = (Get-Content -LiteralPath $tlsPidPath -Raw).Trim()
+    $parsedTls = 0
+    if ([int]::TryParse($rawTls, [ref]$parsedTls)) { $proxyPids += $parsedTls }
+  }
+  try {
+    $managedProxies = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction Stop | Where-Object {
+      $_.CommandLine -and
+      $_.CommandLine.IndexOf($AppDir, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+      $_.CommandLine -match '(?i)lan-tls-proxy\.mjs'
+    })
+    $proxyPids += @($managedProxies | ForEach-Object { [int]$_.ProcessId })
+  } catch { }
+  foreach ($proxyPid in @($proxyPids | Select-Object -Unique)) {
+    $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $proxyPid" -ErrorAction SilentlyContinue
+    if ($proc -and $proc.CommandLine -and $proc.CommandLine.IndexOf('lan-tls-proxy.mjs', [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+      & taskkill.exe /PID $proxyPid /T /F 2>$null | Out-Null
+      if ($LASTEXITCODE -ne 0) { Stop-Process -Id $proxyPid -Force -ErrorAction SilentlyContinue }
+    }
+  }
+  Remove-Item -LiteralPath $tlsPidPath -Force -ErrorAction SilentlyContinue
+
+  $pidPath = Join-Path $InstallRoot 'config\server.pid'
+  $serverPids = @()
+  if (Test-Path -LiteralPath $pidPath -PathType Leaf) {
+    $rawPid = (Get-Content -LiteralPath $pidPath -Raw).Trim()
+    $parsedPid = 0
+    if ([int]::TryParse($rawPid, [ref]$parsedPid)) { $serverPids += $parsedPid }
+  }
+  try {
+    $managedNodes = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction Stop | Where-Object {
+      $_.CommandLine -and
+      $_.CommandLine.IndexOf($AppDir, [StringComparison]::OrdinalIgnoreCase) -ge 0
+    })
+    $serverPids += @($managedNodes | ForEach-Object { [int]$_.ProcessId })
+  } catch { }
+
+  foreach ($serverPid in @($serverPids | Select-Object -Unique)) {
+    $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $serverPid" -ErrorAction SilentlyContinue
+    if ($proc -and $proc.CommandLine -and $proc.CommandLine.IndexOf($AppDir, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+      & taskkill.exe /PID $serverPid /T /F 2>$null | Out-Null
+      if ($LASTEXITCODE -ne 0) { Stop-Process -Id $serverPid -Force -ErrorAction SilentlyContinue }
+    }
+  }
+
+  for ($attempt = 0; $attempt -lt 30; $attempt++) {
+    $remaining = @()
+    try {
+      $remaining = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction Stop | Where-Object {
+        $_.CommandLine -and $_.CommandLine.IndexOf($AppDir, [StringComparison]::OrdinalIgnoreCase) -ge 0
+      })
+    } catch { $remaining = @() }
+    if ($remaining.Count -eq 0) { break }
+    Start-Sleep -Milliseconds 500
+  }
+
+  $stillAlive = @()
+  try {
+    $stillAlive = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction Stop | Where-Object {
+      $_.CommandLine -and $_.CommandLine.IndexOf($AppDir, [StringComparison]::OrdinalIgnoreCase) -ge 0
+    })
+  } catch { }
+  if ($stillAlive.Count -gt 0) {
+    throw 'Could not stop all running Pumpstation node processes cleanly; update cancelled without modifying data.'
+  }
+
+  Remove-Item -LiteralPath $pidPath -Force -ErrorAction SilentlyContinue
+
+  $port = 3000
+  try { if ($Config.port) { $port = [int]$Config.port } } catch { }
+  for ($waitPort = 0; $waitPort -lt 20; $waitPort++) {
+    if (Test-LocalPortFree $port) { break }
+    Start-Sleep -Milliseconds 500
+  }
+  if (-not (Test-LocalPortFree $port)) {
+    throw "Port $port is still in use after stopping Pumpstation. Close any open Pumpstation window and retry."
+  }
+
+  $guardFile = Join-Path $Config.databaseDir '.pumpstation.lock.guard'
+  if (Test-Path -LiteralPath $guardFile) {
+    throw 'Database lock guard is active (.pumpstation.lock.guard); update cancelled to protect the database.'
+  }
+  $lockFile = Join-Path $Config.databaseDir '.pumpstation.lock'
+  if (Test-Path -LiteralPath $lockFile -PathType Leaf) {
+    try {
+      $lockInfo = Get-Content -LiteralPath $lockFile -Raw | ConvertFrom-Json
+      if ($lockInfo.pid) {
+        $holder = Get-Process -Id ([int]$lockInfo.pid) -ErrorAction SilentlyContinue
+        if ($holder) {
+          throw ("Database is still locked by active PID {0}; update cancelled without modifying data." -f $lockInfo.pid)
+        }
+      }
+    } catch {
+      if ($_.Exception.Message -like 'Database is still locked*') { throw }
+    }
+  }
+}
+
+$stageApp = $null
+$previousApp = $null
+$appSwapped = $false
+
+try {
+  Write-Title 'STEP 1/7 - Verify existing Pumpstation installation'
+  $sourceApp = Join-Path $PSScriptRoot 'pumpstation-v1.2'
+  $sourcePackagePath = Join-Path $sourceApp 'package.json'
+  $sourceLockPath = Join-Path $sourceApp 'package-lock.json'
+  if (-not (Test-Path -LiteralPath $sourcePackagePath -PathType Leaf) -or -not (Test-Path -LiteralPath $sourceLockPath -PathType Leaf)) {
+    throw 'Update package is incomplete: pumpstation-v1.2/package.json or package-lock.json is missing.'
+  }
+  $sourcePackage = Get-Content -LiteralPath $sourcePackagePath -Raw | ConvertFrom-Json
+  $targetVersion = [string]$sourcePackage.version
+  if ([string]::IsNullOrWhiteSpace($targetVersion)) { throw 'Target application version could not be read.' }
+
+  $installRoot = Get-ExistingInstallRoot
+  if ([string]::IsNullOrWhiteSpace($installRoot)) {
+    $localFallback = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Pumpstation'
+    throw "Existing Pumpstation installation was not found at $(Join-Path $localFallback 'config\install.json') (also searched other user profiles, ProgramData, folders near this updater, and a bounded scan of fixed drives for any config\install.json folder). If Pumpstation is installed under a different Windows user or folder, set PUMPSTATION_HOME to that installation folder and run again, or use install-windows.bat for a fresh installation."
+  }
+  $configPath = Join-Path $installRoot 'config\install.json'
+  Write-Host ("Using existing installation: {0}" -f $installRoot) -ForegroundColor Green
+  $config = [IO.File]::ReadAllText($configPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $currentVersion = [string]$config.appVersion
+  $appDir = [IO.Path]::GetFullPath([string]$config.appDir)
+  $runtimeDir = [IO.Path]::GetFullPath([string]$config.runtimeDir)
+  $nodePath = Join-Path $runtimeDir 'node.exe'
+  $npmCli = Join-Path (Join-Path $runtimeDir 'npm') 'bin\npm-cli.js'
+  if (-not (Test-Path -LiteralPath $appDir -PathType Container)) { throw "Existing app folder was not found: $appDir" }
+  if (-not (Test-Path -LiteralPath $nodePath -PathType Leaf) -or -not (Test-Path -LiteralPath $npmCli -PathType Leaf)) {
+    throw "Installed Node.js runtime was not found under $runtimeDir"
+  }
+  if (-not (Test-Path -LiteralPath $config.databaseDir -PathType Container)) {
+    throw "Existing database folder was not found: $($config.databaseDir)"
+  }
+  $roleLabel = if ($config.nodeRole -eq 'secondary') { 'Secondary' } else { 'Primary' }
+  Write-Host ("Found existing installation: v{0} ({1})" -f $currentVersion, $roleLabel) -ForegroundColor Green
+  Write-Host ("Target version: v{0}" -f $targetVersion) -ForegroundColor Cyan
+  Write-Host ("Database preserved at: {0}" -f $config.databaseDir) -ForegroundColor Green
+
+  Write-Title 'STEP 2/7 - Stage and build new version (live server stays untouched)'
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  $stageApp = Join-Path $installRoot ("app.staging-$targetVersion-$stamp")
+  New-Item -ItemType Directory -Path $stageApp -Force | Out-Null
+  & robocopy.exe $sourceApp $stageApp /E /R:1 /W:1 /NFL /NDL /NP /XD '.git' 'node_modules' '.next' '.data' 'coverage' '.turbo' 'dist' 'out' /XF '.env' '.env.local' '.env.production' '.env.development' '.env.test' '.env.production.local' '.env.development.local' '.env.test.local' '*.log' '*.local.json' '*.zip'
+  if ($LASTEXITCODE -ge 8) { throw "Could not copy application files to staging (robocopy $LASTEXITCODE)." }
+  Get-ChildItem -LiteralPath $stageApp -Force -File -Recurse | Where-Object { $_.Name -like '.env*' -and $_.Name -ne '.env.example' } | Remove-Item -Force
+  if (Test-Path -LiteralPath (Join-Path $appDir '.env.local') -PathType Leaf) {
+    Copy-Item -LiteralPath (Join-Path $appDir '.env.local') -Destination (Join-Path $stageApp '.env.local') -Force
+  }
+  $carryCatalogSource = Join-Path $appDir 'public\equipment-catalogs'
+  if (Test-Path -LiteralPath $carryCatalogSource -PathType Container) {
+    $carryCatalogDest = Join-Path $stageApp 'public\equipment-catalogs'
+    New-Item -ItemType Directory -Path $carryCatalogDest -Force | Out-Null
+    Get-ChildItem -LiteralPath $carryCatalogSource -File | ForEach-Object {
+      $carryCatalogFile = Join-Path $carryCatalogDest $_.Name
+      if (-not (Test-Path -LiteralPath $carryCatalogFile -PathType Leaf)) {
+        Copy-Item -LiteralPath $_.FullName -Destination $carryCatalogFile -Force
+        Write-Host "Carried over existing catalog file: $($_.Name)" -ForegroundColor DarkGray
+      }
+    }
+  }
+
+
+  $dependencyFingerprint = Get-DependencyFingerprint $sourceLockPath
+  $dependenciesReady = $false
+  if (Test-InstalledDependencies $appDir $dependencyFingerprint) {
+    Write-Host 'Reusing verified node_modules from existing installation (100% offline)...' -ForegroundColor Cyan
+    $existingModules = Join-Path $appDir 'node_modules'
+    $stageModules = Join-Path $stageApp 'node_modules'
+    & robocopy.exe $existingModules $stageModules /E /R:1 /W:1 /MT:8 /NFL /NDL /NP
+    if ($LASTEXITCODE -lt 8) {
+      Copy-Item -LiteralPath (Join-Path $appDir '.pumpstation-dependencies.sha256') -Destination (Join-Path $stageApp '.pumpstation-dependencies.sha256') -Force
+      $dependenciesReady = Test-InstalledDependencies $stageApp $dependencyFingerprint
+    }
+    if (-not $dependenciesReady -and (Test-Path -LiteralPath $stageModules)) {
+      Remove-Item -LiteralPath $stageModules -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+
+  Set-AppEnvironment $config
+  if (-not $dependenciesReady) {
+    $npmCacheDir = Join-Path $installRoot 'cache\npm'
+    New-Item -ItemType Directory -Path $npmCacheDir -Force | Out-Null
+    $lockHash = (Get-FileHash -LiteralPath $sourceLockPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $profileOfflineCache = Join-Path (Join-Path (Join-Path $env:LOCALAPPDATA 'Pumpstation-Offline-Resources') $lockHash) 'offline-vendor\npm-cache'
+    $profileOfflineCacheByFingerprint = Join-Path (Join-Path (Join-Path $env:LOCALAPPDATA 'Pumpstation-Offline-Resources') $dependencyFingerprint) 'offline-vendor\npm-cache'
+    $bundledOfflineCache = Join-Path (Join-Path $PSScriptRoot 'offline-vendor') 'npm-cache'
+    $selectedOfflineCache = if (Test-Path -LiteralPath (Join-Path $bundledOfflineCache '_cacache\index-v5')) { $bundledOfflineCache } elseif (Test-Path -LiteralPath (Join-Path $profileOfflineCache '_cacache\index-v5')) { $profileOfflineCache } elseif (Test-Path -LiteralPath (Join-Path $profileOfflineCacheByFingerprint '_cacache\index-v5')) { $profileOfflineCacheByFingerprint } else { '' }
+    if ($selectedOfflineCache) {
+      & robocopy.exe $selectedOfflineCache $npmCacheDir /E /R:1 /W:1 /NFL /NDL /NP
+      if ($LASTEXITCODE -ge 8) { throw 'Could not copy offline npm cache.' }
+      Invoke-Checked -Executable $nodePath -Arguments @($npmCli, 'ci', '--include=dev', '--offline', '--no-audit', '--no-fund', '--cache', $npmCacheDir) -WorkingDirectory $stageApp -Description 'Installing locked dependencies from offline cache...'
+    } elseif (Test-RegistryOnline) {
+      Invoke-Checked -Executable $nodePath -Arguments @($npmCli, 'ci', '--include=dev', '--no-audit', '--no-fund', '--registry', $Registry, '--cache', $npmCacheDir) -WorkingDirectory $stageApp -Description 'Downloading and installing locked dependencies...'
+    } else {
+      throw 'Dependencies changed and neither matching node_modules, offline-vendor, nor internet access was available.'
+    }
+    [IO.File]::WriteAllText((Join-Path $stageApp '.pumpstation-dependencies.sha256'), $dependencyFingerprint, ([System.Text.UTF8Encoding]::new($false)))
+  }
+
+  Invoke-Checked -Executable $nodePath -Arguments @($npmCli, 'run', 'build') -WorkingDirectory $stageApp -Description 'Building production application (next build --webpack)...'
+  if (-not (Test-Path -LiteralPath (Join-Path $stageApp '.next\BUILD_ID') -PathType Leaf)) {
+    throw 'Production build did not produce .next/BUILD_ID.'
+  }
+
+  Write-Title 'STEP 3/7 - Stop running Pumpstation server safely'
+  Stop-RunningPumpstation $config $installRoot $appDir
+  Write-Host 'Pumpstation server stopped cleanly.' -ForegroundColor Green
+
+  Write-Title 'STEP 4/7 - Create verified pre-update backup of Database & settings'
+  $backupRoot = Join-Path $config.backupDir ("pre-update-backups\update-$targetVersion-$stamp")
+  $dbBackupDir = Join-Path $backupRoot 'Database'
+  New-Item -ItemType Directory -Path $dbBackupDir -Force | Out-Null
+  & robocopy.exe $config.databaseDir $dbBackupDir /E /R:1 /W:1 /NFL /NDL /NP /XF '.pumpstation.lock' '.pumpstation.lock.guard'
+  if ($LASTEXITCODE -ge 8) { throw "Pre-update database backup failed (robocopy $LASTEXITCODE)." }
+  $dbFiles = @(Get-ChildItem -LiteralPath $config.databaseDir -File -Recurse -Force | Where-Object { $_.Name -ne '.pumpstation.lock' -and $_.Name -ne '.pumpstation.lock.guard' })
+  $bkFiles = @(Get-ChildItem -LiteralPath $dbBackupDir -File -Recurse -Force)
+  if ($dbFiles.Count -ne $bkFiles.Count) { throw 'Pre-update backup file count mismatch.' }
+  $dbBase = [IO.Path]::GetFullPath($config.databaseDir).TrimEnd([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)) + [IO.Path]::DirectorySeparatorChar
+  foreach ($f in $dbFiles) {
+    $rel = $f.FullName.Substring($dbBase.Length)
+    $dst = Join-Path $dbBackupDir $rel
+    if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) { throw "Pre-update backup missing: $rel" }
+    $h1 = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+    $h2 = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash
+    if ($h1 -ne $h2) { throw "Pre-update backup SHA-256 mismatch: $rel" }
+  }
+  Copy-Item -LiteralPath $configPath -Destination (Join-Path $backupRoot 'install.json') -Force
+  Write-Host ("Verified database backup saved to: {0}" -f $backupRoot) -ForegroundColor Green
+
+  Write-Title 'STEP 5/7 - Apply database migrations (non-destructive)'
+  Invoke-Checked -Executable $nodePath -Arguments @((Join-Path $stageApp 'scripts\init-db.mjs')) -WorkingDirectory $stageApp -Description 'Checking and applying database migrations...'
+
+  Write-Title 'STEP 6/7 - Activate new version and preserve configuration'
+  $previousApp = Join-Path $installRoot ("app.previous-$currentVersion-$stamp")
+  Rename-Item -LiteralPath $appDir -NewName (Split-Path -Leaf $previousApp)
+  try {
+    Rename-Item -LiteralPath $stageApp -NewName (Split-Path -Leaf $appDir)
+    $appSwapped = $true
+  } catch {
+    if ((Test-Path -LiteralPath $previousApp) -and -not (Test-Path -LiteralPath $appDir)) {
+      Rename-Item -LiteralPath $previousApp -NewName (Split-Path -Leaf $appDir) -ErrorAction SilentlyContinue
+    }
+    throw
+  }
+
+  $config.appVersion = $targetVersion
+  if ($config.PSObject.Properties.Name -contains 'assistantModel') { $config.PSObject.Properties.Remove('assistantModel') }
+  $configJson = $config | ConvertTo-Json -Depth 8
+  [IO.File]::WriteAllText($configPath, $configJson, ([System.Text.UTF8Encoding]::new($false)))
+
+  foreach ($helperFile in @('launch-pumpstation.ps1', 'launch-pumpstation.bat', 'launch-pumpstation.vbs', 'Remove-Pumpstation.ps1', 'Remove-Pumpstation.bat', 'Enable-LAN-HTTPS.ps1', 'Enable-LAN-HTTPS.bat')) {
+    $srcHelper = Join-Path $PSScriptRoot $helperFile
+    if (Test-Path -LiteralPath $srcHelper -PathType Leaf) {
+      Copy-Item -LiteralPath $srcHelper -Destination (Join-Path $installRoot $helperFile) -Force
+    }
+  }
+
+  Write-Title 'STEP 7/7 - Start Pumpstation and verify health'
+  $launcherPath = Join-Path $installRoot 'launch-pumpstation.ps1'
+  $env:PUMPSTATION_LAUNCHER_HIDDEN = '0'
+  $env:PUMPSTATION_SKIP_BROWSER = '1'
+  & (Join-Path $PSHOME 'powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $launcherPath
+  Remove-Item Env:\PUMPSTATION_SKIP_BROWSER -ErrorAction SilentlyContinue
+  if ($LASTEXITCODE -ne 0) { throw 'Updated Pumpstation failed to start. Check Logs folder and pre-update backup.' }
+
+  $finalConfig = [IO.File]::ReadAllText($configPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $appPort = if ($finalConfig.port) { [int]$finalConfig.port } else { 3000 }
+  $appUrl = "http://127.0.0.1:$appPort"
+  $health = Invoke-RestMethod -Uri "$appUrl/api/health" -TimeoutSec 10
+  if (-not $health.ok -or $health.version -ne $targetVersion) {
+    throw ("Health verification failed: expected v{0}, got {1}" -f $targetVersion, $health.version)
+  }
+
+  try {
+    Start-Process $appUrl -ErrorAction Stop
+    Write-Host 'Pumpstation opened in your default browser.' -ForegroundColor Green
+  } catch {
+    Write-Host ("Open this URL in your browser: {0}" -f $appUrl) -ForegroundColor Yellow
+  }
+
+  Write-Title ("UPDATE COMPLETE - v{0}" -f $targetVersion)
+  Write-Host ("Previous app retained at: {0}" -f $previousApp) -ForegroundColor Cyan
+  Write-Host ("Pre-update DB backup at:  {0}" -f $backupRoot) -ForegroundColor Cyan
+  Write-Host 'All operational data, reports, PINs, settings, and LAN certificates were preserved.' -ForegroundColor Green
+} catch {
+  $caught = $_
+  if ($stageApp -and -not $appSwapped -and (Test-Path -LiteralPath $stageApp)) {
+    Remove-Item -LiteralPath $stageApp -Recurse -Force -ErrorAction SilentlyContinue
+  }
+  $details = @(
+    ("Time: {0}" -f (Get-Date -Format o)),
+    ("Message: {0}" -f $caught.Exception.Message),
+    ("Position: {0}" -f $caught.InvocationInfo.PositionMessage),
+    ("Script stack: {0}" -f $caught.ScriptStackTrace)
+  ) -join "`r`n"
+  try { [IO.File]::AppendAllText($UpdaterErrorLog, "`r`n" + $details + "`r`n", ([System.Text.UTF8Encoding]::new($false))) } catch { }
+  Write-Host ''
+  Write-Host ('UPDATE FAILED: ' + $caught.Exception.Message) -ForegroundColor Red
+  Write-Host ("Diagnostic log saved to: {0}" -f $UpdaterErrorLog) -ForegroundColor Yellow
+  Write-Host 'Your existing database and backups were preserved.' -ForegroundColor Yellow
+  exit 1
+}
 
 ── FILE: scripts/test-fresh-install.mjs  (247 خط) ──
 
@@ -40647,6 +41272,136 @@ export async function GET() {
   return Response.json({ ok: false, error: "روش مجاز نیست" }, { status: 405, headers });
 }
 
+── FILE: src/app/api/sync/update/apply/route.ts  (64 خط) ──
+
+import { getAllSettings } from "@/db/seed";
+import { getSessionUser } from "@/lib/auth";
+import { centralSessionFor, clearCentralSession, clearPeerCentralSession, peerCentralSessionFor } from "@/lib/central-session";
+import { applyPeerUpdate, PeerUpdateError } from "@/lib/peer-update";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
+import { readBoundedJson } from "@/lib/sync-protocol";
+import { withSyncActionGate } from "@/lib/sync-pull-gate";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const headers = { "cache-control": "no-store" };
+
+/**
+ * Receiver side: when the peer node announces a strictly newer program
+ * version, download its update package over the pinned HTTPS peer link,
+ * verify SHA-256 + ZIP structure, stage it outside the app folder and launch
+ * the proven Windows updater detached (the updater stops this server,
+ * swaps the app, rebuilds and relaunches). Suppressed by the per-node
+ * peerAutoUpdate setting unless an admin forces it from the sync panel.
+ */
+export async function POST(request: Request) {
+  const user = await getSessionUser();
+  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+
+  const parsed = await readBoundedJson(request, 8 * 1024);
+  const body = parsed.status === "ok" && parsed.value && typeof parsed.value === "object" && !Array.isArray(parsed.value)
+    ? parsed.value as { force?: unknown }
+    : {};
+  const force = body.force === true;
+  if (force && user.role !== "admin") {
+    return Response.json({ ok: false, error: "دریافت اجباری بروزرسانی فقط با حساب مدیر ممکن است" }, { status: 403, headers });
+  }
+
+  return withSyncActionGate(async () => {
+    const role = selfRole();
+    const cfg = await getAllSettings();
+    if (!force && cfg.peerAutoUpdate === false) {
+      return Response.json({ ok: true, outcome: "disabled" }, { headers });
+    }
+    const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
+    if (!target) return Response.json({ ok: false, error: "نشانی سیستم مقابل تنظیم نشده است" }, { status: 409, headers });
+    if (!cfg.peerTlsFingerprint) return Response.json({ ok: false, error: "اثر انگشت TLS سیستم مقابل ثبت نشده است" }, { status: 409, headers });
+    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
+    if (!session) {
+      return Response.json({ ok: false, needsConnect: true, error: "نشست سیستم مقابل آماده نیست" }, { status: 401, headers });
+    }
+    try {
+      const result = await applyPeerUpdate({ target, fingerprint: cfg.peerTlsFingerprint, cookie: session.cookie, force });
+      return Response.json({ ok: true, ...result }, { headers });
+    } catch (error) {
+      if (error instanceof PeerUpdateError) {
+        if (error.status === 401) {
+          if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+        }
+        return Response.json(
+          { ok: false, error: error.message, ...(error.status === 401 ? { needsConnect: true } : {}) },
+          { status: error.status, headers },
+        );
+      }
+      return Response.json({ ok: false, error: "دریافت بروزرسانی از سیستم مقابل ناموفق بود" }, { status: 500, headers });
+    }
+  });
+}
+
+── FILE: src/app/api/sync/update/manifest/route.ts  (28 خط) ──
+
+import { getSessionUser } from "@/lib/auth";
+import { ensurePeerUpdateBundle } from "@/lib/peer-update";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const headers = { "cache-control": "no-store" };
+
+/** Announces this node's installed program version + update package fingerprint to the authenticated peer. */
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  try {
+    const bundle = await ensurePeerUpdateBundle();
+    return Response.json({
+      ok: true,
+      version: bundle.version,
+      sha256: bundle.sha256,
+      sizeBytes: bundle.sizeBytes,
+      entryCount: bundle.entryCount,
+    }, { headers });
+  } catch (error) {
+    return Response.json(
+      { ok: false, error: error instanceof Error ? error.message : "ساخت بستهٔ بروزرسانی ناموفق بود" },
+      { status: 500, headers },
+    );
+  }
+}
+
+── FILE: src/app/api/sync/update/package/route.ts  (32 خط) ──
+
+import { Readable } from "node:stream";
+import { getSessionUser } from "@/lib/auth";
+import { ensurePeerUpdateBundle, peerUpdateBundleStream } from "@/lib/peer-update";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const headers = { "cache-control": "no-store" };
+
+/** Serves this node's cached update package (same file set/layout as the release ZIP) to the authenticated peer. */
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  try {
+    const bundle = await ensurePeerUpdateBundle();
+    const stream = peerUpdateBundleStream(bundle.file);
+    return new Response(Readable.toWeb(stream) as BodyInit, {
+      headers: {
+        ...headers,
+        "content-type": "application/zip",
+        "content-length": String(bundle.sizeBytes),
+        "x-pumpstation-update-sha256": bundle.sha256,
+        "x-pumpstation-update-version": bundle.version,
+      },
+    });
+  } catch (error) {
+    return Response.json(
+      { ok: false, error: error instanceof Error ? error.message : "بستهٔ بروزرسانی آماده نیست" },
+      { status: 500, headers },
+    );
+  }
+}
+
 ── FILE: src/app/api/wincc-import/route.ts  (167 خط) ──
 
 import { getSessionUser } from "@/lib/auth";
@@ -44619,7 +45374,7 @@ export function motorLifetimeHours(params: MotorAnchor & { logs: MotorHourLog[];
   return params.hoursBase + motorOnTimeMs(params.logs, params.baseAtMs, nowMs, params.baseState) / 3_600_000;
 }
 
-── FILE: src/lib/peer-fetch.ts  (304 خط) ──
+── FILE: src/lib/peer-fetch.ts  (336 خط) ──
 
 import https from "node:https";
 import os from "node:os";
@@ -44657,6 +45412,8 @@ export type PeerFetchResponse = {
   };
   text: () => Promise<string>;
   json: <T = unknown>() => Promise<T>;
+  /** Raw response bytes (for binary downloads such as the peer update package). */
+  bytes: () => Promise<Uint8Array>;
 };
 
 export async function peerFetch(
@@ -44667,6 +45424,8 @@ export async function peerFetch(
     body?: string;
     timeoutMs?: number;
     expectedFingerprint?: string;
+    /** Abort while streaming once the buffered response exceeds this many bytes. */
+    maxResponseBytes?: number;
   },
 ): Promise<PeerFetchResponse> {
   const origin = parsePrivateHttpsOrigin(targetUrl.origin);
@@ -44687,13 +45446,31 @@ export async function peerFetch(
       headers: opts?.headers,
       body: opts?.body,
     });
-    const rawText = await response.text();
+    const maxBytes = opts?.maxResponseBytes;
+    const chunks: Buffer[] = [];
+    let total = 0;
+    if (response.body) {
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (maxBytes !== undefined && total > maxBytes) {
+          await reader.cancel().catch(() => {});
+          throw new Error("حجم پاسخ سیستم مقابل بیش از حد مجاز است");
+        }
+        chunks.push(Buffer.from(value));
+      }
+    }
+    const raw = Buffer.concat(chunks);
+    const rawText = raw.toString("utf8");
     return {
       status: response.status,
       ok: response.ok,
       headers: { get: (name) => response.headers.get(name) },
       text: async () => rawText,
       json: async <T = unknown>() => JSON.parse(rawText) as T,
+      bytes: async () => raw,
     };
   }
 
@@ -44754,12 +45531,21 @@ export async function peerFetch(
       },
       (res) => {
         const chunks: Buffer[] = [];
-        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        let receivedBytes = 0;
+        res.on("data", (chunk: Buffer) => {
+          receivedBytes += chunk.byteLength;
+          if (opts?.maxResponseBytes !== undefined && receivedBytes > opts.maxResponseBytes) {
+            req.destroy(new Error("حجم پاسخ سیستم مقابل بیش از حد مجاز است"));
+            return;
+          }
+          chunks.push(chunk);
+        });
         res.on("end", () => {
           if (settled) return;
           settled = true;
           const status = res.statusCode ?? 502;
-          const rawText = Buffer.concat(chunks).toString("utf8");
+          const raw = Buffer.concat(chunks);
+          const rawText = raw.toString("utf8");
           resolve({
             status,
             ok: status >= 200 && status < 300,
@@ -44772,6 +45558,7 @@ export async function peerFetch(
             },
             text: async () => rawText,
             json: async <T = unknown>() => JSON.parse(rawText) as T,
+            bytes: async () => raw,
           });
         });
       },
@@ -44925,11 +45712,12 @@ export async function discoverLanPeers(ports: number[] = [3443, 443]): Promise<P
   return found;
 }
 
-── FILE: src/lib/peer-health.ts  (59 خط) ──
+── FILE: src/lib/peer-health.ts  (67 خط) ──
 
 import { APP_VERSION } from "@/lib/version";
 import { getAllSettings } from "@/db/seed";
 import { centralSessionFor, peerCentralSessionFor } from "@/lib/central-session";
+import { isNewerVersion } from "@/lib/updater";
 import { peerFetch } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 
@@ -44939,6 +45727,7 @@ export type PeerHealthStatus = {
   target: string;
   serverVersion?: string;
   sessionReady?: boolean;
+  updateAvailable?: boolean;
 };
 
 /** Probe only a validated private HTTPS peer; never follow redirects or expose credentials. */
@@ -44977,13 +45766,386 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
     // A bounded timeout and generic status are enough for diagnostics; don't leak network internals.
   }
 
+  // A newer peer reports version_mismatch, yet its serverVersion is known —
+  // that is exactly the case where this node should offer to pull the update.
+  const updateAvailable = serverVersion
+    ? isNewerVersion(serverVersion, APP_VERSION) && config.peerAutoUpdate !== false
+    : false;
   return {
     role,
     status,
     target: target.origin,
+    updateAvailable,
     ...(serverVersion ? { serverVersion } : {}),
     ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
   };
+}
+
+── FILE: src/lib/peer-update.ts  (365 خط) ──
+
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
+import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import path from "node:path";
+import yauzl from "yauzl";
+import { peerFetch, type PeerFetchResponse } from "./peer-fetch.ts";
+import { inspectUpdateZip } from "./update-zip.ts";
+import { isNewerVersion } from "./updater.ts";
+import { zipStored, type ZipEntry } from "./zip.ts";
+import { APP_VERSION } from "./version.ts";
+
+/**
+ * Peer-to-peer program update over the existing pinned HTTPS link.
+ *
+ * Serving side (whoever is currently installed): builds one cached ZIP of the
+ * application folder — exactly the file set and layout produced by
+ * scripts/package-update.py (stored entries under pumpstation-v1.2/) — and
+ * exposes its manifest {version, sha256, sizeBytes} plus the package bytes.
+ *
+ * Receiving side: when the peer announces a strictly newer version, it
+ * downloads the package through the pinned/cert-verified peer connection,
+ * verifies SHA-256 and the update-ZIP structure, extracts it OUTSIDE the app
+ * folder, and hands the proven Windows updater (update-windows.ps1 from the
+ * extracted layout) to PowerShell detached. The updater itself stops the
+ * server, backs up the database, swaps the app folder, rebuilds and relaunches
+ * — the same code path operators already run manually. Nothing here touches
+ * the disabled legacy in-app updater (scripts/update-runner.mjs).
+ *
+ * Safety: authenticated peer session + pinned TLS fingerprint, strictly newer
+ * versions only, 100 MB package cap, SHA-256 pinning, entry traversal guards,
+ * per-version failure backoff (30 min), and an operator toggle
+ * (settings.peerAutoUpdate, per-node only — never replicated).
+ */
+
+const ARCHIVE_ROOT = "pumpstation-v1.2/";
+const MAX_PACKAGE_BYTES = 100 * 1024 * 1024;
+const MAX_EXTRACTED_BYTES = 500 * 1024 * 1024;
+const MAX_ENTRIES = 20_000;
+const FAILURE_BACKOFF_MS = 30 * 60 * 1000;
+
+// Mirror of scripts/package-update.py — keep in sync.
+const ROOT_FILES = [
+  ".gitignore", "CODE-MAP_FA.md", "CODE_ALL_FA.txt", "README_PREVIEW_FA.md",
+  "package.json", "package-lock.json", "next.config.ts", "tsconfig.json",
+  "eslint.config.mjs", "postcss.config.mjs", "drizzle.config.json",
+  "launch-pumpstation.ps1", "launch-pumpstation.vbs", "data/roster.sample.json",
+] as const;
+const BUNDLE_DIRS = ["src", "public", "scripts", "audit", "docs", "drizzle", "deploy"] as const;
+const DENIED_DIRS = new Set([".git", "node_modules", ".next", ".data", ".audit", "coverage", "dist", "out", "build", "__pycache__"]);
+
+export class PeerUpdateError extends Error {
+  readonly status: number;
+  constructor(message: string, status = 502) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export type PeerUpdateManifest = { version: string; sha256: string; sizeBytes: number; entryCount: number };
+export type PeerUpdateBundle = PeerUpdateManifest & { file: string };
+
+export type PeerUpdateOutcome =
+  | { outcome: "up-to-date"; peerVersion: string | null }
+  | { outcome: "deferred"; version: string; retryAfterMs: number }
+  | { outcome: "busy"; version: string }
+  | { outcome: "staged"; version: string; dryRun: boolean; stageDir: string; sha256: string }
+  | { outcome: "restarting"; version: string; sha256: string };
+
+export function peerUpdateAppDir(): string {
+  return path.resolve(process.env.PUMPSTATION_APP_DIR?.trim() || process.cwd());
+}
+
+export function peerUpdateDir(): string {
+  const configured = process.env.PUMPSTATION_DATA_ROOT?.trim();
+  const pglite = process.env.PGLITE_DATA_DIR?.trim();
+  const base = configured ? path.resolve(configured) : pglite ? path.dirname(path.resolve(pglite)) : path.resolve(".data");
+  return path.join(base, "peer-update");
+}
+
+function isDeniedDirName(name: string): boolean {
+  const lower = name.toLowerCase();
+  return DENIED_DIRS.has(lower) || lower.startsWith(".env");
+}
+
+function isIncludedFileName(name: string): boolean {
+  const lower = name.toLowerCase();
+  return !(lower.endsWith(".local.json") || lower.endsWith(".log") || lower.endsWith(".zip")
+    || lower.endsWith(".pyc") || lower.endsWith(".tsbuildinfo") || lower === "roster.local.json");
+}
+
+async function collectBundleFiles(root: string): Promise<string[]> {
+  const files: string[] = [];
+  for (const name of ROOT_FILES) files.push(path.join(root, name));
+  const walk = async (dir: string): Promise<void> => {
+    const entries = await readdir(dir, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!isDeniedDirName(entry.name)) await walk(full);
+      } else if (entry.isFile() && isIncludedFileName(entry.name)) {
+        files.push(full);
+      }
+    }
+  };
+  for (const dir of BUNDLE_DIRS) await walk(path.join(root, dir));
+  return files.sort();
+}
+
+let bundleBuild: Promise<PeerUpdateBundle> | null = null;
+
+/** Build (once per installed version) and cache this node's update package. */
+export async function ensurePeerUpdateBundle(): Promise<PeerUpdateBundle> {
+  if (bundleBuild) return bundleBuild;
+  bundleBuild = (async () => {
+    const dir = peerUpdateDir();
+    await mkdir(dir, { recursive: true });
+    const zipFile = path.join(dir, "bundle.zip");
+    const metaFile = path.join(dir, "bundle-meta.json");
+    try {
+      const meta = JSON.parse(await readFile(metaFile, "utf8")) as Partial<PeerUpdateManifest>;
+      if (meta.version === APP_VERSION && typeof meta.sha256 === "string" && Number.isSafeInteger(meta.sizeBytes)) {
+        const bytes = await readFile(zipFile);
+        if (bytes.byteLength === meta.sizeBytes) {
+          return { version: APP_VERSION, sha256: meta.sha256, sizeBytes: bytes.byteLength, entryCount: meta.entryCount ?? 0, file: zipFile };
+        }
+      }
+    } catch { /* rebuild below */ }
+
+    const root = peerUpdateAppDir();
+    const collected = await collectBundleFiles(root);
+    const entries: ZipEntry[] = [];
+    for (const file of collected) {
+      const rel = path.relative(root, file).split(path.sep).join("/");
+      entries.push({ name: `${ARCHIVE_ROOT}${rel}`, data: await readFile(file) });
+    }
+    const bytes = zipStored(entries);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const manifest: PeerUpdateManifest = { version: APP_VERSION, sha256, sizeBytes: bytes.byteLength, entryCount: entries.length };
+    const tmpZip = `${zipFile}.${process.pid}.tmp`;
+    const tmpMeta = `${metaFile}.${process.pid}.tmp`;
+    await writeFile(tmpZip, bytes);
+    await rename(tmpZip, zipFile);
+    await writeFile(tmpMeta, JSON.stringify(manifest, null, 2));
+    await rename(tmpMeta, metaFile);
+    return { ...manifest, file: zipFile };
+  })();
+  try {
+    return await bundleBuild;
+  } finally {
+    bundleBuild = null;
+  }
+}
+
+type AttemptMarker = { version: string; at: number; failed: boolean };
+
+async function readAttempt(): Promise<AttemptMarker | null> {
+  try {
+    const parsed = JSON.parse(await readFile(path.join(peerUpdateDir(), "attempt.json"), "utf8")) as Partial<AttemptMarker>;
+    return typeof parsed.version === "string" && Number.isFinite(parsed.at) ? parsed as AttemptMarker : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeAttempt(marker: AttemptMarker): Promise<void> {
+  const dir = peerUpdateDir();
+  await mkdir(dir, { recursive: true });
+  const target = path.join(dir, "attempt.json");
+  const temp = `${target}.${process.pid}.tmp`;
+  await writeFile(temp, JSON.stringify(marker));
+  await rename(temp, target);
+}
+
+function validManifest(value: unknown): PeerUpdateManifest | null {
+  if (!value || typeof value !== "object") return null;
+  const m = value as Partial<PeerUpdateManifest>;
+  if (typeof m.version !== "string" || !/^\d+\.\d+\.\d+$/.test(m.version)) return null;
+  if (typeof m.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(m.sha256)) return null;
+  if (!Number.isSafeInteger(m.sizeBytes) || (m.sizeBytes as number) < 1024 || (m.sizeBytes as number) > MAX_PACKAGE_BYTES) return null;
+  return m as PeerUpdateManifest;
+}
+
+function validateExtractName(name: string): string {
+  if (!name || name.includes("\0") || name.includes("\\") || name.startsWith("/") || /^[A-Za-z]:/.test(name)) {
+    throw new PeerUpdateError(`نام مسیر نامعتبر در بستهٔ بروزرسانی: ${name.slice(0, 120)}`, 409);
+  }
+  if (!name.startsWith(ARCHIVE_ROOT)) throw new PeerUpdateError("ساختار بستهٔ بروزرسانی سیستم مقابل معتبر نیست", 409);
+  const parts = name.split("/").filter(Boolean);
+  if (parts.some((p) => p === "." || p === "..")) throw new PeerUpdateError("مسیر ناامن در بستهٔ بروزرسانی", 409);
+  return parts.join("/");
+}
+
+async function extractUpdateZip(buffer: Buffer, stageRoot: string): Promise<number> {
+  const zip = await yauzl.fromBufferPromise(buffer, {
+    autoClose: true,
+    lazyEntries: true,
+    decodeStrings: true,
+    validateEntrySizes: true,
+    strictFileNames: true,
+  });
+  let count = 0;
+  let total = 0;
+  try {
+    for await (const entry of zip.eachEntry()) {
+      count += 1;
+      if (count > MAX_ENTRIES) throw new PeerUpdateError("تعداد فایل‌های بستهٔ بروزرسانی بیش از حد مجاز است", 409);
+      const relPosix = validateExtractName(entry.fileName);
+      const fileType = (entry.externalFileAttributes >>> 16) & 0xf000;
+      if (fileType === 0xa000 || (fileType !== 0 && fileType !== 0x8000 && fileType !== 0x4000)) {
+        throw new PeerUpdateError("نوع فایل ویژه در بستهٔ بروزرسانی مجاز نیست", 409);
+      }
+      if (entry.fileName.endsWith("/")) continue;
+      if (entry.uncompressedSize > MAX_EXTRACTED_BYTES) throw new PeerUpdateError("یک فایل بستهٔ بروزرسانی بیش از حد بزرگ است", 409);
+      total += entry.uncompressedSize;
+      if (total > MAX_EXTRACTED_BYTES) throw new PeerUpdateError("حجم بازشدهٔ بستهٔ بروزرسانی بیش از حد مجاز است", 409);
+      const dest = path.resolve(stageRoot, ...relPosix.split("/"));
+      if (dest !== stageRoot && !dest.startsWith(stageRoot + path.sep)) {
+        throw new PeerUpdateError("مسیر ناامن در بستهٔ بروزرسانی", 409);
+      }
+      await mkdir(path.dirname(dest), { recursive: true });
+      const stream = await zip.openReadStreamPromise(entry);
+      await pipeline(stream, createWriteStream(dest));
+    }
+  } finally {
+    if (zip.isOpen) zip.close();
+  }
+  return count;
+}
+
+let applyInFlight = false;
+
+/**
+ * Fetch the peer's update manifest and, when it announces a strictly newer
+ * version, download + verify + stage + (on Windows) launch the updater.
+ * The caller (route) supplies the pinned peer target, fingerprint and the
+ * authenticated peer-session cookie for the current shift.
+ */
+export async function applyPeerUpdate(opts: {
+  target: URL;
+  fingerprint: string;
+  cookie: string;
+  force?: boolean;
+}): Promise<PeerUpdateOutcome> {
+  let response: PeerFetchResponse;
+  try {
+    response = await peerFetch(new URL("/api/sync/update/manifest", opts.target), {
+      method: "GET",
+      timeoutMs: 15_000,
+      headers: { cookie: opts.cookie },
+      expectedFingerprint: opts.fingerprint,
+    });
+  } catch {
+    throw new PeerUpdateError("دسترسی به سیستم مقابل برای بررسی بروزرسانی برقرار نشد", 502);
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw new PeerUpdateError("نشست سیستم مقابل منقضی شده است؛ اتصال امن را دوباره برقرار کنید", 401);
+  }
+  let manifestBody: { ok?: boolean; version?: unknown; sha256?: unknown; sizeBytes?: unknown } = {};
+  try { manifestBody = await response.json() as typeof manifestBody; } catch { /* validated below */ }
+  if (!response.ok || !manifestBody.ok) throw new PeerUpdateError("پاسخ بررسی بروزرسانی از سیستم مقابل معتبر نیست", 502);
+  const manifest = validManifest(manifestBody);
+  if (!manifest) throw new PeerUpdateError("اعلام نسخهٔ سیستم مقابل نامعتبر است", 502);
+
+  if (!isNewerVersion(manifest.version, APP_VERSION)) {
+    return { outcome: "up-to-date", peerVersion: manifest.version };
+  }
+
+  if (!opts.force) {
+    const attempt = await readAttempt();
+    if (attempt?.failed && attempt.version === manifest.version) {
+      const retryAfterMs = FAILURE_BACKOFF_MS - (Date.now() - attempt.at);
+      if (retryAfterMs > 0) return { outcome: "deferred", version: manifest.version, retryAfterMs };
+    }
+  }
+  if (applyInFlight) return { outcome: "busy", version: manifest.version };
+  applyInFlight = true;
+  const startedAt = Date.now();
+  try {
+    await writeAttempt({ version: manifest.version, at: startedAt, failed: true });
+
+    // Download with a hard size cap while hashing.
+    let packageResponse: PeerFetchResponse;
+    try {
+      packageResponse = await peerFetch(new URL("/api/sync/update/package", opts.target), {
+        method: "GET",
+        timeoutMs: 120_000,
+        headers: { cookie: opts.cookie },
+        expectedFingerprint: opts.fingerprint,
+        maxResponseBytes: MAX_PACKAGE_BYTES,
+      });
+    } catch {
+      throw new PeerUpdateError("دانلود بستهٔ بروزرسانی از سیستم مقابل ناموفق بود", 502);
+    }
+    if (packageResponse.status === 401 || packageResponse.status === 403) {
+      throw new PeerUpdateError("نشست سیستم مقابل منقضی شده است؛ اتصال امن را دوباره برقرار کنید", 401);
+    }
+    if (!packageResponse.ok) throw new PeerUpdateError("دریافت بستهٔ بروزرسانی از سیستم مقابل ناموفق بود", 502);
+
+    const dir = peerUpdateDir();
+    await mkdir(dir, { recursive: true });
+    const stamp = new Date(startedAt).toISOString().replace(/[:.]/g, "-");
+    const tempFile = path.join(dir, `download-${manifest.version}-${stamp}.zip.tmp`);
+    const buffer = Buffer.from(await packageResponse.bytes());
+    if (buffer.byteLength !== manifest.sizeBytes) throw new PeerUpdateError("حجم بستهٔ دریافتی با اعلام سیستم مقابل یکسان نیست", 409);
+    if (createHash("sha256").update(buffer).digest("hex") !== manifest.sha256) {
+      throw new PeerUpdateError("امضای SHA-256 بستهٔ بروزرسانی با اعلام سیستم مقابل یکسان نیست", 409);
+    }
+    await writeFile(tempFile, buffer);
+
+    let info;
+    try {
+      info = await inspectUpdateZip(buffer);
+    } catch (error) {
+      throw new PeerUpdateError(`بستهٔ بروزرسانی معتبر نیست: ${error instanceof Error ? error.message : "خطای ساختار ZIP"}`, 409);
+    }
+    if (info.version !== manifest.version || !isNewerVersion(info.version, APP_VERSION)) {
+      throw new PeerUpdateError("نسخهٔ داخل بستهٔ بروزرسانی با اعلام سیستم مقابل یکسان نیست", 409);
+    }
+
+    // Extract OUTSIDE the app folder, next to the proven Windows updater.
+    const stageParent = path.join(path.dirname(peerUpdateAppDir()), ".pumpstation-peer-update");
+    const stageRoot = path.join(stageParent, `${manifest.version}-${stamp}`);
+    await rm(stageParent, { recursive: true, force: true }).catch(() => {});
+    await mkdir(stageRoot, { recursive: true });
+    await extractUpdateZip(buffer, stageRoot);
+    const extractedScript = path.join(stageRoot, ARCHIVE_ROOT, "scripts", "update-windows.ps1");
+    const scriptPath = path.join(stageRoot, "update-windows.ps1");
+    await copyFile(extractedScript, scriptPath);
+    await rm(tempFile, { force: true }).catch(() => {});
+
+    const dryRun = process.env.PUMPSTATION_PEER_UPDATE_DRYRUN === "1" || process.platform !== "win32";
+    if (dryRun) {
+      return { outcome: "staged", version: manifest.version, dryRun: true, stageDir: stageRoot, sha256: manifest.sha256 };
+    }
+
+    const child = spawn("powershell.exe", [
+      "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath,
+    ], {
+      cwd: stageRoot,
+      detached: true,
+      windowsHide: true,
+      stdio: "ignore",
+      env: { ...process.env },
+    });
+    await new Promise<void>((resolve, reject) => {
+      child.once("spawn", () => resolve());
+      child.once("error", (error) => reject(error));
+    });
+    child.unref();
+    await writeAttempt({ version: manifest.version, at: Date.now(), failed: false });
+    return { outcome: "restarting", version: manifest.version, sha256: manifest.sha256 };
+  } finally {
+    applyInFlight = false;
+  }
+}
+
+/** Stream helper for the serving route (package bytes from the cached bundle). */
+export function peerUpdateBundleStream(file: string) {
+  return createReadStream(file);
 }
 
 ── FILE: src/lib/periodic-alert-rules.ts  (66 خط) ──
@@ -48503,6 +49665,74 @@ assert.ok(shellSrc.includes("پیغام جدید داری"));
 assert.ok(shellSrc.includes("ps-peer-chat-focus"));
 
 console.log("peer-chat.test.mjs: ALL PASS");
+
+── FILE: audit/peer-update.test.mjs  (66 خط) ──
+
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const read = (rel) => readFileSync(path.join(root, rel), "utf8");
+
+// --- Peer fetch gained a bounded binary download path (existing callers unchanged) ---
+const peerFetch = read("src/lib/peer-fetch.ts");
+assert.match(peerFetch, /bytes: \(\) => Promise<Uint8Array>/, "PeerFetchResponse must expose raw bytes");
+assert.match(peerFetch, /maxResponseBytes/, "peerFetch must enforce an optional response size cap");
+assert.match(peerFetch, /حجم پاسخ سیستم مقابل بیش از حد مجاز است/, "oversized peer responses must abort with a clear error");
+
+// --- Serving endpoints are authenticated and reuse the cached bundle builder ---
+const manifestRoute = read("src/app/api/sync/update/manifest/route.ts");
+assert.match(manifestRoute, /getSessionUser/, "manifest endpoint must require a local session");
+assert.match(manifestRoute, /ensurePeerUpdateBundle/, "manifest must come from the cached bundle builder");
+const packageRoute = read("src/app/api/sync/update/package/route.ts");
+assert.match(packageRoute, /getSessionUser/, "package endpoint must require a local session");
+assert.match(packageRoute, /peerUpdateBundleStream/, "package endpoint must stream the cached bundle file");
+
+// --- Receiver: strictly-newer gate, hash pinning, structure inspection, traversal guard, backoff, dry-run ---
+const lib = read("src/lib/peer-update.ts");
+assert.match(lib, /isNewerVersion\(manifest\.version, APP_VERSION\)/, "only strictly newer peer versions apply");
+assert.match(lib, /createHash\("sha256"\)/, "downloaded package must be SHA-256 verified");
+assert.match(lib, /inspectUpdateZip\(buffer\)/, "package structure must be inspected before extraction");
+assert.match(lib, /info\.version !== manifest\.version/, "inner package version must match the manifest");
+assert.match(lib, /MAX_PACKAGE_BYTES/, "download must be size-capped");
+assert.match(lib, /FAILURE_BACKOFF_MS/, "failed attempts must back off instead of looping");
+assert.match(lib, /dest\.startsWith\(stageRoot \+ path\.sep\)/, "extraction must stay inside the staging directory");
+assert.match(lib, /PUMPSTATION_PEER_UPDATE_DRYRUN/, "dry-run mode must stage without launching the updater");
+assert.match(lib, /process\.platform !== "win32"/, "Windows updater launches only on win32");
+assert.match(lib, /powershell\.exe/, "the proven update-windows.ps1 path is launched detached");
+assert.doesNotMatch(lib, /["'`][^"'`\n]*update-runner\.mjs/, "the disabled legacy runner must never be referenced as an executable path");
+
+// --- Bundle file set mirrors scripts/package-update.py ---
+assert.match(lib, /CODE_ALL_FA\.txt/, "bundle root files must mirror the release packager");
+assert.match(lib, /"src", "public", "scripts", "audit", "docs", "drizzle", "deploy"/, "bundle directories must mirror the release packager");
+assert.match(lib, /zipStored\(entries\)/, "bundle entries must be stored (same as the release packager)");
+
+// --- The embedded Windows updater copy stays identical to the repo-root script ---
+const embeddedPs1 = path.join(root, "scripts/update-windows.ps1");
+assert.ok(existsSync(embeddedPs1), "scripts/update-windows.ps1 must exist inside the app bundle");
+const rootPs1 = path.join(root, "..", "update-windows.ps1");
+if (existsSync(rootPs1)) {
+  assert.deepEqual(readFileSync(embeddedPs1), readFileSync(rootPs1), "embedded update-windows.ps1 must byte-match the repo-root updater");
+}
+
+// --- peerAutoUpdate is a per-node surface setting ---
+const domain = read("src/lib/domain.ts");
+assert.match(domain, /peerAutoUpdate: boolean/, "Settings must carry peerAutoUpdate");
+assert.match(domain, /peerAutoUpdate: true/, "peer auto-update defaults to on");
+const actions = read("src/app/api/actions/route.ts");
+assert.match(actions, /clean\.peerAutoUpdate = incoming\.peerAutoUpdate/, "admin.settings must accept peerAutoUpdate locally");
+assert.match(actions, /!isSyncReplay && typeof incoming\.peerAutoUpdate === "boolean"/, "peerAutoUpdate must never replicate from the peer");
+
+// --- Health advertises availability; shell triggers the receiver automatically ---
+const health = read("src/lib/peer-health.ts");
+assert.match(health, /updateAvailable/, "peer health must report updateAvailable");
+assert.match(health, /isNewerVersion\(serverVersion, APP_VERSION\)/, "updateAvailable requires a newer peer version");
+const shell = read("src/components/AppShell.tsx");
+assert.match(shell, /data\.updateAvailable/, "AppShell poll must react to updateAvailable");
+assert.match(shell, /\/api\/sync\/update\/apply/, "AppShell must call the peer-update apply endpoint");
+
+console.log("PASS | peer program update: authenticated serving, pinned download, hash+structure verify, staged apply with backoff");
 
 ── FILE: audit/periodic-alerts.test.mjs  (47 خط) ──
 
