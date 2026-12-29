@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.67   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: d8f280e
-تاریخ تولید: 2026-12-28   |   287 فایل   |   48,260 خط
+نسخهٔ برنامه: 1.4.68   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 2d863d3
+تاریخ تولید: 2026-12-29   |   288 فایل   |   48,388 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   368 خط
+     CHANGES-LOG-FA.txt                                   379 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -60,10 +60,10 @@
      src/lib/sessions.ts                                  222 خط
      src/lib/security.ts                                  173 خط
      src/lib/audit.ts                                     79 خط
-     src/lib/central-session.ts                           99 خط
+     src/lib/central-session.ts                           135 خط
      src/lib/idempotency-lock.ts                          21 خط
-     src/lib/offline-outbox.ts                            166 خط
-     src/lib/peer-target.ts                               26 خط
+     src/lib/offline-outbox.ts                            167 خط
+     src/lib/peer-target.ts                               44 خط
      src/lib/sync-protocol.ts                             38 خط
      src/lib/jalali.ts                                    306 خط
      src/lib/shift-calendar.ts                            22 خط
@@ -94,7 +94,7 @@
 
   ۴) مسیرهای API (src/app/api)
      src/app/api/auth/route.ts                            180 خط
-     src/app/api/actions/route.ts                         1692 خط
+     src/app/api/actions/route.ts                         1699 خط
      src/app/api/state/route.ts                           48 خط
      src/app/api/alerts/history/route.ts                  26 خط
      src/app/api/history/route.ts                         46 خط
@@ -130,7 +130,7 @@
   ۶) رابط کاربری (src/components)
      src/components/context.tsx                           31 خط
      src/components/ui.tsx                                136 خط
-     src/components/AppShell.tsx                          978 خط
+     src/components/AppShell.tsx                          976 خط
      src/components/Login.tsx                             118 خط
      src/components/Dashboard.tsx                         417 خط
      src/components/MotorCard.tsx                         137 خط
@@ -211,7 +211,7 @@
      audit/safe-test-runner.test.mjs                      36 خط
      audit/synthetic-integration-guard.mjs                34 خط
      audit/backup-zip.test.mjs                            42 خط
-     audit/restore-schedule-marker.test.mjs               53 خط
+     audit/restore-schedule-marker.test.mjs               54 خط
      audit/repair-form.test.mjs                           82 خط
      audit/db-inspect.mjs                                 12 خط
      audit/recovery-bundle-import.test.mjs                45 خط
@@ -273,8 +273,8 @@
      src/app/api/sync/discover/route.ts                   26 خط
      src/app/api/sync/local-info/route.ts                 24 خط
      src/app/api/sync/mirror/route.ts                     647 خط
-     src/app/api/sync/pair/route.ts                       85 خط
-     src/app/api/sync/pull/route.ts                       21 خط
+     src/app/api/sync/pair/route.ts                       87 خط
+     src/app/api/sync/pull/route.ts                       19 خط
      src/app/api/wincc-import/route.ts                    167 خط
      src/app/api/wincc-os/route.ts                        356 خط
      src/components/JalaliDatePicker.tsx                  103 خط
@@ -304,6 +304,7 @@
      src/lib/wincc-os.ts                                  442 خط
      scripts/lan-tls-proxy.mjs                            88 خط
      scripts/run-isolated-integration.mjs                 87 خط
+     audit/bidirectional-sync.test.mjs                    56 خط
      audit/channel-pdf.test.mjs                           78 خط
      audit/lan-peer-sync.test.mjs                         142 خط
      audit/mirror-and-peer.test.mjs                       18 خط
@@ -342,7 +343,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "doctor": "node scripts/doctor.mjs",
-    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs",
+    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs",
     "test:integration": "node audit/audit1.mjs && node audit/audit2.mjs && node audit/audit3.mjs && node audit/audit4.mjs && node audit/audit5.mjs && node audit/audit6.mjs && node audit/conc.mjs",
     "test:integration:isolated": "node scripts/run-isolated-integration.mjs",
     "test:update-model": "node audit/update-transaction-model.test.mjs && node audit/update-journal.test.mjs",
@@ -380,7 +381,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.67",
+  "version": "1.4.68",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -392,13 +393,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.67",
+  "version": "1.4.68",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.67",
+      "version": "1.4.68",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7563,7 +7564,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (368 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (379 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7578,6 +7579,17 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.68: همگام‌سازی دوطرفهٔ سیستم ۱ و سیستم ۲
+------------------------------------------------------------------------------
+- درخواست کاربر: «از سیستم ۱ به سیستم ۲ برنامه بروز نمی‌شه» و «توی هر سیستمی چیزی ثبت می‌کنی دقیقاً توی سیستم بعدی انجام بشه». علت پیدا شد: سینک قبلی عمداً یک‌طرفه طراحی شده بود؛ فقط سیستم ۲ ثبت‌ها را به سیستم ۱ می‌فرستاد و از سیستم ۱ می‌گرفت و روی سیستم ۱ هیچ ارسال/دریافت خودکاری به سمت سیستم ۲ وجود نداشت.
+- تغییرات:
+  - هر دو سیستم حالا هم ارسال خودکار (push صف آفلاین رمزنگاری‌شده) دارند و هم دریافت خودکار دوره‌ای (mirror pull از سیستم مقابل)؛ هر ثبتی روی هر سیستم حداکثر ظرف چند ثانیه روی سیستم دیگر هم انجام می‌شود، حتی اگر وسط کار شبکه قطع باشد (صف امن نگه می‌دارد و بعد از وصل شدن خودکار می‌فرستد).
+  - نشست امن جداگانه برای جهت سیستم ۱ ← سیستم ۲ اضافه شد (رمزنگاری‌شده روی دستگاه، مثل جهت قبلی)؛ دکمهٔ «همگام‌سازی الان» و تأیید PIN اتصال روی هر دو سیستم فعال است و وضعیت اتصال دوطرفه در پنل «اتصال برنامهٔ سیستم ۱ و سیستم ۲» نمایش داده می‌شود.
+  - سقف دریافت آینه بزرگ شد: خوانش‌ها/یادداشت‌های ۹۰ روز اخیر و سوابق سرویس موتور، تست مگر، روغن، PM، مشکلات و گزارش‌های تجهیزات تا ۱۰۰۰ رکورد اخیر، تا ثبت‌های قدیمی‌تر هم برسند.
+  - نشانی IP سیستم مقابل و اثر انگشت آن فقط روی همان دستگاه می‌ماند و با همگام‌سازی روی سیستم دیگر رونویسی نمی‌شود؛ ویرایش تنظیمات از داخل هر سیستم مثل قبل کار می‌کند.
+- راستی‌آزمایی: شبیه‌سازی واقعی دو گره کنار هم (دو نمونهٔ برنامه با دیتابیس و گواهی جدا در محیط تست): ثبت روی هر سیستم روی سیستم دیگر دیده شد، ارسال تکراری رکورد دوبار نمی‌سازد، و تنظیمات نشانی با سینک جابه‌جا نمی‌شود. typecheck و lint و build و تست‌های خودکار.
+- پس از نصب 1.4.68 روی هر دو سیستم: روی سیستم ۱ از پنل «اتصال برنامهٔ سیستم ۱ و سیستم ۲» یک‌بار جفت‌سازی/اتصال امن را با PIN همان شیفت تأیید کنید تا نشست دوطرفه برقرار شود؛ بعد از آن همه‌چیز خودکار است.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.67: گزارش‌ها بزرگ و تمام‌صفحهٔ A4 عمودی (رفع ریز بودن خروجی)
 ------------------------------------------------------------------------------
@@ -11424,7 +11436,7 @@ export async function verifyActivityChain(limit = 5000): Promise<ChainReport> {
   return { checked: slice.length, ok: true, brokenAtId: null, firstCheckedId: slice[0]?.id ?? null, lastCheckedId: slice[slice.length - 1]?.id ?? null, legacyRows: legacy };
 }
 
-── FILE: src/lib/central-session.ts  (99 خط) ──
+── FILE: src/lib/central-session.ts  (135 خط) ──
 
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -11435,12 +11447,23 @@ export type CentralSession = { cookie: string; expiresAt: number };
 type SessionEnvelope = { version: 1; iv: string; tag: string; ciphertext: string };
 
 const memorySessions = new Map<string, CentralSession>();
+const peerMemorySessions = new Map<string, CentralSession>();
 const SESSION_DIR = path.resolve(process.cwd(), process.env.CENTRAL_SESSION_DIR ?? ".data/central-sessions");
 const ENCRYPTION_KEY = createHash("sha256").update("pumpstation-central-session-v1\0").update(SECRET).digest();
 
-function fileFor(shiftKey: string) {
+/**
+ * Two isolated session stores: the legacy "central" session (this secondary's
+ * login on the primary) and the "peer" session (this primary's login on the
+ * secondary). Bidirectional sync needs one store per direction so a primary
+ * can push/pull to system 2 exactly like a secondary does to system 1.
+ */
+type SessionStore = { memory: Map<string, CentralSession>; suffix: "" | ".peer" };
+const CENTRAL_STORE: SessionStore = { memory: memorySessions, suffix: "" };
+const PEER_STORE: SessionStore = { memory: peerMemorySessions, suffix: ".peer" };
+
+function fileFor(store: SessionStore, shiftKey: string) {
   const id = createHash("sha256").update(shiftKey).digest("hex");
-  return path.join(SESSION_DIR, `${id}.enc`);
+  return path.join(SESSION_DIR, `${id}${store.suffix}.enc`);
 }
 
 function validSession(value: unknown): value is CentralSession {
@@ -11450,7 +11473,7 @@ function validSession(value: unknown): value is CentralSession {
     && Number.isSafeInteger(session.expiresAt) && Number(session.expiresAt) > Date.now();
 }
 
-function persist(shiftKey: string, value: CentralSession) {
+function persist(store: SessionStore, shiftKey: string, value: CentralSession) {
   if (!sessionSecretStatus().persistent) return false;
   mkdirSync(SESSION_DIR, { recursive: true, mode: 0o700 });
   const iv = randomBytes(12);
@@ -11458,7 +11481,7 @@ function persist(shiftKey: string, value: CentralSession) {
   cipher.setAAD(Buffer.from(shiftKey, "utf8"));
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   const envelope: SessionEnvelope = { version: 1, iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url"), ciphertext: ciphertext.toString("base64url") };
-  const target = fileFor(shiftKey);
+  const target = fileFor(store, shiftKey);
   const temporary = `${target}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
   try {
     writeFileSync(temporary, JSON.stringify(envelope), { encoding: "utf8", mode: 0o600, flag: "wx" });
@@ -11469,12 +11492,12 @@ function persist(shiftKey: string, value: CentralSession) {
   }
 }
 
-function restore(shiftKey: string): CentralSession | null {
+function restore(store: SessionStore, shiftKey: string): CentralSession | null {
   if (!sessionSecretStatus().persistent) return null;
   let raw: string;
-  try { raw = readFileSync(fileFor(shiftKey), "utf8"); }
+  try { raw = readFileSync(fileFor(store, shiftKey), "utf8"); }
   catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.error("[sync] نشست مرکزی ذخیره‌شده خوانده نشد؛ اتصال دوباره لازم است.");
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.error("[sync] نشست ذخیره‌شده خوانده نشد؛ اتصال دوباره لازم است.");
     return null;
   }
   try {
@@ -11492,37 +11515,62 @@ function restore(shiftKey: string): CentralSession | null {
     return validSession(session) ? session : null;
   } catch {
     // Decryption errors, secret rotation, and malformed files all fail closed.
-    console.error("[sync] نشست مرکزی ذخیره‌شده معتبر نیست؛ اتصال دوباره لازم است.");
+    console.error("[sync] نشست ذخیره‌شده معتبر نیست؛ اتصال دوباره لازم است.");
     return null;
+  }
+}
+
+function sessionFrom(store: SessionStore, shiftKey: string): CentralSession | null {
+  let value = store.memory.get(shiftKey) ?? restore(store, shiftKey);
+  if (!value || value.expiresAt <= Date.now()) {
+    store.memory.delete(shiftKey);
+    if (sessionSecretStatus().persistent) {
+      try { rmSync(fileFor(store, shiftKey), { force: true }); } catch { /* absent or unavailable */ }
+    }
+    return null;
+  }
+  store.memory.set(shiftKey, value);
+  return value;
+}
+
+function storeIn(store: SessionStore, shiftKey: string, value: CentralSession, invalidMessage: string) {
+  if (!shiftKey || !validSession(value)) throw new Error(invalidMessage);
+  const persisted = persist(store, shiftKey, value);
+  store.memory.set(shiftKey, value);
+  return persisted;
+}
+
+function clearFrom(store: SessionStore, shiftKey: string) {
+  store.memory.delete(shiftKey);
+  if (sessionSecretStatus().persistent) {
+    try { rmSync(fileFor(store, shiftKey), { force: true }); } catch { /* absent or unavailable */ }
   }
 }
 
 export function centralSessionFor(shiftKey: string): CentralSession | null {
-  let value = memorySessions.get(shiftKey) ?? restore(shiftKey);
-  if (!value || value.expiresAt <= Date.now()) {
-    memorySessions.delete(shiftKey);
-    if (sessionSecretStatus().persistent) {
-      try { rmSync(fileFor(shiftKey), { force: true }); } catch { /* absent or unavailable */ }
-    }
-    return null;
-  }
-  memorySessions.set(shiftKey, value);
-  return value;
+  return sessionFrom(CENTRAL_STORE, shiftKey);
+}
+
+/** This node's authenticated session ON the peer node (used by the primary towards system 2). */
+export function peerCentralSessionFor(shiftKey: string): CentralSession | null {
+  return sessionFrom(PEER_STORE, shiftKey);
 }
 
 /** Stores an authenticated upstream cookie encrypted at rest under the device's persistent session secret. */
 export function setCentralSession(shiftKey: string, value: CentralSession) {
-  if (!shiftKey || !validSession(value)) throw new Error("نشست سیستم اصلی معتبر نیست");
-  const persisted = persist(shiftKey, value);
-  memorySessions.set(shiftKey, value);
-  return persisted;
+  return storeIn(CENTRAL_STORE, shiftKey, value, "نشست سیستم اصلی معتبر نیست");
+}
+
+export function setPeerCentralSession(shiftKey: string, value: CentralSession) {
+  return storeIn(PEER_STORE, shiftKey, value, "نشست سیستم مقابل معتبر نیست");
 }
 
 export function clearCentralSession(shiftKey: string) {
-  memorySessions.delete(shiftKey);
-  if (sessionSecretStatus().persistent) {
-    try { rmSync(fileFor(shiftKey), { force: true }); } catch { /* absent or unavailable */ }
-  }
+  clearFrom(CENTRAL_STORE, shiftKey);
+}
+
+export function clearPeerCentralSession(shiftKey: string) {
+  clearFrom(PEER_STORE, shiftKey);
 }
 
 ── FILE: src/lib/idempotency-lock.ts  (21 خط) ──
@@ -11548,15 +11596,16 @@ export async function withIdempotencyLock<T>(key: string, operation: () => Promi
   }
 }
 
-── FILE: src/lib/offline-outbox.ts  (166 خط) ──
+── FILE: src/lib/offline-outbox.ts  (167 خط) ──
 
 "use client";
 
 /**
- * Encrypted, browser-profile-persistent replication outbox for the secondary
- * installation. This module only stores requests; transport/replay is deliberately
- * handled by the later sync layer and must not guess whether an ambiguous request
- * was committed.
+ * Encrypted, browser-profile-persistent replication outbox. Every node
+ * (primary and secondary alike) queues its own writes here so they can be
+ * replayed to the peer; the peer's mirror pull brings its writes back.
+ * This module only stores requests; transport/replay must never guess
+ * whether an ambiguous request was committed.
  */
 export type OutboxEvent = {
   id: string;
@@ -11716,7 +11765,7 @@ export async function countOutboxEvents() {
   return requestResult(database.transaction(EVENTS, "readonly").objectStore(EVENTS).count());
 }
 
-── FILE: src/lib/peer-target.ts  (26 خط) ──
+── FILE: src/lib/peer-target.ts  (44 خط) ──
 
 /** Accept only a literal RFC1918 IPv4 HTTPS origin for private peer checks. */
 export function parsePrivateHttpsOrigin(raw: string): URL | null {
@@ -11737,6 +11786,24 @@ export function parsePrivateHttpsOrigin(raw: string): URL | null {
 }
 
 /** Accept a private IP entered alone or as HTTPS://IP[:PORT]; never resolve hostnames. */
+export type PumpNodeRole = "primary" | "secondary";
+
+/** This node's role in the two-node LAN pair. Sync is bidirectional: every node both sends (push) and receives (mirror pull). */
+export function selfRole(): PumpNodeRole {
+  return process.env.PUMPSTATION_NODE_ROLE === "secondary" ? "secondary" : "primary";
+}
+
+/** The settings key holding THIS node's configured address of the peer node. */
+export function peerAddressSettingKeyFor(role: PumpNodeRole): "system1Address" | "system2Address" {
+  return role === "primary" ? "system2Address" : "system1Address";
+}
+
+/** Resolve the configured peer address for a node role (legacy env fallback only on the secondary). */
+export function peerAddressFor(role: PumpNodeRole, config: { system1Address?: string; system2Address?: string }): string {
+  const stored = role === "primary" ? config.system2Address : config.system1Address;
+  if (stored && stored.trim()) return stored;
+  return role === "secondary" ? process.env.PUMPSTATION_PRIMARY_URL ?? "" : "";
+}
 export function parseConfiguredPeerAddress(raw: string): URL | null {
   const value = raw.trim();
   if (!value) return null;
@@ -16448,7 +16515,7 @@ export async function DELETE(request: Request) {
   }
 }
 
-── FILE: src/app/api/actions/route.ts  (1692 خط) ──
+── FILE: src/app/api/actions/route.ts  (1699 خط) ──
 
 import { randomUUID } from "node:crypto";
 import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -17693,7 +17760,12 @@ async function handlePost(request: Request) {
         }
         if (clean.serviceInterval !== undefined && clean.serviceInterval < 100) throw badRequest("بازه سرویس باید حداقل ۱۰۰ ساعت باشد");
         if (clean.meggerIntervalMonths !== undefined && clean.meggerIntervalMonths !== 6 && clean.meggerIntervalMonths !== 12) throw badRequest("دوره تست مگر باید ۶ یا ۱۲ ماه باشد");
+        // Peer addresses/fingerprints are per-node surface settings: a settings
+        // action replayed from the peer (sync/<id>) must never overwrite this
+        // node's own configured peer address.
+        const isSyncReplay = idemRaw.startsWith("sync/");
         for (const key of ["system1Address", "system2Address"] as const) {
+          if (isSyncReplay) continue;
           if (incoming[key] === undefined) continue;
           const value = typeof incoming[key] === "string" ? incoming[key].trim().slice(0, 100) : "";
           if (value && !parseConfiguredPeerAddress(value)) throw badRequest(`نشانی ${key === "system1Address" ? "سیستم اصلی" : "سیستم دوم"} باید IP خصوصی معتبر یا HTTPS://IP:PORT باشد`);
@@ -18139,7 +18211,9 @@ async function handlePost(request: Request) {
 export async function POST(request: Request) {
   const key = (request.headers.get("idempotency-key") ?? "").trim().slice(0, 80);
   const operation = () => withIdempotencyLock(key, () => handlePost(request));
-  return process.env.PUMPSTATION_NODE_ROLE === "secondary" ? withSyncActionGate(operation) : operation();
+  // Bidirectional sync: on BOTH roles the exclusive mirror pull must wait
+  // for in-flight local writes (and vice versa), so actions are always gated.
+  return withSyncActionGate(operation);
 }
 
 ── FILE: src/app/api/state/route.ts  (48 خط) ──
@@ -18856,9 +18930,9 @@ export async function GET(request: Request) {
 
 import { getSessionUser } from "@/lib/auth";
 import { peerFetch } from "@/lib/peer-fetch";
-import { parseConfiguredPeerAddress } from "@/lib/peer-target";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { getAllSettings } from "@/db/seed";
-import { setCentralSession } from "@/lib/central-session";
+import { setCentralSession, setPeerCentralSession } from "@/lib/central-session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -18869,10 +18943,10 @@ type LoginResult = { ok?: boolean; error?: string; needsTotp?: boolean; expiresA
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ ok: false, error: "ابتدا وارد نسخهٔ محلی شوید" }, { status: 401, headers });
-  if (process.env.PUMPSTATION_NODE_ROLE !== "secondary") return Response.json({ ok: false, error: "این قابلیت فقط روی سیستم دوم فعال است" }, { status: 404, headers });
+  const role = selfRole();
   const config = await getAllSettings();
-  const target = parseConfiguredPeerAddress(config.system1Address || process.env.PUMPSTATION_PRIMARY_URL || "");
-  if (!target) return Response.json({ ok: false, error: "مقصد امن سیستم اصلی تنظیم نشده است" }, { status: 409, headers });
+  const target = parseConfiguredPeerAddress(peerAddressFor(role, config));
+  if (!target) return Response.json({ ok: false, error: "مقصد امن سیستم مقابل تنظیم نشده است" }, { status: 409, headers });
 
   let body: { pin?: unknown; totp?: unknown };
   try { body = await request.json() as typeof body; }
@@ -18893,18 +18967,18 @@ export async function POST(request: Request) {
     });
     const data = await response.json() as LoginResult;
     if (!response.ok || !data.ok) {
-      return Response.json({ ok: false, error: data.error ?? "ورود به سیستم اصلی ناموفق بود", needsTotp: Boolean(data.needsTotp) }, { status: response.status, headers });
+      return Response.json({ ok: false, error: data.error ?? "ورود به سیستم مقابل ناموفق بود", needsTotp: Boolean(data.needsTotp) }, { status: response.status, headers });
     }
     const setCookie = response.headers.get("set-cookie") ?? "";
     cookie = setCookie.split(/,(?=\s*ps_session=)/i).map((part) => part.trim()).find((part) => part.startsWith("ps_session="))?.split(";")[0];
-    if (!cookie) return Response.json({ ok: false, error: "نشست امن از سیستم اصلی دریافت نشد" }, { status: 502, headers });
+    if (!cookie) return Response.json({ ok: false, error: "نشست امن از سیستم مقابل دریافت نشد" }, { status: 502, headers });
     expiresAt = Number(data.expiresAt) || Date.now() + 365 * 24 * 60 * 60 * 1000;
   } catch {
-    return Response.json({ ok: false, error: "اتصال HTTPS به سیستم اصلی برقرار نشد؛ گواهی امن و فایروال را بررسی کنید" }, { status: 502, headers });
+    return Response.json({ ok: false, error: "اتصال HTTPS به سیستم مقابل برقرار نشد؛ گواهی امن و فایروال را بررسی کنید" }, { status: 502, headers });
   }
 
   try {
-    const persisted = setCentralSession(user.key, { cookie, expiresAt });
+    const persisted = role === "secondary" ? setCentralSession(user.key, { cookie, expiresAt }) : setPeerCentralSession(user.key, { cookie, expiresAt });
     return Response.json({ ok: true, user: user.key, expiresAt, persistent: persisted }, { headers });
   } catch {
     return Response.json({ ok: false, error: "نشست دریافت شد اما روی این دستگاه به‌صورت امن ذخیره نشد؛ فضای دیسک و مجوز پوشهٔ داده را بررسی کنید" }, { status: 500, headers });
@@ -18914,9 +18988,9 @@ export async function POST(request: Request) {
 ── FILE: src/app/api/sync/push/route.ts  (84 خط) ──
 
 import { getSessionUser } from "@/lib/auth";
-import { centralSessionFor, clearCentralSession } from "@/lib/central-session";
+import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
 import { peerFetch } from "@/lib/peer-fetch";
-import { parseConfiguredPeerAddress } from "@/lib/peer-target";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { getAllSettings } from "@/db/seed";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { withSyncActionGate } from "@/lib/sync-pull-gate";
@@ -18930,11 +19004,11 @@ type SyncEvent = { id: string; action: string; payload: Record<string, unknown>;
 async function handlePush(request: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ ok: false, error: "ابتدا وارد نسخهٔ محلی شوید" }, { status: 401, headers });
-  if (process.env.PUMPSTATION_NODE_ROLE !== "secondary") return Response.json({ ok: false, error: "این قابلیت فقط روی سیستم دوم فعال است" }, { status: 404, headers });
+  const role = selfRole();
   const config = await getAllSettings();
-  const target = parseConfiguredPeerAddress(config.system1Address || process.env.PUMPSTATION_PRIMARY_URL || "");
-  if (!target) return Response.json({ ok: false, error: "مقصد امن سیستم اصلی تنظیم نشده است" }, { status: 409, headers });
-  const session = centralSessionFor(user.key);
+  const target = parseConfiguredPeerAddress(peerAddressFor(role, config));
+  if (!target) return Response.json({ ok: false, error: "مقصد امن سیستم مقابل تنظیم نشده است" }, { status: 409, headers });
+  const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
   if (!session) return Response.json({ ok: false, needsConnect: true, error: "برای همگام‌سازی، ابتدا اتصال امن را تأیید کنید" }, { status: 401, headers });
 
   const parsed = await readBoundedJson(request, 250_000);
@@ -18974,17 +19048,17 @@ async function handlePush(request: Request) {
         expectedFingerprint: config.peerTlsFingerprint,
       });
       if (response.status === 401) {
-        clearCentralSession(user.key);
-        return Response.json({ ok: false, needsConnect: true, syncedIds, conflicts, error: "نشست سیستم اصلی منقضی شده؛ اتصال امن را دوباره برقرار کنید" }, { status: 401, headers });
+        if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+        return Response.json({ ok: false, needsConnect: true, syncedIds, conflicts, error: "نشست سیستم مقابل منقضی شده؛ اتصال امن را دوباره برقرار کنید" }, { status: 401, headers });
       }
       let data: { ok?: boolean; error?: string } = {};
       try { data = await response.json() as typeof data; } catch { /* treat unreadable status as uncertain */ }
       if (response.ok && data.ok) {
         syncedIds.push(event.id);
       } else if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-        conflicts.push({ id: event.id, error: data.error ?? `سیستم اصلی ثبت را نپذیرفت (${response.status})` });
+        conflicts.push({ id: event.id, error: data.error ?? `سیستم مقابل ثبت را نپذیرفت (${response.status})` });
       } else {
-        return Response.json({ ok: false, syncedIds, conflicts, retry: true, error: "پاسخ موقت سیستم اصلی نامشخص است؛ ثبت با همان شناسه دوباره بررسی خواهد شد" }, { status: 503, headers });
+        return Response.json({ ok: false, syncedIds, conflicts, retry: true, error: "پاسخ موقت سیستم مقابل نامشخص است؛ ثبت با همان شناسه دوباره بررسی خواهد شد" }, { status: 503, headers });
       }
     } catch {
       return Response.json({ ok: false, syncedIds, conflicts, retry: true, error: "ارتباط امن قطع شد؛ ثبت‌های تأییدنشده در صف باقی می‌مانند" }, { status: 503, headers });
@@ -18994,7 +19068,7 @@ async function handlePush(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return process.env.PUMPSTATION_NODE_ROLE === "secondary" ? withSyncActionGate(() => handlePush(request)) : handlePush(request);
+  return withSyncActionGate(() => handlePush(request));
 }
 
 ── FILE: src/app/api/sync/status/route.ts  (17 خط) ──
@@ -23432,7 +23506,7 @@ export function Spinner({ label = "در حال دریافت…" }: { label?: str
   );
 }
 
-── FILE: src/components/AppShell.tsx  (978 خط) ──
+── FILE: src/components/AppShell.tsx  (976 خط) ──
 
 "use client";
 
@@ -23552,9 +23626,8 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     document.body.classList.toggle("app-dark", theme === "dark");
     return () => document.body.classList.remove("app-dark");
   }, [theme]);
-  // Only browsers explicitly marked as the second room send a heartbeat.
+  // Load local outbox state (both nodes queue their own writes for bidirectional sync).
   useEffect(() => {
-    if (nodeRole !== "secondary") return;
     let alive = true;
     const loadCount = () => {
       void Promise.all([countOutboxEvents(), listOutboxEvents()]).then(([count, events]) => {
@@ -23564,7 +23637,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     loadCount();
     window.addEventListener("ps-outbox-updated", loadCount);
     return () => { alive = false; window.removeEventListener("ps-outbox-updated", loadCount); };
-  }, [nodeRole]);
+  }, []);
   useEffect(() => {
     if (nodeRole !== "primary") return;
     const beat = () => {
@@ -23615,24 +23688,23 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
       if (!response.ok) throw new Error("status unavailable");
       setSecondSystem(data);
       if (data.status === "connected") {
-        if (nodeRole === "primary") toast("ارتباط شبکه با سیستم دوم برقرار است");
-        else if (data.sessionReady) {
+        if (data.sessionReady) {
           toast("اتصال امن برقرار است؛ ثبت‌های صف‌شده ارسال می‌شوند");
           window.dispatchEvent(new Event("ps-sync-trigger"));
         } else {
-          toast("سیستم اصلی در دسترس است؛ برای همگام‌سازی PIN سیستم اصلی را تأیید کنید");
+          toast("سیستم مقابل در دسترس است؛ برای همگام‌سازی PIN سیستم مقابل را تأیید کنید");
           setConnectDialogOpen(true);
         }
       }
-      else if (data.status === "insecure_target") toast("نشانی سیستم اصلی باید HTTPS و IP خصوصی معتبر باشد", "error");
-      else if (data.status === "version_mismatch") toast(`نسخهٔ دو سیستم یکسان نیست؛ نسخهٔ سیستم اصلی ${data.serverVersion ?? "نامشخص"} است`, "error");
-      else if (data.status === "not_configured") toast("نشانی سیستم اصلی هنوز تنظیم نشده است", "error");
-      else toast("ارتباط با سیستم اصلی برقرار نشد؛ فایروال را خاموش نکنید", "error");
+      else if (data.status === "insecure_target") toast("نشانی سیستم مقابل باید HTTPS و IP خصوصی معتبر باشد", "error");
+      else if (data.status === "version_mismatch") toast(`نسخهٔ دو سیستم یکسان نیست؛ نسخهٔ سیستم مقابل ${data.serverVersion ?? "نامشخص"} است`, "error");
+      else if (data.status === "not_configured") toast("نشانی سیستم مقابل هنوز تنظیم نشده است", "error");
+      else toast("ارتباط با سیستم مقابل برقرار نشد؛ فایروال را خاموش نکنید", "error");
     } catch {
       setSecondSystem({ status: "disconnected", ageSeconds: null });
-      toast("بررسی اتصال ناموفق بود؛ اتصال امن سیستم اصلی را بررسی کنید", "error");
+      toast("بررسی اتصال ناموفق بود؛ اتصال امن سیستم مقابل را بررسی کنید", "error");
     } finally { setConnectionChecking(false); }
-  }, [nodeRole, toast]);
+  }, [toast]);
 
   const etagRef = useRef<{ key: string; value: string } | null>(null);
 
@@ -23700,13 +23772,13 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   );
 
   const stageForReplication = useCallback(async (action: string, payload: Record<string, unknown>, key: string) => {
-    if (nodeRole !== "secondary" || !shouldQueueAction(action)) return false;
+    if (!shouldQueueAction(action)) return false;
     const count = await enqueueOutboxEvent({ id: key, action, payload, shiftKey: state.me.key, createdAt: Date.now() });
     setSyncPending(count);
     setSyncStorageError("");
     window.dispatchEvent(new Event("ps-outbox-updated"));
     return true;
-  }, [nodeRole, state.me.key]);
+  }, [state.me.key]);
   const discardStagedReplication = useCallback(async (key: string) => {
     try {
       const count = await removeOutboxEvent(key);
@@ -23752,7 +23824,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (staged && !(error instanceof TransportOutcomeUnknown)) await discardStagedReplication(key);
         if (message === "unauthorized") return false;
         if (error instanceof TransportOutcomeUnknown) {
-          toast(staged ? "نتیجهٔ ثبت روی سیستم دوم نامشخص است؛ مورد برای بررسی و همگام‌سازی ایمن در صف باقی ماند." : error.message, "error");
+          toast(staged ? "نتیجهٔ ثبت نامشخص است؛ مورد برای بررسی و همگام‌سازی ایمن در صف باقی ماند." : error.message, "error");
         } else {
           toast(message, "error");
         }
@@ -23765,7 +23837,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   );
 
   const syncOutboxNow = useCallback(async () => {
-    if (nodeRole !== "secondary" || syncBusyRef.current || !navigator.onLine) return;
+    if (syncBusyRef.current || !navigator.onLine) return;
     syncBusyRef.current = true;
     let syncedTotal = 0;
     let conflictTotal = 0;
@@ -23804,11 +23876,11 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
       setSyncPending(count);
       setSyncConflicts(events.filter((event) => event.status === "conflict"));
       window.dispatchEvent(new Event("ps-outbox-updated"));
-      if (syncedTotal) toast(`${syncedTotal} ثبت با شناسهٔ یکتا به سیستم اصلی رسید`);
+      if (syncedTotal) toast(`${syncedTotal} ثبت با شناسهٔ یکتا به سیستم مقابل رسید`);
       if (conflictTotal) toast(`${conflictTotal} ثبت برای بررسی تعارض نگه داشته شد؛ چیزی حذف نشد`, "error");
-      // When the outbox is completely drained with no conflicts, pull fresh primary records into System 2.
-      const remainingConflicts = events.filter((event) => event.status === "conflict").length;
-      if (count === 0 && remainingConflicts === 0 && (syncedTotal > 0 || Date.now() - lastMirrorAtRef.current >= 25_000)) {
+      // Bidirectional pull: fetch the peer node's latest records into this node,
+      // independent of local outbox state (local conflicts never block peer data).
+      if (syncedTotal > 0 || Date.now() - lastMirrorAtRef.current >= 10_000) {
         try {
           const mirrorRes = await fetch("/api/sync/mirror", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(25_000) });
           if (mirrorRes.ok) {
@@ -23822,19 +23894,19 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     } catch {
       // Transport and response-unknown errors retain queued events for idempotent retry.
     } finally { syncBusyRef.current = false; }
-  }, [nodeRole, refresh, state.me.key, toast]);
+  }, [refresh, state.me.key, toast]);
 
   const connectToPrimaryAccount = useCallback(async () => {
     if (!/^\d{4}$/.test(mainPin) || (mainTotp && !/^\d{6}$/.test(mainTotp))) {
-      toast("PIN سیستم اصلی را چهاررقمی وارد کنید" + (mainNeedsTotp ? " و کد دوعاملی شش‌رقمی را هم وارد کنید" : ""), "error");
+      toast("PIN سیستم مقابل را چهاررقمی وارد کنید" + (mainNeedsTotp ? " و کد دوعاملی شش‌رقمی را هم وارد کنید" : ""), "error");
       return;
     }
     setMainLoginBusy(true);
     try {
       const response = await fetch("/api/sync/connect", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: mainPin, ...(mainTotp ? { totp: mainTotp } : {}) }) });
       const data = await response.json() as { ok?: boolean; error?: string; needsTotp?: boolean; persistent?: boolean };
-      if (data.needsTotp) { setMainNeedsTotp(true); toast("کد دوعاملی سیستم اصلی را وارد کنید", "error"); return; }
-      if (!response.ok || !data.ok) { toast(data.error ?? "ورود به سیستم اصلی ناموفق بود", "error"); return; }
+      if (data.needsTotp) { setMainNeedsTotp(true); toast("کد دوعاملی سیستم مقابل را وارد کنید", "error"); return; }
+      if (!response.ok || !data.ok) { toast(data.error ?? "ورود به سیستم مقابل ناموفق بود", "error"); return; }
       setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false);
       setSecondSystem((current) => ({ ...current, status: "connected", sessionReady: true }));
       toast(data.persistent ? "نشست امن و ماندگار برقرار شد؛ همگام‌سازی شروع می‌شود" : "نشست امن برقرار شد، اما راز دستگاه ماندگار نیست؛ پس از راه‌اندازی مجدد دوباره باید متصل شوید", data.persistent ? "ok" : "error");
@@ -23856,7 +23928,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         const data = await response.json() as DeviceStatus;
         if (!alive) return;
         setSecondSystem(data);
-        if (nodeRole === "secondary" && data.status === "connected" && data.sessionReady) void syncOutboxNow();
+        if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
       } catch {
         if (alive) setSecondSystem({ status: "unknown", ageSeconds: null });
       }
@@ -23868,7 +23940,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     window.addEventListener("ps-sync-trigger", runSync);
     window.addEventListener("online", onOnline);
     return () => { alive = false; window.clearInterval(timer); window.removeEventListener("ps-sync-trigger", runSync); window.removeEventListener("online", onOnline); };
-  }, [nodeRole, syncOutboxNow]);
+  }, [syncOutboxNow]);
 
   // آماده‌سازی Web Audio در اولین تعامل کاربر تا زنگ پیامک حتی هنگام بی‌توجهی اپراتور پخش شود
   useEffect(() => {
@@ -24159,7 +24231,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     window.dispatchEvent(new Event("ps-sync-trigger"));
   }, []);
   const discardConflict = useCallback(async (id: string) => {
-    if (!window.confirm("این ثبت دیگر برای سیستم اصلی ارسال نمی‌شود؛ نسخهٔ محلی آن باقی می‌ماند. حذف از صف را تأیید می‌کنید؟")) return;
+    if (!window.confirm("این ثبت دیگر برای سیستم مقابل ارسال نمی‌شود؛ نسخهٔ محلی آن باقی می‌ماند. حذف از صف را تأیید می‌کنید؟")) return;
     const count = await removeOutboxEvent(id);
     const events = await listOutboxEvents();
     setSyncPending(count);
@@ -24214,18 +24286,18 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
               title={secondSystem.target ? `وضعیت همتا (${secondSystem.target}) — کلیک برای بررسی` : `بررسی اتصال ${peerName}`}
             >
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: connectionColor }} />
-              {connectionChecking ? "بررسی اتصال…" : `${connectionLabel}${nodeRole === "secondary" && syncPending > 0 ? ` · صف: ${syncPending}` : ""}`}
+              {connectionChecking ? "بررسی اتصال…" : `${connectionLabel}${syncPending > 0 ? ` · صف: ${syncPending}` : ""}`}
             </button>
             <span className="chip accent"><Icon name="clock" size={13} /> {state.now.weekday} {state.now.day} — {state.now.time}</span>
             <button type="button" className="chip live" onClick={() => openModal("تقویم شیفت و مرخصی", <ShiftCalendar />, { wide: true })}><span className="dot live" />{state.shift.label}{state.shift.members.length ? ` — ${state.shift.members.join(" و ")}` : ""} ▾</button>
             {loggedShiftIsPrevious && <span className="chip warn" role="status" title="نشست عمداً به شیفت جدید منتقل نمی‌شود؛ برای ثبت با شیفت برنامه‌ریزی‌شده، خروج کنید و با PIN شیفت جدید وارد شوید.">ورود فعال: {state.me.key} — شیفت برنامهٔ امروز: {scheduledShiftKey}؛ برای تغییر، خروج و ورود کنید</span>}
             {lastSync && <span className="chip" title="آخرین به‌روزرسانی داده از سرور"><Icon name="clock" size={12} /> {lastSync}</span>}
-            {nodeRole === "secondary" && (syncPending > 0 || syncStorageError) && (
-              <span className="chip" role="status" aria-live="polite" title={syncStorageError || "ثبت‌های سیستم دوم در صف محلی پایدار هستند و تا اتصال امن به سیستم اصلی منتظر می‌مانند."} style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>
+            {(syncPending > 0 || syncStorageError) && (
+              <span className="chip" role="status" aria-live="polite" title={syncStorageError || "ثبت‌های این سیستم در صف محلی پایدار هستند و تا اتصال امن به سیستم مقابل منتظر می‌مانند."} style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>
                 <Icon name="wave" size={12} /> {syncStorageError ? "هشدار صف محلی" : `${syncPending} ثبت محلی؛ منتظر همگام‌سازی`}
               </span>
             )}
-            {nodeRole === "secondary" && syncConflicts.length > 0 && <button type="button" className="chip danger" onClick={() => openModal("بررسی ثبت‌های همگام‌نشده", <SyncConflictReview events={syncConflicts} onRetry={retryConflict} onDiscard={discardConflict} />, { wide: true })}>{syncConflicts.length} مورد نیازمند بررسی</button>}
+            {syncConflicts.length > 0 && <button type="button" className="chip danger" onClick={() => openModal("بررسی ثبت‌های همگام‌نشده", <SyncConflictReview events={syncConflicts} onRetry={retryConflict} onDiscard={discardConflict} />, { wide: true })}>{syncConflicts.length} مورد نیازمند بررسی</button>}
             {(pendingQueue.entries.length > 0 || pendingQueue.problem) && (
               <button type="button" className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }} title="ثبت‌های قدیمی به‌صورت خودکار ارسال نمی‌شوند" onClick={() => openModal("بررسی ثبت‌های قدیمی این مرورگر", <LegacyQueueReview />, { wide: true })}>
                 <Icon name="wave" size={12} /> {pendingQueue.problem ? "وضعیت ثبت‌های قدیمی نامشخص؛ نیازمند بررسی" : `${pendingQueue.entries.length} ثبت قدیمی نیازمند بررسی`}
@@ -24350,13 +24422,13 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
       {connectDialogOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="central-connect-title" onClick={(e) => { if (e.target === e.currentTarget) { setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false); } }}>
           <form className="modal-card small" onSubmit={(e) => { e.preventDefault(); void connectToPrimaryAccount(); }}>
-            <div className="modal-head"><div><h2 id="central-connect-title">اتصال امن به سیستم اصلی</h2><p className="sub">برای تأیید همگام‌سازی، PIN همین شیفت در سیستم اصلی را وارد کنید.</p></div>
+            <div className="modal-head"><div><h2 id="central-connect-title">اتصال امن به سیستم مقابل</h2><p className="sub">برای تأیید همگام‌سازی، PIN همین شیفت در سیستم مقابل را وارد کنید.</p></div>
               <button type="button" className="close-x" onClick={() => { setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false); }} aria-label="بستن">×</button>
             </div>
             <div className="modal-body">
-              <div className="note">PIN فقط از مسیر HTTPS به سیستم اصلی فرستاده می‌شود و در صف یا تنظیمات ذخیره نمی‌شود. اگر ورود دوعاملی فعال است، کد آن را هم وارد کنید.</div>
-              <div className="field"><label htmlFor="central-pin">PIN سیستم اصلی</label><input id="central-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={mainPin} onChange={(e) => setMainPin(e.target.value.replace(/\D/g, "").slice(0, 4))} autoFocus /></div>
-              {mainNeedsTotp && <div className="field"><label htmlFor="central-totp">کد دوعاملی سیستم اصلی</label><input id="central-totp" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={mainTotp} onChange={(e) => setMainTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>}
+              <div className="note">PIN فقط از مسیر HTTPS به سیستم مقابل فرستاده می‌شود و در صف یا تنظیمات ذخیره نمی‌شود. اگر ورود دوعاملی فعال است، کد آن را هم وارد کنید.</div>
+              <div className="field"><label htmlFor="central-pin">PIN سیستم مقابل</label><input id="central-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={mainPin} onChange={(e) => setMainPin(e.target.value.replace(/\D/g, "").slice(0, 4))} autoFocus /></div>
+              {mainNeedsTotp && <div className="field"><label htmlFor="central-totp">کد دوعاملی سیستم مقابل</label><input id="central-totp" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={mainTotp} onChange={(e) => setMainTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>}
               <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}><button type="button" className="btn" disabled={mainLoginBusy} onClick={() => { setConnectDialogOpen(false); setMainPin(""); setMainTotp(""); setMainNeedsTotp(false); }}>بعداً</button><button type="submit" className="btn primary" disabled={mainLoginBusy || mainPin.length !== 4 || (mainNeedsTotp && mainTotp.length !== 6)}>{mainLoginBusy ? "در حال اتصال…" : "تأیید و همگام‌سازی"}</button></div>
             </div>
           </form>
@@ -28040,7 +28112,7 @@ export default function AlertsTab() {
       setPeerStatus(result);
       if (result.status === "connected") {
         toast(`ارتباط ${result.role === "secondary" ? "سیستم اصلی" : "سیستم دوم"} برقرار است: ${result.target ?? ""}`);
-        if (result.role === "secondary" && result.sessionReady) window.dispatchEvent(new Event("ps-sync-trigger"));
+        if (result.sessionReady) window.dispatchEvent(new Event("ps-sync-trigger"));
       }
       else if (result.status === "version_mismatch") toast(`IP در دسترس است اما نسخه‌ها یکسان نیستند (${result.serverVersion ?? "نامشخص"})`, "error");
       else toast(result.status === "not_configured" ? "IP سیستم مقابل هنوز تنظیم نشده است" : result.status === "insecure_target" ? "نشانی معتبر نیست؛ IP خصوصی و HTTPS را وارد کنید" : "پاسخی از سیستم مقابل دریافت نشد؛ برنامهٔ سیستم مقابل باید باز باشد", "error");
@@ -28200,7 +28272,7 @@ export default function AlertsTab() {
           </span>
           {peerStatus.target && <span className="chip muted mono" dir="ltr">{peerStatus.target}</span>}
           <button type="button" className="btn tiny" disabled={peerChecking} onClick={() => void checkPeer()}><Icon name="refresh" size={13} /> {peerChecking ? "در حال بررسی…" : "به‌روزرسانی اتصال"}</button>
-          {localInfo?.role === "secondary" && (
+          {localInfo && (
             <button type="button" className="btn tiny green" onClick={() => window.dispatchEvent(new Event("ps-sync-trigger"))}>همگام‌سازی الان</button>
           )}
         </div>
@@ -28240,7 +28312,7 @@ export default function AlertsTab() {
           <div className="field"><label htmlFor="peer-system2">IP سیستم ۲</label><input id="peer-system2" className="input mono" dir="ltr" placeholder="https://192.168.1.11:3443" value={peerAddresses.system2Address} disabled={state.me.role !== "admin"} onChange={(e) => setPeerAddresses((old) => ({ ...old, system2Address: e.target.value }))} /></div>
         </div>
         <div className="row" style={{ justifyContent: "space-between", marginTop: 8 }}>
-          <span className="small muted">در سیستم ۲، ثبت‌ها روی هر دو سیستم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
+          <span className="small muted">ثبت‌های هر سیستم به‌صورت خودکار روی سیستم مقابل هم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
           {state.me.role === "admin" && <button type="button" className="btn primary" disabled={busy} onClick={() => void savePeerAddresses()}>ذخیرهٔ دستی IPها</button>}
         </div>
         {state.me.role !== "admin" && <div className="tiny muted" style={{ marginTop: 6 }}>برای ویرایش یا جفت‌سازی IPها با حساب مدیر وارد شوید.</div>}
@@ -36529,7 +36601,7 @@ try {
   console.log('PASS | isolated ZIP contents, embedded SHA-256, sidecar checksum, no-overwrite and publication-failure cleanup');
 } finally { await fs.rm(root, { recursive: true, force: true }); }
 
-── FILE: audit/restore-schedule-marker.test.mjs  (53 خط) ──
+── FILE: audit/restore-schedule-marker.test.mjs  (54 خط) ──
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -36566,7 +36638,8 @@ assert.match(bundleSource, /localScheduleMarker[\s\S]*?isProcessIntervalsStartDa
 assert.match(selectedSource, /settings:\s*preserveProcessIntervalsStartDay\(snapshot\.settings, current\.settings\)/, "JSON restore preserves the destination cutover marker");
 assert.match(legacyRestoreSource, /preserveProcessIntervalsStartDay\(snapshot\.settings, \[localMarker\]\)/, "legacy table restore preserves the destination cutover marker");
 assert.match(pgImportSource, /localScheduleMarker[\s\S]*?rows\.filter\(\(row\) => row\?\.key !== "processIntervalsV2StartDay"\)/, "PostgreSQL JSON import preserves an initialized destination marker");
-assert.match(syncPullSource, /status: 410/, "the full-pull API is permanently disabled so stale secondary clients cannot replace data");
+assert.doesNotMatch(syncPullSource, /status: 410/, "pull endpoint is enabled for bidirectional sync (1.4.68)");
+assert.match(syncPullSource, /from "\.\.\/mirror\/route"/, "pull delegates to the bidirectional mirror-pull handler");
 assert.doesNotMatch(syncPullSource, /restoreBackupBundle|fetch\(/, "the pull endpoint cannot restore or retrieve a primary bundle");
 const selectedRouteSource = await readFile(new URL("../src/app/api/backups/selected/route.ts", import.meta.url), "utf8");
 const actionsRouteSource = await readFile(new URL("../src/app/api/actions/route.ts", import.meta.url), "utf8");
@@ -36582,7 +36655,7 @@ assert.match(adminTabSource, /<BackupInspection \/>[\s\S]*?<RecoveryBundlesPanel
 assert.doesNotMatch(dashboardSource, /confirmRepeatedValues/, "equal measurements in distinct time slots do not block registration");
 assert.match(dashboardSource, /تکرار یک عدد واقعی در دو ساعت متفاوت مجاز است/, "the UI explains that same readings across time slots are valid");
 
-console.log("PASS | restore paths preserve local cutover metadata; secondary full imports are blocked; primary-directed outbox push remains; repeated measurements are allowed");
+console.log("PASS | restore paths preserve local cutover metadata; bidirectional mirror pull delegates safely; outbox push remains; repeated measurements are allowed");
 
 ── FILE: audit/repair-form.test.mjs  (82 خط) ──
 
@@ -39841,11 +39914,11 @@ import {
 } from "@/db/schema";
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
-import { centralSessionFor, clearCentralSession } from "@/lib/central-session";
+import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
 import { addDaysToDay, operationalDay } from "@/lib/jalali";
 import { peerFetch } from "@/lib/peer-fetch";
-import { parseConfiguredPeerAddress } from "@/lib/peer-target";
-import { withSyncActionGate } from "@/lib/sync-pull-gate";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
+import { withSyncPullGate } from "@/lib/sync-pull-gate";
 import { APP_VERSION } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
@@ -39899,7 +39972,7 @@ export async function GET() {
 
   await ensureSeed();
   const op = operationalDay();
-  const sinceDay = addDaysToDay(op.day, -35);
+  const sinceDay = addDaysToDay(op.day, -90);
 
   const [
     shiftRows,
@@ -39929,15 +40002,15 @@ export async function GET() {
     db.select().from(dailyTotals).where(gte(dailyTotals.day, sinceDay)),
     db.select().from(motorReadings).where(gte(motorReadings.day, sinceDay)),
     db.select().from(operatorNotes).where(gte(operatorNotes.day, sinceDay)),
-    db.select().from(alerts).orderBy(desc(alerts.id)).limit(200),
-    db.select().from(motorServices).orderBy(desc(motorServices.id)).limit(100),
-    db.select().from(meggerTests).orderBy(desc(meggerTests.id)).limit(100),
-    db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(100),
-    db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(100),
+    db.select().from(alerts).orderBy(desc(alerts.id)).limit(1000),
+    db.select().from(motorServices).orderBy(desc(motorServices.id)).limit(1000),
+    db.select().from(meggerTests).orderBy(desc(meggerTests.id)).limit(1000),
+    db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(1000),
+    db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(1000),
     db.select().from(pmTemplates),
-    db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(100),
-    db.select().from(problems).orderBy(desc(problems.id)).limit(100),
-    db.select().from(reports).orderBy(desc(reports.id)).limit(80),
+    db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(1000),
+    db.select().from(problems).orderBy(desc(problems.id)).limit(1000),
+    db.select().from(reports).orderBy(desc(reports.id)).limit(500),
     db.select().from(motorStateLogs).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
   ]);
 
@@ -39970,20 +40043,20 @@ export async function GET() {
 export async function POST() {
   const user = await getSessionUser();
   if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401 });
-  if (process.env.PUMPSTATION_NODE_ROLE !== "secondary") {
-    return Response.json({ ok: false, error: "این مسیر فقط در سیستم دوم فعال است" }, { status: 409 });
-  }
 
-  return withSyncActionGate(async () => {
+  // Bidirectional mirror pull: each node fetches the peer's payload with its
+  // own peer session and upserts it locally, exclusively vs local writes.
+  return withSyncPullGate(async () => {
     await ensureSeed();
+    const role = selfRole();
     const cfg = await getAllSettings();
-    const target = parseConfiguredPeerAddress(cfg.system1Address || process.env.PUMPSTATION_PRIMARY_URL || "");
+    const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
     if (!target) {
-      return Response.json({ ok: false, error: "نشانی سیستم اصلی تنظیم نشده است" }, { status: 400 });
+      return Response.json({ ok: false, error: "نشانی سیستم مقابل تنظیم نشده است" }, { status: 400 });
     }
-    const session = centralSessionFor(user.key);
+    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
     if (!session) {
-      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم اصلی آماده نیست" }, { status: 401 });
+      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم مقابل آماده نیست" }, { status: 401 });
     }
 
     let response;
@@ -39999,16 +40072,16 @@ export async function POST() {
     }
 
     if (response.status === 401 || response.status === 403) {
-      clearCentralSession(user.key);
-      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم اصلی منقضی شد" }, { status: 401 });
+      if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم مقابل منقضی شد" }, { status: 401 });
     }
     if (!response.ok) {
-      return Response.json({ ok: false, transient: true, error: "دریافت داده‌ها از سیستم اصلی ناموفق بود" }, { status: 502 });
+      return Response.json({ ok: false, transient: true, error: "دریافت داده‌ها از سیستم مقابل ناموفق بود" }, { status: 502 });
     }
 
     const body = (await response.json()) as { ok?: boolean; mirror?: MirrorPayload };
     if (!body?.ok || !body.mirror || body.mirror.version !== APP_VERSION) {
-      return Response.json({ ok: false, error: "نسخه یا ساختار دادهٔ سیستم اصلی هم‌خوان نیست" }, { status: 409 });
+      return Response.json({ ok: false, error: "نسخه یا ساختار دادهٔ سیستم مقابل هم‌خوان نیست" }, { status: 409 });
     }
     const mirror = body.mirror;
 
@@ -40460,15 +40533,15 @@ export async function POST() {
       }
     });
 
-    return Response.json({ ok: true, syncedAt: new Date().toISOString() });
+    return Response.json({ ok: true, syncMode: role === "primary" ? "pull" : "mirror", syncedAt: new Date().toISOString() });
   });
 }
 
-── FILE: src/app/api/sync/pair/route.ts  (85 خط) ──
+── FILE: src/app/api/sync/pair/route.ts  (87 خط) ──
 
 import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
-import { setCentralSession } from "@/lib/central-session";
+import { setCentralSession, setPeerCentralSession } from "@/lib/central-session";
 import { peerFetch, resolveAndProbePeer } from "@/lib/peer-fetch";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { APP_VERSION } from "@/lib/version";
@@ -40514,7 +40587,7 @@ export async function POST(request: Request) {
   let sessionReady = false;
   const pin = typeof body.pin === "string" ? body.pin.trim() : "";
   const totp = typeof body.totp === "string" ? body.totp.trim() : "";
-  if (isSecondary && /^\d{4,12}$/.test(pin)) {
+  if (/^\d{4,12}$/.test(pin)) {
     try {
       const cfg = await getAllSettings();
       const authRes = await peerFetch(new URL("/api/auth", probed.origin), {
@@ -40529,10 +40602,12 @@ export async function POST(request: Request) {
         const cookie = setCookie.split(/,(?=\s*ps_session=)/i).map((p) => p.trim()).find((p) => p.startsWith("ps_session="))?.split(";")[0];
         if (cookie) {
           const authData = await authRes.json() as { expiresAt?: number };
-          setCentralSession(user.key, {
+          const sessionValue = {
             cookie,
             expiresAt: Number(authData.expiresAt) || Date.now() + 8 * 60 * 60 * 1000,
-          });
+          };
+          if (isSecondary) setCentralSession(user.key, sessionValue);
+          else setPeerCentralSession(user.key, sessionValue);
           sessionReady = true;
         }
       }
@@ -40551,27 +40626,25 @@ export async function POST(request: Request) {
   });
 }
 
-── FILE: src/app/api/sync/pull/route.ts  (21 خط) ──
+── FILE: src/app/api/sync/pull/route.ts  (19 خط) ──
 
-import { getSessionUser } from "@/lib/auth";
+import { POST as mirrorPost } from "../mirror/route";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const headers = { "cache-control": "no-store" };
 
 /**
- * The primary is the authoritative store; the secondary only submits its
- * queued entries. There is no valid full-pull operation on either node. Keep
- * this endpoint fail-closed so stale clients cannot replace local data.
+ * Bidirectional pull entry point: delegates to the mirror-pull handler, which
+ * fetches the peer node's payload with this node's peer session and upserts
+ * it locally. Active on both the primary and the secondary node.
  */
 export async function POST() {
-  const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سامانه شوید" }, { status: 401, headers });
-  if (user.role !== "admin") return Response.json({ ok: false, error: "دسترسی مدیر لازم است" }, { status: 403, headers });
-  return Response.json({
-    ok: false,
-    error: "دریافت و جایگزینی کامل اطلاعات غیرفعال است؛ سیستم دوم فقط ثبت‌های صف‌شده را به سیستم اصلی می‌فرستد.",
-  }, { status: 410, headers });
+  return mirrorPost();
+}
+
+export async function GET() {
+  return Response.json({ ok: false, error: "روش مجاز نیست" }, { status: 405, headers });
 }
 
 ── FILE: src/app/api/wincc-import/route.ts  (167 خط) ──
@@ -44856,7 +44929,7 @@ export async function discoverLanPeers(ports: number[] = [3443, 443]): Promise<P
 
 import { APP_VERSION } from "@/lib/version";
 import { getAllSettings } from "@/db/seed";
-import { centralSessionFor } from "@/lib/central-session";
+import { centralSessionFor, peerCentralSessionFor } from "@/lib/central-session";
 import { peerFetch } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 
@@ -44881,7 +44954,7 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
       role,
       status: raw.trim() ? "insecure_target" : "not_configured",
       target: "",
-      ...(role === "secondary" && userKey ? { sessionReady: Boolean(centralSessionFor(userKey)) } : {}),
+      ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
     };
   }
 
@@ -44909,7 +44982,7 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
     status,
     target: target.origin,
     ...(serverVersion ? { serverVersion } : {}),
-    ...(role === "secondary" && userKey ? { sessionReady: Boolean(centralSessionFor(userKey)) } : {}),
+    ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
   };
 }
 
@@ -47965,6 +48038,64 @@ async function runOne(name, port) {
 for (const [idx, name] of TESTS.entries()) {
   await runOne(name, PORT + idx);
 }
+
+── FILE: audit/bidirectional-sync.test.mjs  (56 خط) ──
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+
+// --- Role helpers: every node resolves its peer from its own role ---
+const peerTarget = read("src/lib/peer-target.ts");
+assert.match(peerTarget, /export function selfRole\(\)/, "selfRole helper must exist");
+assert.match(peerTarget, /export function peerAddressFor\(/, "peerAddressFor helper must exist");
+assert.match(peerTarget, /role === "primary" \? config\.system2Address : config\.system1Address/, "primary uses system2Address, secondary uses system1Address");
+
+// --- Isolated peer-session store (primary's login on system 2) ---
+const central = read("src/lib/central-session.ts");
+for (const fn of ["peerCentralSessionFor", "setPeerCentralSession", "clearPeerCentralSession"]) {
+  assert.match(central, new RegExp(`export function ${fn}\\(`), `${fn} must be exported`);
+}
+assert.match(central, /"\.peer"/, "peer sessions must persist under a separate file suffix");
+
+// --- Mirror pull: active on BOTH roles, exclusive gate ---
+const mirror = read("src/app/api/sync/mirror/route.ts");
+assert.doesNotMatch(mirror, /فقط در سیستم دوم/, "mirror POST must not be secondary-only");
+assert.match(mirror, /withSyncPullGate/, "mirror pull must run under the exclusive pull gate");
+assert.match(mirror, /peerAddressFor\(role, cfg\)/, "mirror pull resolves the peer by role");
+assert.match(mirror, /peerCentralSessionFor\(user\.key\)/, "primary pulls with its peer session");
+
+// --- Push: active on BOTH roles ---
+const push = read("src/app/api/sync/push/route.ts");
+assert.doesNotMatch(push, /فقط روی سیستم دوم فعال است/, "push must not be secondary-only");
+assert.match(push, /peerAddressFor\(role, config\)/, "push resolves the peer by role");
+assert.match(push, /peerCentralSessionFor\(user\.key\)/, "primary pushes with its peer session");
+
+// --- Connect: active on BOTH roles ---
+const connect = read("src/app/api/sync/connect/route.ts");
+assert.doesNotMatch(connect, /فقط روی سیستم دوم فعال است/, "connect must not be secondary-only");
+assert.match(connect, /setPeerCentralSession\(/, "primary stores its peer session via connect");
+
+// --- Pull endpoint delegates to the bidirectional mirror handler ---
+const pull = read("src/app/api/sync/pull/route.ts");
+assert.match(pull, /from "\.\.\/mirror\/route"/, "pull route must delegate to the mirror handler");
+assert.doesNotMatch(pull, /410/, "pull route must no longer be disabled");
+
+// --- Peer-surface settings never replicate ---
+const actions = read("src/app/api/actions/route.ts");
+assert.match(actions, /isSyncReplay/, "admin.settings must strip peer addresses on sync replay");
+assert.match(actions, /idemRaw\.startsWith\("sync\/"\)/, "replay detection uses the sync/ idempotency prefix");
+
+// --- Client: outbox staging + auto pull on BOTH roles ---
+const shell = read("src/components/AppShell.tsx");
+assert.doesNotMatch(shell, /nodeRole !== "secondary" \|\| !shouldQueueAction/, "staging must not be secondary-only");
+assert.doesNotMatch(shell, /nodeRole !== "secondary" \|\| syncBusyRef/, "syncOutboxNow must not be secondary-only");
+assert.match(shell, /Date\.now\(\) - lastMirrorAtRef\.current >= 10_000/, "periodic peer pull must run even with an empty outbox");
+
+console.log("PASS | bidirectional sync: both nodes push and pull, peer sessions isolated, peer-surface settings never replicate");
 
 ── FILE: audit/channel-pdf.test.mjs  (78 خط) ──
 
