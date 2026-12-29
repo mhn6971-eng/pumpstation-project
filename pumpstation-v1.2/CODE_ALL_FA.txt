@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.70   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 8a84e59
-تاریخ تولید: 2026-12-29   |   296 فایل   |   49,968 خط
+نسخهٔ برنامه: 1.4.71   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: f762192
+تاریخ تولید: 2026-12-29   |   298 فایل   |   50,254 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   402 خط
+     CHANGES-LOG-FA.txt                                   414 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -152,8 +152,9 @@
      src/components/TechnicalGuides.tsx                   40 خط
      src/components/ShiftCalendar.tsx                     101 خط
      src/components/BackupInspection.tsx                  111 خط
-     src/components/AdminTab.tsx                          1048 خط
+     src/components/AdminTab.tsx                          1061 خط
      src/components/TwoFactorPanel.tsx                    287 خط
+     src/components/WinccFilePanel.tsx                    182 خط
      src/components/MirrorPanel.tsx                       146 خط
      src/components/UpdatePanel.tsx                       312 خط
      src/components/SyncConflictReview.tsx                20 خط
@@ -215,7 +216,7 @@
      audit/backup-zip.test.mjs                            42 خط
      audit/restore-schedule-marker.test.mjs               54 خط
      audit/repair-form.test.mjs                           82 خط
-     audit/storage-layout.test.mjs                        86 خط
+     audit/storage-layout.test.mjs                        89 خط
      audit/db-inspect.mjs                                 12 خط
      audit/recovery-bundle-import.test.mjs                45 خط
      audit/update-rc1-single-layout.test.mjs              31 خط
@@ -293,14 +294,14 @@
      src/lib/chat-sound.ts                                59 خط
      src/lib/megger-assessment.ts                         117 خط
      src/lib/motor-diagnostics.ts                         120 خط
-     src/lib/motor-hours.ts                               274 خط
+     src/lib/motor-hours.ts                               271 خط
      src/lib/peer-fetch.ts                                336 خط
      src/lib/peer-health.ts                               67 خط
      src/lib/peer-update.ts                               365 خط
      src/lib/periodic-alert-rules.ts                      66 خط
      src/lib/periodic-alerts.ts                           95 خط
      src/lib/repair-request.ts                            77 خط
-     src/lib/report-files.ts                              287 خط
+     src/lib/report-files.ts                              302 خط
      src/lib/report-number.ts                             14 خط
      src/lib/report-queue.ts                              95 خط
      src/lib/sync-pull-gate.ts                            39 خط
@@ -316,11 +317,12 @@
      audit/lan-peer-sync.test.mjs                         142 خط
      audit/mirror-and-peer.test.mjs                       18 خط
      audit/motor-diagnostics.test.mjs                     57 خط
-     audit/motor-hours.test.mjs                           73 خط
+     audit/motor-hours.test.mjs                           96 خط
      audit/peer-chat.test.mjs                             27 خط
      audit/peer-update.test.mjs                           66 خط
      audit/periodic-alerts.test.mjs                       47 خط
      audit/tag-chart-and-chat-v1456.test.mjs              106 خط
+     audit/wincc-file-panel.test.mjs                      41 خط
      audit/wincc-import.test.mjs                          310 خط
      audit/wincc-os-folder.test.mjs                       164 خط
      audit/windows-installer-safety-gate.test.mjs         22 خط
@@ -351,7 +353,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "doctor": "node scripts/doctor.mjs",
-    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs && node audit/storage-layout.test.mjs",
+    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs && node audit/storage-layout.test.mjs && node audit/wincc-file-panel.test.mjs",
     "test:integration": "node audit/audit1.mjs && node audit/audit2.mjs && node audit/audit3.mjs && node audit/audit4.mjs && node audit/audit5.mjs && node audit/audit6.mjs && node audit/conc.mjs",
     "test:integration:isolated": "node scripts/run-isolated-integration.mjs",
     "test:update-model": "node audit/update-transaction-model.test.mjs && node audit/update-journal.test.mjs",
@@ -389,7 +391,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.70",
+  "version": "1.4.71",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -401,13 +403,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.70",
+  "version": "1.4.71",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.70",
+      "version": "1.4.71",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7572,7 +7574,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (402 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (414 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7587,6 +7589,18 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۸ (2026-12-29) — نسخهٔ 1.4.71: PDF همهٔ گزارش‌ها، پوشهٔ فرایندی و تعمیرات، اصلاح کارکرد ماهانهٔ موتور، سربرگ «فایل WinCC»
+------------------------------------------------------------------------------
+- درخواست کاربر: همهٔ گزارش‌ها PDF باشند؛ پوشهٔ تعمیرات با تاریخ و عنوان باشد؛ پوشهٔ گزارشات فرایند کامل و جامع باشد و گزارش‌های فرایندی داخل پوشه باشند.
+- تغییرات پوشه‌ها:
+  - گزارش‌های فرایندی (پایش روزانه، تجهیزات جانبی، روند، تحویل شیفت و ماهانه‌ها) حالا در پوشهٔ Process-Reports\<تاریخ>\<پوشهٔ گزارش>\ قرار می‌گیرند و گزارش‌های نگهداشت/تعمیرات (PM، سرویس و اورهال موتور، تست مگر، تعویض روغن، کارکرد موتور و فرم تعمیرات) در PM-Reports\<تاریخ>\<پوشهٔ گزارش>\؛ بقیه در Reports. هر پوشه شامل گزارش.pdf، گزارش.html و مشخصات.json است و روی هر دو سیستم با همان مسیر نسبی ساخته می‌شود.
+  - پوشهٔ فرم تعمیرات با نام فرم تعمیرات <نام دستگاه/فرم> - <تاریخ> - گزارش <شماره> ساخته می‌شود (تاریخ و عنوان داخل نام پوشه) و PDF فرم (A5 افقی) هم کنار آن است.
+  - PDF گزارش‌های قدیمی که پوشه داشتند ولی PDF نداشتند، هنگام نمایش فهرست گزارش‌ها خودکار ساخته می‌شود تا همهٔ گزارش‌ها PDF داشته باشند.
+- اصلاح ناهمخوانی کارکرد ماهانهٔ موتور: اگر موتور از قبل از اول ماه روشن بوده و اولین تغییر وضعیت داخل ماه «خاموش‌شدن» باشد، ساعت کارکرد از اول ماه تا آن لحظه هم شمرده می‌شود. قبلاً این بازه «نامشخص» فرض و حذف می‌شد و جمع ماهانه با افزایش ساعت کارکرد کل موتور (و شمارندهٔ سرویس) نمی‌خواند؛ مثال ثابت‌شده: ۴۹۴ ساعت در برابر ۷۱۸ ساعت درست. ساعت کارکرد ماهانه حالا با دلتای ساعت کارکرد کل و با افزایش شمارندهٔ سرویس یکی است.
+- سربرگ جدید «فایل WinCC» در ادمین: اتصال شبکه‌ای به WinCC لغو شد. برای همهٔ پارامترها (مقادیر فرآیندی، توتال، و جریان، دما و بقیهٔ پارامترهای هر ۸ موتور) سطر جدا با گزینهٔ «انتخاب فایل» هست؛ فایل Excel/CSV خروجی همان تگ را انتخاب می‌کنید، پیش‌نمایش تعداد دادهٔ ساعتی و بازهٔ تاریخ را می‌بینید و با «ثبت در سامانه» مقادیر هر ساعت در تاریخ خودش مثل ورود دستی ثبت می‌شود (ثبت دستی اپراتور در ساعت غیررأس حفظ می‌شود). بارگذاری گروهی و گزارش WinCC در سربرگ قبلی «گزارش WinCC» سر جایش است.
+- راستی‌آزمایی: شبیه‌سازی دو گره (پوشهٔ فرایندی و تعمیرات با PDF روی سیستم ۱ و ساخت همان پوشه روی سیستم ۲، و آپلود فایل تکی WinCC برای یک تگ فرآیندی با ثبت ساعتی)، تست رگرسیون کارکرد ماهانه، typecheck و build و تست‌های خودکار.
+- نصب: روی سیستم اول نصب کنید؛ سیستم دوم از نسخهٔ 1.4.69 به بعد خودش می‌گیرد.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۸ (2026-12-29) — نسخهٔ 1.4.70: پوشه‌های مشخص و یکسان گزارش‌ها و بک‌آپ‌ها روی هر دو سیستم
 ------------------------------------------------------------------------------
@@ -29033,7 +29047,7 @@ export default function BackupInspection() {
   </div>;
 }
 
-── FILE: src/components/AdminTab.tsx  (1048 خط) ──
+── FILE: src/components/AdminTab.tsx  (1061 خط) ──
 
 "use client";
 
@@ -29046,12 +29060,20 @@ import TwoFactorPanel from "./TwoFactorPanel";
 import MirrorPanel from "./MirrorPanel";
 import UpdatePanel from "./UpdatePanel";
 import BackupInspection from "./BackupInspection";
+import WinccFilePanel from "./WinccFilePanel";
 
 export default function AdminTab() {
   const { state, act, busy, toast, openModal, refresh, goTab } = useApp();
   const [backupFilesRevision, setBackupFilesRevision] = useState(0);
+  const [adminSection, setAdminSection] = useState<"main" | "wincc-file">("main");
 
   return (
+    <div>
+      <div className="row" style={{ marginBottom: 12 }}>
+        <button type="button" className={`btn tiny ${adminSection === "main" ? "primary" : ""}`} onClick={() => setAdminSection("main")}>مدیریت سیستم</button>
+        <button type="button" className={`btn tiny ${adminSection === "wincc-file" ? "primary" : ""}`} onClick={() => setAdminSection("wincc-file")}>فایل WinCC</button>
+      </div>
+      {adminSection === "wincc-file" ? <WinccFilePanel /> : (
     <div className="grid">
       <div className="kpi-grid">
         <div className="kpi">
@@ -29084,9 +29106,12 @@ export default function AdminTab() {
         <button type="button" className="btn primary" onClick={() => openModal("افزودن رکورد تجهیز", <EquipmentForm />)}><Icon name="plus" size={13} /> افزودن تجهیز</button>
       </Panel>
 
-      <Panel title="گزارش WinCC و پوشهٔ اشتراکی سیستم OS" icon="upload" hint="اتصال فقط‌خواندنی به یک پوشهٔ اشتراکی OS/WinCC و ورود داده‌های ۲۴ ساعته">
-        <div className="note">بخش کامل اتصال به پوشهٔ اشتراکی سیستم OS/WinCC، فهرست فایل‌های پوشه و استخراج/ثبت ۲۴ ساعته در سربرگ اختصاصی <strong>«گزارش WinCC»</strong> در نوار بالای صفحه قرار دارد.</div>
-        <button type="button" className="btn primary" onClick={() => goTab("wincc")}><Icon name="upload" size={14} /> باز کردن سربرگ گزارش WinCC</button>
+      <Panel title="فایل WinCC" icon="upload" hint="ورود فایل اکسل هر پارامتر از همین رایانه؛ اتصال شبکه‌ای به WinCC انجام نمی‌شود">
+        <div className="note">برای هر پارامتر فرآیندی، جریان/دمای هر ۸ موتور و بقیهٔ پارامترها در سربرگ <strong>«فایل WinCC»</strong> همین بخش، فایل خروجی همان تگ را انتخاب کنید؛ مقادیر هر ساعت در تاریخ خودش ثبت می‌شود. گزارش‌های WinCC و بارگذاری گروهی یک فایل در سربرگ <strong>«گزارش WinCC»</strong> در نوار بالای صفحه قرار دارد.</div>
+        <div className="row">
+          <button type="button" className="btn primary" onClick={() => setAdminSection("wincc-file")}><Icon name="upload" size={14} /> باز کردن سربرگ فایل WinCC</button>
+          <button type="button" className="btn" onClick={() => goTab("wincc")}>سربرگ گزارش WinCC</button>
+        </div>
       </Panel>
 
       <UpdatePanel />
@@ -29266,6 +29291,8 @@ export default function AdminTab() {
           </button>
         </div>
       </Panel>
+    </div>
+      )}
     </div>
   );
 }
@@ -30368,6 +30395,190 @@ export default function TwoFactorPanel() {
           </div>
         </>
       )}
+    </Panel>
+  );
+}
+
+── FILE: src/components/WinccFilePanel.tsx  (182 خط) ──
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useApp } from "./context";
+import { Icon, Panel } from "./ui";
+
+type TargetOption = {
+  id: string;
+  label: string;
+  group: "process" | "total" | "motor_current" | "motor_temp" | "motor_other";
+  target: { scope: "process" | "motor" | "total" };
+};
+
+type PreviewInfo = {
+  fileName: string;
+  format: string;
+  totalDataRows: number;
+  validRecordCount: number;
+  hourlyCount: number;
+  minDay: string | null;
+  maxDay: string | null;
+  warnings: string[];
+};
+
+type RowState = {
+  file: File | null;
+  phase: "idle" | "previewing" | "previewed" | "committing" | "done" | "error";
+  preview?: PreviewInfo;
+  message?: string;
+};
+
+const GROUP_LABELS: Record<TargetOption["group"], string> = {
+  process: "مقادیر فرآیندی",
+  total: "توتال",
+  motor_current: "جریان موتورها",
+  motor_temp: "دمای موتورها",
+  motor_other: "سایر پارامترهای موتور",
+};
+
+const GROUP_ORDER: TargetOption["group"][] = ["process", "total", "motor_current", "motor_temp", "motor_other"];
+
+export default function WinccFilePanel() {
+  const { toast, refresh } = useApp();
+  const [options, setOptions] = useState<TargetOption[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("");
+  const [rows, setRows] = useState<Record<string, RowState>>({});
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const response = await fetch("/api/wincc-import", { cache: "no-store", signal: AbortSignal.timeout(30000) });
+        const data = await response.json().catch(() => ({}));
+        if (!alive) return;
+        if (!response.ok || data.ok !== true) throw new Error(data.error || "فهرست پارامترها دریافت نشد");
+        setOptions(Array.isArray(data.targetOptions) ? data.targetOptions : []);
+      } catch (err) {
+        if (alive) setError(err instanceof Error ? err.message : "خطا در دریافت فهرست پارامترها");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const visible = useMemo(() => {
+    const q = filter.trim();
+    return q ? options.filter((o) => o.label.includes(q) || o.id.includes(q)) : options;
+  }, [options, filter]);
+
+  async function upload(option: TargetOption, file: File, mode: "preview" | "commit"): Promise<{ preview?: PreviewInfo; message?: string }> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("mode", mode);
+    form.append("tzMode", "tehran");
+    form.append("samplingMode", "hourly");
+    form.append("forcedTargetId", option.id);
+    form.append("onlyForcedTarget", "true");
+    form.append("saveMappings", "false");
+    form.append("mappings", "{}");
+    const response = await fetch("/api/wincc-import", { method: "POST", body: form, signal: AbortSignal.timeout(180000) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok !== true) throw new Error(data.error || (mode === "preview" ? "خطا در بررسی فایل" : "خطا در ثبت فایل"));
+    return { preview: data.preview as PreviewInfo | undefined, message: typeof data.message === "string" ? data.message : undefined };
+  }
+
+  async function onPickFile(option: TargetOption, file: File | null) {
+    if (!file) return;
+    setRows((prev) => ({ ...prev, [option.id]: { file, phase: "previewing" } }));
+    try {
+      const { preview } = await upload(option, file, "preview");
+      setRows((prev) => ({ ...prev, [option.id]: { file, phase: "previewed", preview } }));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "خطا در بررسی فایل";
+      setRows((prev) => ({ ...prev, [option.id]: { file, phase: "error", message } }));
+      toast(message, "error");
+    }
+  }
+
+  async function onCommit(option: TargetOption) {
+    const row = rows[option.id];
+    if (!row?.file) return;
+    setRows((prev) => ({ ...prev, [option.id]: { ...row, phase: "committing" } }));
+    try {
+      const { message } = await upload(option, row.file, "commit");
+      setRows((prev) => ({ ...prev, [option.id]: { ...row, phase: "done", message: message || "ثبت شد" } }));
+      toast(message || "مقادیر فایل WinCC ثبت شد");
+      void refresh();
+    } catch (err) {
+      const messageText = err instanceof Error ? err.message : "خطا در ثبت فایل";
+      setRows((prev) => ({ ...prev, [option.id]: { ...row, phase: "error", message: messageText } }));
+      toast(messageText, "error");
+    }
+  }
+
+  return (
+    <Panel title="فایل WinCC" icon="upload" hint="برای هر پارامتر، فایل خروجی همان تگ را انتخاب کنید؛ مقادیر ساعتیِ هر تاریخ فایل طبق زمان‌بندی سامانه ثبت می‌شود">
+      <div className="note" style={{ marginBottom: 8 }}>
+        اتصال شبکه‌ای به WinCC انجام نمی‌شود. برای هر پارامتر فرآیندی، جریان و دمای هر ۸ موتور و بقیهٔ پارامترها، فایل Excel/CSV خروجی همان تگ را از سطر خودش انتخاب کنید؛ ابتدا پیش‌نمایش (بازهٔ تاریخ و تعداد دادهٔ ساعتی) نشان داده می‌شود و با «ثبت در سامانه» مقادیر هر ساعت در تاریخ خودش وارد می‌شود. اگر اپراتور در ساعتِ غیررأس عددی ثبت کرده باشد، آن عدد حفظ می‌شود و مقدار فایل در ساعت رأس قرار می‌گیرد.
+      </div>
+      <div className="row" style={{ marginBottom: 8 }}>
+        <input className="input" style={{ maxWidth: 320 }} value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="جستجوی پارامتر یا موتور…" />
+        <span className="chip muted">{visible.length} پارامتر</span>
+      </div>
+      {loading && <div className="tiny muted">در حال خواندن فهرست پارامترها…</div>}
+      {error && <div className="note warn-note" role="alert">{error}</div>}
+      {!loading && !options.length && !error && <div className="empty">فهرست پارامترها خالی است.</div>}
+      {GROUP_ORDER.map((group) => {
+        const items = visible.filter((o) => o.group === group);
+        if (!items.length) return null;
+        return (
+          <div key={group} style={{ marginBottom: 14 }}>
+            <h4 style={{ margin: "10px 0 6px" }}>{GROUP_LABELS[group]}</h4>
+            {items.map((option) => {
+              const row = rows[option.id];
+              const busy = row?.phase === "previewing" || row?.phase === "committing";
+              return (
+                <div key={option.id} className="row" style={{ alignItems: "flex-start", gap: 8, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+                  <div style={{ flex: "1 1 260px", minWidth: 220 }}>
+                    <div>{option.label}</div>
+                    <div className="tiny muted mono">{option.id}</div>
+                    {row?.preview && (
+                      <div className="tiny" role="status" style={{ marginTop: 4 }}>
+                        پیش‌نمایش: {row.preview.hourlyCount} دادهٔ ساعتی از {row.preview.minDay ?? "—"} تا {row.preview.maxDay ?? "—"}
+                        {row.preview.warnings?.length ? ` · ${row.preview.warnings.length} هشدار` : ""}
+                      </div>
+                    )}
+                    {row?.phase === "done" && row.message && <div className="tiny" role="status" style={{ marginTop: 4 }}>{row.message}</div>}
+                    {row?.phase === "error" && row.message && <div className="tiny" role="alert" style={{ marginTop: 4, color: "var(--red)" }}>{row.message}</div>}
+                    {row?.preview?.warnings?.slice(0, 3).map((w, i) => <div key={i} className="tiny muted" style={{ marginTop: 2 }}>هشدار: {w}</div>)}
+                  </div>
+                  <label className="btn tiny" style={{ cursor: busy ? "wait" : "pointer" }}>
+                    <Icon name="upload" size={13} /> {row?.file ? "تغییر فایل" : "انتخاب فایل"}
+                    <input
+                      type="file"
+                      accept=".xlsx,.csv,.tsv,.txt,.zip"
+                      style={{ display: "none" }}
+                      disabled={busy}
+                      onChange={(e) => { void onPickFile(option, e.target.files?.[0] ?? null); e.target.value = ""; }}
+                    />
+                  </label>
+                  {row?.file && <span className="tiny muted" style={{ maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.file.name}</span>}
+                  <button
+                    type="button"
+                    className="btn tiny primary"
+                    disabled={!row?.file || row.phase !== "previewed"}
+                    onClick={() => void onCommit(option)}
+                  >
+                    {row?.phase === "committing" ? "در حال ثبت…" : "ثبت در سامانه"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
     </Panel>
   );
 }
@@ -34261,7 +34472,7 @@ const SECTIONS = [
     "src/components/ReportsTab.tsx", "src/components/ReportsHub.tsx", "src/components/ChartModal.tsx",
     "src/components/PrintBar.tsx", "src/components/PrintHeader.tsx", "src/components/AlertsTab.tsx", "src/components/ProblemsTab.tsx",
     "src/components/TrainingTab.tsx", "src/components/TechnicalGuides.tsx", "src/components/ShiftCalendar.tsx", "src/components/BackupInspection.tsx", "src/components/AdminTab.tsx",
-    "src/components/TwoFactorPanel.tsx", "src/components/MirrorPanel.tsx", "src/components/UpdatePanel.tsx", "src/components/SyncConflictReview.tsx",
+    "src/components/TwoFactorPanel.tsx", "src/components/WinccFilePanel.tsx", "src/components/MirrorPanel.tsx", "src/components/UpdatePanel.tsx", "src/components/SyncConflictReview.tsx",
   ] },
   { title: "اسکریپت‌های عملیاتی (scripts)", files: [
     "launch-pumpstation.ps1", "launch-pumpstation.vbs",
@@ -37496,7 +37707,7 @@ assert.match(route, /kind\s*=.*searchParams\.get\("kind"/);
 assert.match(route, /repairStatus/);
 console.log('PASS | repair request form validation, A5 landscape HTML, HTML escaping, blank maintenance section, repair-form search retained and topbar search removed');
 
-── FILE: audit/storage-layout.test.mjs  (86 خط) ──
+── FILE: audit/storage-layout.test.mjs  (89 خط) ──
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -37525,7 +37736,10 @@ console.log("PASS | one canonical data root: Reports / Process-Reports / PM-Repo
 const reportFiles = read("src/lib/report-files.ts");
 assert.ok(reportFiles.includes("گزارش.pdf"), "report folder must contain a PDF file");
 assert.ok(reportFiles.includes("await mkdir(candidate"), "report folder is created inside the jalali date folder");
-assert.ok(reportFiles.includes("REPORTS_DIR, dateFolder, folderName"), "reports live under Reports/<jalali-date>/<report folder>");
+assert.ok(reportFiles.includes("root, dateFolder, folderName"), "reports live under <root>/<jalali-date>/<report folder>");
+assert.ok(reportFiles.includes("rootForKind") && reportFiles.includes("PROCESS_KINDS") && reportFiles.includes("PM_KINDS"), "process reports use Process-Reports and PM/repair reports use PM-Reports");
+assert.ok(reportFiles.includes("repair_request"), "repair reports get their own titled folder prefix");
+assert.ok(reportFiles.includes("pdfReady"), "folder index tracks PDF readiness so missing PDFs are generated");
 assert.ok(reportFiles.includes("renderHtmlToPdf"), "report PDF is generated server-side from the same HTML");
 assert.ok(reportFiles.includes("LEGACY_REPORTS_DIRS"), "legacy report folders remain indexed");
 assert.ok(reportFiles.includes("getReportFolderPdf"), "PDF accessor exists");
@@ -40624,7 +40838,7 @@ export async function GET(request: Request) {
   const items = await Promise.all(visible.map(async (r) => {
     let folderName = folderById.get(r.id)?.folderName ?? "";
     let relativeFolderPath = folderById.get(r.id)?.relativePath ?? "";
-    if (!folderName) {
+    if (!folderName || !folderById.get(r.id)?.pdfReady) {
       try { const persisted = await persistReportFolder(r); folderName = persisted.folderName; relativeFolderPath = persisted.relativePath; }
       catch { /* DB report remains available; disclose that folder write failed. */ }
     }
@@ -45330,7 +45544,7 @@ export function computeTrendSlope(values: number[]): {
   };
 }
 
-── FILE: src/lib/motor-hours.ts  (274 خط) ──
+── FILE: src/lib/motor-hours.ts  (271 خط) ──
 
 import { MOTORS } from "./domain.ts";
 import { addDaysToDay, isValidJalaliDay, parseStoredInstant } from "./jalali.ts";
@@ -45433,17 +45647,14 @@ function computeMotorDays(
       hasBefore = true;
     }
     if (!hasBefore) {
-      // No log before the 1st of the month: if the first recorded transition starts from
-      // off/service/unknown, runtime prior to that transition is 0. If it starts from "on",
-      // the motor may have been left running across the month boundary (e.g. while the PC
-      // was off); carry "on" only when the persisted stateChangedAt proves the current run
-      // started at or before the month start, otherwise keep "unknown" to avoid inventing 24h/day.
-      if (logs[0].fromState === "on") {
-        const changedAt = current ? parseStoredInstant(current.stateChangedAt) : null;
-        state = current?.state === "on" && changedAt !== null && changedAt <= firstStart ? "on" : "unknown";
-      } else {
-        state = logs[0].fromState;
-      }
+      // No log before the 1st of the month: the first recorded transition's fromState is the
+      // persisted motor state right before it, so it also held at the month start. Trusting
+      // it (exactly like the lifetime anchor carries baseState across gaps, incl. PC-off
+      // periods) keeps the monthly sum equal to the lifetime-clock increase and to the
+      // hours-since-service increase. The previous "unknown until proven" rule silently
+      // dropped all runtime between the 1st and the first in-month transition whenever the
+      // motor was already running at the month boundary.
+      state = logs[0].fromState;
     }
   } else if (current?.state === "on") {
     state = "unknown";
@@ -46624,7 +46835,7 @@ export function makeRepairRequest(input: RepairRequestInput, fallbackDay: string
   };
 }
 
-── FILE: src/lib/report-files.ts  (287 خط) ──
+── FILE: src/lib/report-files.ts  (302 خط) ──
 
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, open, readdir, lstat, readFile, rename, rm } from "node:fs/promises";
@@ -46633,15 +46844,15 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { renderChannelReport } from "@/lib/channel-report";
 import { renderHtmlToPdf } from "@/lib/channel-pdf";
-import { LEGACY_REPORTS_DIRS, REPORTS_DIR, jalaliDateFolder } from "@/lib/storage-layout";
+import { LEGACY_REPORTS_DIRS, PM_REPORTS_DIR, PROCESS_REPORTS_DIR, REPORTS_DIR, jalaliDateFolder } from "@/lib/storage-layout";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 
 type SavedReport = typeof reports.$inferSelect;
 /** پوشهٔ ریشهٔ گزارش‌های رسمی؛ روی هر دو سیستم یکسان است (Reports\<تاریخ>\<گزارش>). */
 export { REPORTS_DIR };
-export type ReportFolderIndex = { reportId: number; folderName: string; relativePath: string };
-type FolderEntry = ReportFolderIndex & { folder: string; root: string };
+export type ReportFolderIndex = { reportId: number; folderName: string; relativePath: string; pdfReady?: boolean };
+type FolderEntry = ReportFolderIndex & { folder: string; root: string; pdfReady: boolean };
 
 const HTML_NAME = "گزارش.html";
 const PDF_NAME = "گزارش.pdf";
@@ -46666,11 +46877,23 @@ function reportPrefix(report: SavedReport) {
   if (report.kind === "pm") return payload.isMotor ? `گزارش PM الکتروموتور ${motor}` : `گزارش PM ${String(payload.name ?? payload.tag ?? "تجهیز")}`;
   if (report.kind === "trend") return `گزارش روند ${String(payload.label ?? "پارامتر")}`;
   if (report.kind === "registry") return "گزارش فهرست تجهیزات";
+  if (report.kind === "repair_request") return `فرم تعمیرات ${String(payload.label ?? report.title.replace(/^فرم تعمیرات — /, "") ?? "تجهیز")}`;
   return `گزارش ${report.title}`;
 }
 function cleanSegment(input: string) {
   return input.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/[. ]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 160) || "گزارش";
 }
+const PROCESS_KINDS = new Set(["daily", "aux", "trend", "handover", "monthly_operations", "monthly_totals"]);
+const PM_KINDS = new Set(["pm", "motor_service", "motor_overhaul", "motor_state", "megger", "oil", "motor_hours", "repair_request"]);
+
+/** ریشهٔ پوشهٔ هر گروه گزارش؛ روی هر دو سیستم یکسان است. */
+function rootForKind(kind: string) {
+  if (PROCESS_KINDS.has(kind)) return PROCESS_REPORTS_DIR;
+  if (PM_KINDS.has(kind)) return PM_REPORTS_DIR;
+  return REPORTS_DIR;
+}
+export { PROCESS_KINDS, PM_KINDS, rootForKind };
+
 export function reportFolderBaseName(report: SavedReport) {
   const date = jalaliDateFolder(report.day);
   const number = String(Math.max(0, Math.trunc(report.id) || 0)).padStart(4, "0");
@@ -46729,9 +46952,10 @@ async function scanRoot(root: string): Promise<FolderEntry[]> {
     if (metadata) out.push({
       reportId: metadata.reportId,
       folderName: metadata.folderName,
-      relativePath: metadata.relativePath ?? path.relative(root, folder).replaceAll(path.sep, "/"),
+      relativePath: metadata.relativePath ?? `${path.basename(root)}/${path.relative(root, folder).replaceAll(path.sep, "/")}`,
       folder,
       root,
+      pdfReady: Boolean(metadata.files?.pdf),
     });
   };
   for (const entry of top) {
@@ -46755,7 +46979,7 @@ async function scanRoot(root: string): Promise<FolderEntry[]> {
 }
 
 async function scanReportFolders(): Promise<FolderEntry[]> {
-  const roots = [REPORTS_DIR, ...LEGACY_REPORTS_DIRS];
+  const roots = [REPORTS_DIR, PROCESS_REPORTS_DIR, PM_REPORTS_DIR, ...LEGACY_REPORTS_DIRS];
   const all: FolderEntry[] = [];
   for (const root of roots) all.push(...await scanRoot(root));
   const unique = new Map<number, FolderEntry>();
@@ -46765,7 +46989,7 @@ async function scanReportFolders(): Promise<FolderEntry[]> {
 
 export async function listReportFolderIndex(): Promise<ReportFolderIndex[]> {
   await ensureSafeDirectory(REPORTS_DIR);
-  return (await scanReportFolders()).map(({ reportId, folderName, relativePath }) => ({ reportId, folderName, relativePath }));
+  return (await scanReportFolders()).map(({ reportId, folderName, relativePath, pdfReady }) => ({ reportId, folderName, relativePath, pdfReady }));
 }
 
 // ساخت PDF پس‌زمینه و سریالی است تا فهرست گزارش‌ها و ساخت گزارش منتظر مرورگر نمانند؛
@@ -46819,12 +47043,14 @@ async function writeReportFolder(report: SavedReport, opts?: { awaitPdf?: boolea
   // this prevents stale duplicate folders for restored or edited report IDs.
   let folder = existing?.folder ?? "";
   let folderName = existing?.folderName ?? base;
-  let root = existing?.root ?? REPORTS_DIR;
+  let root = existing?.root ?? rootForKind(report.kind);
   if (!folder) {
+    await ensureSafeDirectory(root);
+    await ensureSafeDirectory(path.join(root, dateFolder));
     for (let version = 2; ; version += 1) {
-      const candidate = path.join(REPORTS_DIR, dateFolder, folderName);
+      const candidate = path.join(root, dateFolder, folderName);
       try {
-        await mkdir(candidate, { recursive: true, mode: 0o700 });
+        await mkdir(candidate, { mode: 0o700 });
         folder = candidate;
         break;
       } catch (error) {
@@ -46837,7 +47063,7 @@ async function writeReportFolder(report: SavedReport, opts?: { awaitPdf?: boolea
   }
   const stat = await lstat(folder);
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("مسیر گزارش به پوشهٔ امن اشاره نمی‌کند");
-  const relativePath = path.relative(root, folder).replaceAll(path.sep, "/");
+  const relativePath = `${path.basename(root)}/${path.relative(root, folder).replaceAll(path.sep, "/")}`;
   const html = renderChannelReport({ id: report.id, kind: report.kind, title: report.title, day: report.day, operators: report.operators, createdAt: report.createdAt, payload: report.payload });
   const htmlBytes = new TextEncoder().encode(html);
   const htmlHash = sha256(htmlBytes);
@@ -49936,7 +50162,7 @@ assert.ok(chartModal.includes("thresholds"));
 
 console.log("motor-diagnostics.test.mjs: ALL PASS");
 
-── FILE: audit/motor-hours.test.mjs  (73 خط) ──
+── FILE: audit/motor-hours.test.mjs  (96 خط) ──
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -50008,6 +50234,29 @@ const cardSrc = readFileSync(path.resolve("src/components/MotorCard.tsx"), "utf8
 assert.ok(cardSrc.includes("formatMotorHoursCompact"), "MotorCard should use formatMotorHoursCompact");
 assert.ok(cardSrc.includes("در ماه"), "MotorCard should show '<hours>h در ماه'");
 assert.ok(!cardSrc.includes("نامشخص ·"), "MotorCard must no longer show 'نامشخص · 0/10 روز'");
+
+// 4. Motor already running at the month boundary, first in-month log is its turn-off:
+// monthly hours must equal the lifetime-clock delta (and thus the since-service delta).
+{
+  const { motorLifetimeHours, resolveMotorAnchor } = await import("../src/lib/motor-hours.ts");
+  const logs = [
+    { tag: "M-01", fromState: "on", toState: "off", at: "1405/10/10 08:00:00", instant: parseStoredInstant("1405/10/10 08:00:00") },
+    { tag: "M-01", fromState: "off", toState: "on", at: "1405/10/10 10:00:00", instant: parseStoredInstant("1405/10/10 10:00:00") },
+  ];
+  const nowMs = parseStoredInstant("1405/11/01 00:00:00");
+  const res = computeMonthlyMotorHours({
+    month: "1405/10",
+    logs,
+    currentRows: [{ tag: "M-01", state: "on", stateChangedAt: "1405/10/10 10:00:00" }],
+    nowMs,
+  });
+  assert.equal(res.monthly[0].hours, 718, "runtime from month start to first in-month log must be counted");
+  assert.equal(res.daily[0].motors[0].hours, 24);
+  assert.equal(res.daily[9].motors[0].hours, 22); // 00:00-08:00 on, 10:00-24:00 on
+  const anchor = resolveMotorAnchor({ hoursBase: 1000, baseAt: "1405/09/20 00:00:00", baseState: "on", totalHours: 1000, stateChangedAt: "1405/10/10 10:00:00", state: "on" });
+  const delta = motorLifetimeHours({ ...anchor, logs, nowMs }) - motorLifetimeHours({ ...anchor, logs, nowMs: parseStoredInstant("1405/10/01 00:00:00") });
+  assert.equal(Number(delta.toFixed(2)), res.monthly[0].hours, "monthly hours must match the lifetime clock increase");
+}
 
 console.log("PASS | monthly motor hours (1st-to-end-of-month daily breakdown, monthly totals, and compact card badge)");
 
@@ -50264,6 +50513,49 @@ const { parseWinccFileToPreview } = await import("../src/lib/wincc-import.ts");
 }
 
 console.log("tag-chart-and-chat-v1456.test.mjs: ALL PASS");
+
+── FILE: audit/wincc-file-panel.test.mjs  (41 خط) ──
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel) => readFileSync(path.join(root, rel), "utf8");
+
+const panel = read("src/components/WinccFilePanel.tsx");
+assert.ok(panel.includes("فایل WinCC"), "panel is titled WinCC File");
+assert.ok(panel.includes("forcedTargetId"), "each parameter uploads as a forced WinCC target");
+assert.ok(panel.includes("onlyForcedTarget"), "upload is restricted to the chosen parameter");
+assert.ok(panel.includes('samplingMode", "hourly"') || panel.includes('"hourly"'), "values register hourly");
+assert.ok(panel.includes('type="file"'), "each parameter row has a file picker");
+assert.ok(panel.includes("motor_current") && panel.includes("motor_temp") && panel.includes("process"), "process values and all motor currents/temperatures are listed");
+assert.ok(panel.includes("ثبت در سامانه"), "preview-then-commit flow is offered per parameter");
+assert.ok(panel.includes("اتصال شبکه‌ای به WinCC انجام نمی‌شود"), "network mode is explicitly cancelled in favour of files");
+
+const admin = read("src/components/AdminTab.tsx");
+assert.ok(admin.includes("WinccFilePanel"), "admin imports the WinCC file panel");
+assert.ok(admin.includes("فایل WinCC"), "admin has a WinCC File section/tab");
+assert.ok(admin.includes('setAdminSection("wincc-file")'), "admin section switch opens the WinCC file tab");
+
+const route = read("src/app/api/wincc-import/route.ts");
+assert.ok(route.includes("forcedTargetId") && route.includes("onlyForcedTarget"), "import endpoint accepts per-parameter forced uploads");
+
+const motorHours = read("src/lib/motor-hours.ts");
+assert.ok(motorHours.includes("state = logs[0].fromState"), "monthly hours trust the first transition's fromState (no dropped cross-month runtime)");
+
+const reportFiles = read("src/lib/report-files.ts");
+assert.ok(reportFiles.includes("PROCESS_KINDS") && reportFiles.includes("PM_KINDS"), "process and PM/repair reports have dedicated folder roots");
+assert.ok(reportFiles.includes("rootForKind"), "report folder root is chosen by kind");
+
+const pkg = JSON.parse(read("package.json"));
+assert.ok(pkg.scripts["test:audit"].includes("wincc-file-panel.test.mjs"), "wincc file panel test runs in test:audit");
+
+const generator = read("scripts/generate-code-all.mjs");
+assert.ok(generator.includes("WinccFilePanel.tsx") && generator.includes("collectSourceFiles"), "WinCC file panel is tracked in the code bundle");
+
+console.log("PASS | admin WinCC-file tab: per-parameter Excel upload, hourly registration, network cancelled");
 
 ── FILE: audit/wincc-import.test.mjs  (310 خط) ──
 
