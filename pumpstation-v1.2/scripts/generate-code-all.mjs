@@ -67,7 +67,7 @@ const SECTIONS = [
     "src/components/ReportsTab.tsx", "src/components/ReportsHub.tsx", "src/components/ChartModal.tsx",
     "src/components/PrintBar.tsx", "src/components/PrintHeader.tsx", "src/components/AlertsTab.tsx", "src/components/ProblemsTab.tsx",
     "src/components/TrainingTab.tsx", "src/components/TechnicalGuides.tsx", "src/components/ShiftCalendar.tsx", "src/components/BackupInspection.tsx", "src/components/AdminTab.tsx",
-    "src/components/TwoFactorPanel.tsx", "src/components/MirrorPanel.tsx", "src/components/UpdatePanel.tsx", "src/components/SyncConflictReview.tsx",
+    "src/components/TwoFactorPanel.tsx", "src/components/WinccFilePanel.tsx", "src/components/MirrorPanel.tsx", "src/components/UpdatePanel.tsx", "src/components/SyncConflictReview.tsx",
   ] },
   { title: "اسکریپت‌های عملیاتی (scripts)", files: [
     "launch-pumpstation.ps1", "launch-pumpstation.vbs",

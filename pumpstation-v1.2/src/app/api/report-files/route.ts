@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   const items = await Promise.all(visible.map(async (r) => {
     let folderName = folderById.get(r.id)?.folderName ?? "";
     let relativeFolderPath = folderById.get(r.id)?.relativePath ?? "";
-    if (!folderName) {
+    if (!folderName || !folderById.get(r.id)?.pdfReady) {
       try { const persisted = await persistReportFolder(r); folderName = persisted.folderName; relativeFolderPath = persisted.relativePath; }
       catch { /* DB report remains available; disclose that folder write failed. */ }
     }

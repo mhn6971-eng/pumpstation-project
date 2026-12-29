@@ -99,17 +99,14 @@ function computeMotorDays(
       hasBefore = true;
     }
     if (!hasBefore) {
-      // No log before the 1st of the month: if the first recorded transition starts from
-      // off/service/unknown, runtime prior to that transition is 0. If it starts from "on",
-      // the motor may have been left running across the month boundary (e.g. while the PC
-      // was off); carry "on" only when the persisted stateChangedAt proves the current run
-      // started at or before the month start, otherwise keep "unknown" to avoid inventing 24h/day.
-      if (logs[0].fromState === "on") {
-        const changedAt = current ? parseStoredInstant(current.stateChangedAt) : null;
-        state = current?.state === "on" && changedAt !== null && changedAt <= firstStart ? "on" : "unknown";
-      } else {
-        state = logs[0].fromState;
-      }
+      // No log before the 1st of the month: the first recorded transition's fromState is the
+      // persisted motor state right before it, so it also held at the month start. Trusting
+      // it (exactly like the lifetime anchor carries baseState across gaps, incl. PC-off
+      // periods) keeps the monthly sum equal to the lifetime-clock increase and to the
+      // hours-since-service increase. The previous "unknown until proven" rule silently
+      // dropped all runtime between the 1st and the first in-month transition whenever the
+      // motor was already running at the month boundary.
+      state = logs[0].fromState;
     }
   } else if (current?.state === "on") {
     state = "unknown";

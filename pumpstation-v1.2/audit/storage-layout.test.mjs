@@ -25,7 +25,10 @@ console.log("PASS | one canonical data root: Reports / Process-Reports / PM-Repo
 const reportFiles = read("src/lib/report-files.ts");
 assert.ok(reportFiles.includes("گزارش.pdf"), "report folder must contain a PDF file");
 assert.ok(reportFiles.includes("await mkdir(candidate"), "report folder is created inside the jalali date folder");
-assert.ok(reportFiles.includes("REPORTS_DIR, dateFolder, folderName"), "reports live under Reports/<jalali-date>/<report folder>");
+assert.ok(reportFiles.includes("root, dateFolder, folderName"), "reports live under <root>/<jalali-date>/<report folder>");
+assert.ok(reportFiles.includes("rootForKind") && reportFiles.includes("PROCESS_KINDS") && reportFiles.includes("PM_KINDS"), "process reports use Process-Reports and PM/repair reports use PM-Reports");
+assert.ok(reportFiles.includes("repair_request"), "repair reports get their own titled folder prefix");
+assert.ok(reportFiles.includes("pdfReady"), "folder index tracks PDF readiness so missing PDFs are generated");
 assert.ok(reportFiles.includes("renderHtmlToPdf"), "report PDF is generated server-side from the same HTML");
 assert.ok(reportFiles.includes("LEGACY_REPORTS_DIRS"), "legacy report folders remain indexed");
 assert.ok(reportFiles.includes("getReportFolderPdf"), "PDF accessor exists");

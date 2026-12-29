@@ -5,15 +5,15 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { renderChannelReport } from "@/lib/channel-report";
 import { renderHtmlToPdf } from "@/lib/channel-pdf";
-import { LEGACY_REPORTS_DIRS, REPORTS_DIR, jalaliDateFolder } from "@/lib/storage-layout";
+import { LEGACY_REPORTS_DIRS, PM_REPORTS_DIR, PROCESS_REPORTS_DIR, REPORTS_DIR, jalaliDateFolder } from "@/lib/storage-layout";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 
 type SavedReport = typeof reports.$inferSelect;
 /** پوشهٔ ریشهٔ گزارش‌های رسمی؛ روی هر دو سیستم یکسان است (Reports\<تاریخ>\<گزارش>). */
 export { REPORTS_DIR };
-export type ReportFolderIndex = { reportId: number; folderName: string; relativePath: string };
-type FolderEntry = ReportFolderIndex & { folder: string; root: string };
+export type ReportFolderIndex = { reportId: number; folderName: string; relativePath: string; pdfReady?: boolean };
+type FolderEntry = ReportFolderIndex & { folder: string; root: string; pdfReady: boolean };
 
 const HTML_NAME = "گزارش.html";
 const PDF_NAME = "گزارش.pdf";
@@ -38,11 +38,23 @@ function reportPrefix(report: SavedReport) {
   if (report.kind === "pm") return payload.isMotor ? `گزارش PM الکتروموتور ${motor}` : `گزارش PM ${String(payload.name ?? payload.tag ?? "تجهیز")}`;
   if (report.kind === "trend") return `گزارش روند ${String(payload.label ?? "پارامتر")}`;
   if (report.kind === "registry") return "گزارش فهرست تجهیزات";
+  if (report.kind === "repair_request") return `فرم تعمیرات ${String(payload.label ?? report.title.replace(/^فرم تعمیرات — /, "") ?? "تجهیز")}`;
   return `گزارش ${report.title}`;
 }
 function cleanSegment(input: string) {
   return input.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/[. ]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 160) || "گزارش";
 }
+const PROCESS_KINDS = new Set(["daily", "aux", "trend", "handover", "monthly_operations", "monthly_totals"]);
+const PM_KINDS = new Set(["pm", "motor_service", "motor_overhaul", "motor_state", "megger", "oil", "motor_hours", "repair_request"]);
+
+/** ریشهٔ پوشهٔ هر گروه گزارش؛ روی هر دو سیستم یکسان است. */
+function rootForKind(kind: string) {
+  if (PROCESS_KINDS.has(kind)) return PROCESS_REPORTS_DIR;
+  if (PM_KINDS.has(kind)) return PM_REPORTS_DIR;
+  return REPORTS_DIR;
+}
+export { PROCESS_KINDS, PM_KINDS, rootForKind };
+
 export function reportFolderBaseName(report: SavedReport) {
   const date = jalaliDateFolder(report.day);
   const number = String(Math.max(0, Math.trunc(report.id) || 0)).padStart(4, "0");
@@ -101,9 +113,10 @@ async function scanRoot(root: string): Promise<FolderEntry[]> {
     if (metadata) out.push({
       reportId: metadata.reportId,
       folderName: metadata.folderName,
-      relativePath: metadata.relativePath ?? path.relative(root, folder).replaceAll(path.sep, "/"),
+      relativePath: metadata.relativePath ?? `${path.basename(root)}/${path.relative(root, folder).replaceAll(path.sep, "/")}`,
       folder,
       root,
+      pdfReady: Boolean(metadata.files?.pdf),
     });
   };
   for (const entry of top) {
@@ -127,7 +140,7 @@ async function scanRoot(root: string): Promise<FolderEntry[]> {
 }
 
 async function scanReportFolders(): Promise<FolderEntry[]> {
-  const roots = [REPORTS_DIR, ...LEGACY_REPORTS_DIRS];
+  const roots = [REPORTS_DIR, PROCESS_REPORTS_DIR, PM_REPORTS_DIR, ...LEGACY_REPORTS_DIRS];
   const all: FolderEntry[] = [];
   for (const root of roots) all.push(...await scanRoot(root));
   const unique = new Map<number, FolderEntry>();
@@ -137,7 +150,7 @@ async function scanReportFolders(): Promise<FolderEntry[]> {
 
 export async function listReportFolderIndex(): Promise<ReportFolderIndex[]> {
   await ensureSafeDirectory(REPORTS_DIR);
-  return (await scanReportFolders()).map(({ reportId, folderName, relativePath }) => ({ reportId, folderName, relativePath }));
+  return (await scanReportFolders()).map(({ reportId, folderName, relativePath, pdfReady }) => ({ reportId, folderName, relativePath, pdfReady }));
 }
 
 // ساخت PDF پس‌زمینه و سریالی است تا فهرست گزارش‌ها و ساخت گزارش منتظر مرورگر نمانند؛
@@ -191,12 +204,14 @@ async function writeReportFolder(report: SavedReport, opts?: { awaitPdf?: boolea
   // this prevents stale duplicate folders for restored or edited report IDs.
   let folder = existing?.folder ?? "";
   let folderName = existing?.folderName ?? base;
-  let root = existing?.root ?? REPORTS_DIR;
+  let root = existing?.root ?? rootForKind(report.kind);
   if (!folder) {
+    await ensureSafeDirectory(root);
+    await ensureSafeDirectory(path.join(root, dateFolder));
     for (let version = 2; ; version += 1) {
-      const candidate = path.join(REPORTS_DIR, dateFolder, folderName);
+      const candidate = path.join(root, dateFolder, folderName);
       try {
-        await mkdir(candidate, { recursive: true, mode: 0o700 });
+        await mkdir(candidate, { mode: 0o700 });
         folder = candidate;
         break;
       } catch (error) {
@@ -209,7 +224,7 @@ async function writeReportFolder(report: SavedReport, opts?: { awaitPdf?: boolea
   }
   const stat = await lstat(folder);
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("مسیر گزارش به پوشهٔ امن اشاره نمی‌کند");
-  const relativePath = path.relative(root, folder).replaceAll(path.sep, "/");
+  const relativePath = `${path.basename(root)}/${path.relative(root, folder).replaceAll(path.sep, "/")}`;
   const html = renderChannelReport({ id: report.id, kind: report.kind, title: report.title, day: report.day, operators: report.operators, createdAt: report.createdAt, payload: report.payload });
   const htmlBytes = new TextEncoder().encode(html);
   const htmlHash = sha256(htmlBytes);

@@ -69,4 +69,27 @@ assert.ok(cardSrc.includes("formatMotorHoursCompact"), "MotorCard should use for
 assert.ok(cardSrc.includes("در ماه"), "MotorCard should show '<hours>h در ماه'");
 assert.ok(!cardSrc.includes("نامشخص ·"), "MotorCard must no longer show 'نامشخص · 0/10 روز'");
 
+// 4. Motor already running at the month boundary, first in-month log is its turn-off:
+// monthly hours must equal the lifetime-clock delta (and thus the since-service delta).
+{
+  const { motorLifetimeHours, resolveMotorAnchor } = await import("../src/lib/motor-hours.ts");
+  const logs = [
+    { tag: "M-01", fromState: "on", toState: "off", at: "1405/10/10 08:00:00", instant: parseStoredInstant("1405/10/10 08:00:00") },
+    { tag: "M-01", fromState: "off", toState: "on", at: "1405/10/10 10:00:00", instant: parseStoredInstant("1405/10/10 10:00:00") },
+  ];
+  const nowMs = parseStoredInstant("1405/11/01 00:00:00");
+  const res = computeMonthlyMotorHours({
+    month: "1405/10",
+    logs,
+    currentRows: [{ tag: "M-01", state: "on", stateChangedAt: "1405/10/10 10:00:00" }],
+    nowMs,
+  });
+  assert.equal(res.monthly[0].hours, 718, "runtime from month start to first in-month log must be counted");
+  assert.equal(res.daily[0].motors[0].hours, 24);
+  assert.equal(res.daily[9].motors[0].hours, 22); // 00:00-08:00 on, 10:00-24:00 on
+  const anchor = resolveMotorAnchor({ hoursBase: 1000, baseAt: "1405/09/20 00:00:00", baseState: "on", totalHours: 1000, stateChangedAt: "1405/10/10 10:00:00", state: "on" });
+  const delta = motorLifetimeHours({ ...anchor, logs, nowMs }) - motorLifetimeHours({ ...anchor, logs, nowMs: parseStoredInstant("1405/10/01 00:00:00") });
+  assert.equal(Number(delta.toFixed(2)), res.monthly[0].hours, "monthly hours must match the lifetime clock increase");
+}
+
 console.log("PASS | monthly motor hours (1st-to-end-of-month daily breakdown, monthly totals, and compact card badge)");

@@ -9,12 +9,20 @@ import TwoFactorPanel from "./TwoFactorPanel";
 import MirrorPanel from "./MirrorPanel";
 import UpdatePanel from "./UpdatePanel";
 import BackupInspection from "./BackupInspection";
+import WinccFilePanel from "./WinccFilePanel";
 
 export default function AdminTab() {
   const { state, act, busy, toast, openModal, refresh, goTab } = useApp();
   const [backupFilesRevision, setBackupFilesRevision] = useState(0);
+  const [adminSection, setAdminSection] = useState<"main" | "wincc-file">("main");
 
   return (
+    <div>
+      <div className="row" style={{ marginBottom: 12 }}>
+        <button type="button" className={`btn tiny ${adminSection === "main" ? "primary" : ""}`} onClick={() => setAdminSection("main")}>مدیریت سیستم</button>
+        <button type="button" className={`btn tiny ${adminSection === "wincc-file" ? "primary" : ""}`} onClick={() => setAdminSection("wincc-file")}>فایل WinCC</button>
+      </div>
+      {adminSection === "wincc-file" ? <WinccFilePanel /> : (
     <div className="grid">
       <div className="kpi-grid">
         <div className="kpi">
@@ -47,9 +55,12 @@ export default function AdminTab() {
         <button type="button" className="btn primary" onClick={() => openModal("افزودن رکورد تجهیز", <EquipmentForm />)}><Icon name="plus" size={13} /> افزودن تجهیز</button>
       </Panel>
 
-      <Panel title="گزارش WinCC و پوشهٔ اشتراکی سیستم OS" icon="upload" hint="اتصال فقط‌خواندنی به یک پوشهٔ اشتراکی OS/WinCC و ورود داده‌های ۲۴ ساعته">
-        <div className="note">بخش کامل اتصال به پوشهٔ اشتراکی سیستم OS/WinCC، فهرست فایل‌های پوشه و استخراج/ثبت ۲۴ ساعته در سربرگ اختصاصی <strong>«گزارش WinCC»</strong> در نوار بالای صفحه قرار دارد.</div>
-        <button type="button" className="btn primary" onClick={() => goTab("wincc")}><Icon name="upload" size={14} /> باز کردن سربرگ گزارش WinCC</button>
+      <Panel title="فایل WinCC" icon="upload" hint="ورود فایل اکسل هر پارامتر از همین رایانه؛ اتصال شبکه‌ای به WinCC انجام نمی‌شود">
+        <div className="note">برای هر پارامتر فرآیندی، جریان/دمای هر ۸ موتور و بقیهٔ پارامترها در سربرگ <strong>«فایل WinCC»</strong> همین بخش، فایل خروجی همان تگ را انتخاب کنید؛ مقادیر هر ساعت در تاریخ خودش ثبت می‌شود. گزارش‌های WinCC و بارگذاری گروهی یک فایل در سربرگ <strong>«گزارش WinCC»</strong> در نوار بالای صفحه قرار دارد.</div>
+        <div className="row">
+          <button type="button" className="btn primary" onClick={() => setAdminSection("wincc-file")}><Icon name="upload" size={14} /> باز کردن سربرگ فایل WinCC</button>
+          <button type="button" className="btn" onClick={() => goTab("wincc")}>سربرگ گزارش WinCC</button>
+        </div>
       </Panel>
 
       <UpdatePanel />
@@ -229,6 +240,8 @@ export default function AdminTab() {
           </button>
         </div>
       </Panel>
+    </div>
+      )}
     </div>
   );
 }
