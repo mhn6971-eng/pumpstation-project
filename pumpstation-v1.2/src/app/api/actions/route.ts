@@ -41,6 +41,7 @@ import { generateBackupCode, generateTotpSecret, normalizeBackupCode, otpauthUrl
 import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
 import { ensureMirrorFresh, mirrorLatest, mirrorStatus } from "@/lib/mirror";
 import { createInternalBackup, deleteFileBackup, ensureDailyFileBackup, listFileBackups, verifyFileBackup, writeFileBackup } from "@/lib/backup";
+import { storagePaths } from "@/lib/storage-layout";
 import { listBackupBundles, restoreBackupBundle, verifyBackupBundle, writeBackupBundle } from "@/lib/backup-bundle";
 import { bodyTooLarge, clearLoginLock, logSecurityEvent, rateLimitedResponse, tooLargeResponse, writeRateLimited } from "@/lib/security";
 import { effectiveShift, getProcessThresholds, logActivity, thresholdSeverity, withTemporaryMembers } from "@/lib/state";
@@ -1373,7 +1374,7 @@ async function handlePost(request: Request) {
       case "backup.files": {
         requireAdmin();
         const files = await listFileBackups();
-        return Response.json({ ok: true, files });
+        return Response.json({ ok: true, files, storage: storagePaths() });
       }
 
       case "backup.delete": {

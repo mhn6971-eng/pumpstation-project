@@ -40,16 +40,17 @@ export async function GET(request: Request) {
     return true;
   });
   const folderIndex = await listReportFolderIndex().catch(() => []);
-  const folderById = new Map(folderIndex.map((x) => [x.reportId, x.folderName]));
+  const folderById = new Map(folderIndex.map((x) => [x.reportId, x]));
   const items = await Promise.all(visible.map(async (r) => {
-    let folderName = folderById.get(r.id) ?? "";
+    let folderName = folderById.get(r.id)?.folderName ?? "";
+    let relativeFolderPath = folderById.get(r.id)?.relativePath ?? "";
     if (!folderName) {
-      try { folderName = (await persistReportFolder(r)).folderName; }
+      try { const persisted = await persistReportFolder(r); folderName = persisted.folderName; relativeFolderPath = persisted.relativePath; }
       catch { /* DB report remains available; disclose that folder write failed. */ }
     }
     const payload = r.payload && typeof r.payload === "object" && !Array.isArray(r.payload) ? r.payload as Record<string, unknown> : {};
     const repairStatus = r.kind === "repair_request" ? (payload.status === "closed" ? "closed" : "open") : undefined;
-    return { id: r.id, kind: r.kind, title: r.title, day: r.day, operators: r.operators, createdAt: r.createdAt, folderName, fileReady: Boolean(folderName), ...(repairStatus ? { repairStatus } : {}) };
+    return { id: r.id, kind: r.kind, title: r.title, day: r.day, operators: r.operators, createdAt: r.createdAt, folderName, relativeFolderPath, fileReady: Boolean(folderName), ...(repairStatus ? { repairStatus } : {}) };
   }));
   const nextBefore = rows.length > limit ? page[page.length - 1]?.id ?? null : null;
   return Response.json({ rows: items, nextBefore }, { headers: { "Cache-Control": "no-store" } });

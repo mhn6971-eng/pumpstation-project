@@ -222,7 +222,7 @@ function Set-AppEnvironment($Config) {
   $env:PGDUMP_DIR = $Config.pgdumpDir
   $env:PROCESS_REPORT_DIR = $Config.processReportDir
   $env:PM_REPORT_DIR = $Config.pmReportDir
-  $env:REPORTS_DIR = if ($Config.reportFilesDir) { $Config.reportFilesDir } else { Join-Path $Config.dataRoot ([string][char]0x06AF + [char]0x0632 + [char]0x0627 + [char]0x0631 + [char]0x0634 + [char]0x200C + [char]0x0647 + [char]0x0627) }
+  $env:REPORTS_DIR = if ($Config.reportFilesDir) { $Config.reportFilesDir } else { Join-Path $Config.dataRoot 'Reports' }
   $env:ROSTER_FILE = $Config.rosterFile
   $env:SESSION_SECRET_DIR = $Config.sessionSecretDir
   $env:MIRROR_TOKEN_FILE = $Config.mirrorTokenFile

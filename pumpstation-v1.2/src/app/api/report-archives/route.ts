@@ -7,6 +7,7 @@ import { alerts, dailyTotals, equipmentReports, meggerTests, motorReadingsAll, m
 import { getSessionUser } from "@/lib/auth";
 import { isValidJalaliDay, jalaliNow } from "@/lib/jalali";
 import { zipDeflated } from "@/lib/zip";
+import { jalaliDateFolder } from "@/lib/storage-layout";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
       db.select().from(alerts).where(eq(alerts.day, day)).orderBy(alerts.id),
       db.select().from(reports).where(and(eq(reports.day, day), notInArray(reports.kind, ["pm", "motor_service", "megger", "oil"]))).orderBy(reports.id),
     ]);
-    outputDir = path.resolve(/*turbopackIgnore: true*/ process.env.PROCESS_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "process"));
+    outputDir = path.join(path.resolve(/*turbopackIgnore: true*/ process.env.PROCESS_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "process")), jalaliDateFolder(day));
   } else {
     [rows.pmRecords, rows.motorServices, rows.meggerTests, rows.oilChanges, rows.equipmentReports, rows.pmTemplates, rows.reports] = await Promise.all([
       db.select().from(pmRecords).where(eq(pmRecords.day, day)).orderBy(pmRecords.id),
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
       db.select().from(pmTemplates).orderBy(pmTemplates.category, pmTemplates.name),
       db.select().from(reports).where(and(eq(reports.day, day), inArray(reports.kind, ["pm", "motor_service", "megger", "oil"])) ).orderBy(reports.id),
     ]);
-    outputDir = path.resolve(/*turbopackIgnore: true*/ process.env.PM_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "PM"));
+    outputDir = path.join(path.resolve(/*turbopackIgnore: true*/ process.env.PM_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "PM")), jalaliDateFolder(day));
   }
 
   const generatedAt = new Date().toISOString();
@@ -80,6 +81,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/zip",
         "Content-Disposition": `attachment; filename="${fileName}"`,
         "X-Report-Archive-Filename": fileName,
+        "X-Report-Archive-Relative-Path": `${jalaliDateFolder(day)}/${fileName}`,
         "Cache-Control": "no-store",
       },
     });

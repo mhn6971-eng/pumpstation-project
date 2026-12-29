@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readdir, readFile, stat, open, link, unlink, lstat } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, open, link, unlink, lstat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -39,13 +39,14 @@ import { badRequest } from "@/lib/errors";
 import { publishBackupFile } from "@/lib/backup-file";
 import { publishBackupZip } from "@/lib/backup-zip";
 import { PROCESS_INTERVALS_V2_START_DAY, preserveProcessIntervalsStartDay } from "@/lib/restore-schedule-marker";
+import { BACKUPS_DIR } from "@/lib/storage-layout";
 
 /**
  * snapshot JSON جدول‌های عملیاتی (به‌جز جدول‌های آرشیو و فایل‌های جانبی)، روزانه و دستی.
  * بازیابی جدول‌های snapshot در یک تراکنش با تطبیق شمارش ردیف‌ها؛ بستهٔ کامل جداست.
  */
 
-export const BACKUP_DIR = path.resolve(process.cwd(), process.env.BACKUP_DIR ?? ".data/backups");
+export const BACKUP_DIR = BACKUPS_DIR;
 export const CATALOG_DIR = path.resolve(process.cwd(), process.env.CATALOG_DIR ?? "files/catalogs");
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -228,20 +229,37 @@ export async function writeFileBackup(label: string) {
   const tableCounts = Object.fromEntries(Object.entries(payload).map(([name, rows]) => [name, rows.length]));
   const json = JSON.stringify(payload);
   const stem = jalaliStamp();
-  const now = new Date();
-  const nameDate = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`;
-  const backupRoot = path.dirname(BACKUP_DIR);
-  const namedDir = path.join(backupRoot, "بک‌آپ‌ها", `BACKUP-${nameDate}`);
+  // هر بک‌آپ پوشهٔ جداگانهٔ خودش را دارد: Backups\<تاریخ جلالی>\backup-<زمان>-<شناسه>\
+  const dateFolder = stem.slice(0, 10);
+  const folderName = `backup-${stem}-${randomBytes(4).toString("hex")}`;
+  const namedDir = path.join(BACKUP_DIR, dateFolder, folderName);
   const jsonBytes = Buffer.from(json, "utf8");
   const written = await publishBackupFile(namedDir, jsonBytes, stem);
   let zip: Awaited<ReturnType<typeof publishBackupZip>> | null = null;
   let zipError = "";
   try { zip = await publishBackupZip(namedDir, stem, jsonBytes); }
   catch (error) { zipError = error instanceof Error ? error.message : "خطای نامشخص در ساخت ZIP"; }
+  let folderInfoSaved = true;
+  try {
+    const info = {
+      label,
+      createdAt: jalaliNow(),
+      dateFolder,
+      folderName,
+      files: [
+        { name: path.basename(written.file), kind: "json", bytes: written.bytes, sha256: written.checksum },
+        ...(zip ? [{ name: zip.file, kind: "zip", bytes: zip.bytes, sha256: zip.sha256 }] : []),
+      ],
+      rows: Object.values(payload).reduce((a, b) => a + b.length, 0),
+      tableCounts,
+      ...(zipError ? { zipError } : {}),
+    };
+    await writeFile(path.join(namedDir, "مشخصات.json"), `${JSON.stringify(info, null, 2)}\n`, "utf8");
+  } catch { folderInfoSaved = false; }
   let metadataSaved = true;
   try { await saveSettings({ lastFileBackupAt: Date.now(), lastFileBackupFile: written.file, lastFileBackupZip: zip?.file ?? "", lastFileBackupLabel: label, lastFileBackupError: zipError } as never); }
   catch { metadataSaved = false; }
-  return { file: path.relative(NAMED_BACKUP_ROOT, written.file).replaceAll(path.sep, "/"), zip: zip ? path.relative(NAMED_BACKUP_ROOT, path.join(namedDir, zip.file)).replaceAll(path.sep, "/") : null, bytes: written.bytes, zipBytes: zip?.bytes ?? null, zipError, rows: Object.values(payload).reduce((a, b) => a + b.length, 0), tableCounts, metadataSaved };
+  return { file: path.relative(BACKUP_DIR, written.file).replaceAll(path.sep, "/"), zip: zip ? path.relative(BACKUP_DIR, path.join(namedDir, zip.file)).replaceAll(path.sep, "/") : null, bytes: written.bytes, zipBytes: zip?.bytes ?? null, zipError, rows: Object.values(payload).reduce((a, b) => a + b.length, 0), tableCounts, metadataSaved, folderInfoSaved, folderPath: `${dateFolder}/${folderName}` };
 }
 
 export type FileBackupInfo = { file: string; bytes: number; modifiedAt: string; sha256: string | null; kind: "json" | "zip" };
@@ -315,7 +333,7 @@ export async function listFileBackups(): Promise<FileBackupInfo[]> {
       for (const ent of entries) {
         const full = path.join(dir, ent.name);
         if (ent.isDirectory() && !ent.isSymbolicLink()) { stack.push(full); continue; }
-        if (!ent.isFile() || !/\.(json|zip)$/i.test(ent.name)) continue;
+        if (!ent.isFile() || ent.name === "مشخصات.json" || !/\.(json|zip)$/i.test(ent.name)) continue;
         const info = await lstat(/*turbopackIgnore: true*/ full).catch(() => null);
         if (!info?.isFile()) continue;
         const sha = await readBackupChecksum(full);

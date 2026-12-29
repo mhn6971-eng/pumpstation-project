@@ -307,6 +307,7 @@ function Set-AppEnvironment($Config) {
   $env:PGDUMP_DIR = $Config.pgdumpDir
   $env:PROCESS_REPORT_DIR = $Config.processReportDir
   $env:PM_REPORT_DIR = $Config.pmReportDir
+  $env:REPORTS_DIR = if ($Config.reportFilesDir) { $Config.reportFilesDir } else { Join-Path $Config.dataRoot 'Reports' }
   $env:ROSTER_FILE = $Config.rosterFile
   $env:SESSION_SECRET_DIR = $Config.sessionSecretDir
   $env:MIRROR_TOKEN_FILE = $Config.mirrorTokenFile
@@ -475,6 +476,7 @@ try {
     databaseDir = Join-Path $dataRoot 'Database'
     processReportDir = Join-Path $dataRoot 'Process-Reports'
     pmReportDir = Join-Path $dataRoot 'PM-Reports'
+    reportFilesDir = Join-Path $dataRoot 'Reports'
     backupDir = Join-Path $dataRoot 'Backups'
     catalogDir = Join-Path $dataRoot 'Backups\Attachments-Catalog'
     archiveDir = Join-Path $dataRoot 'Backups\Cold-Archive'
@@ -487,12 +489,12 @@ try {
     mirrorTokenFile = Join-Path $stateDir 'mirror-token'
   }
   if ($previousConfig -and -not $newFreshDataSet) {
-    foreach ($key in @('databaseDir', 'processReportDir', 'pmReportDir', 'backupDir', 'catalogDir', 'archiveDir', 'mirrorDir', 'pgdumpDir', 'logDir', 'stateDir', 'rosterFile', 'sessionSecretDir', 'mirrorTokenFile')) {
+    foreach ($key in @('databaseDir', 'processReportDir', 'pmReportDir', 'reportFilesDir', 'backupDir', 'catalogDir', 'archiveDir', 'mirrorDir', 'pgdumpDir', 'logDir', 'stateDir', 'rosterFile', 'sessionSecretDir', 'mirrorTokenFile')) {
       $savedPath = [string]$previousConfig.$key
       if (-not [string]::IsNullOrWhiteSpace($savedPath)) { $paths[$key] = $savedPath }
     }
   }
-  foreach ($directory in @($dataRoot, $paths.databaseDir, $paths.processReportDir, $paths.pmReportDir, $paths.backupDir, $paths.catalogDir, $paths.archiveDir, $paths.mirrorDir, $paths.pgdumpDir, $paths.logDir, $configDir, $paths.stateDir, $paths.sessionSecretDir)) {
+  foreach ($directory in @($dataRoot, $paths.databaseDir, $paths.processReportDir, $paths.pmReportDir, $paths.reportFilesDir, $paths.backupDir, $paths.catalogDir, $paths.archiveDir, $paths.mirrorDir, $paths.pgdumpDir, $paths.logDir, $configDir, $paths.stateDir, $paths.sessionSecretDir)) {
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
   }
 
@@ -640,7 +642,7 @@ try {
   $config = [PSCustomObject]@{
     installRoot = $installRoot; appDir = $appDir; runtimeDir = $runtimeDir; dataRoot = $dataRoot
     freshDataSourceRoot = $freshDataSourceRoot; stateDir = $paths.stateDir
-    databaseDir = $paths.databaseDir; processReportDir = $paths.processReportDir; pmReportDir = $paths.pmReportDir
+    databaseDir = $paths.databaseDir; processReportDir = $paths.processReportDir; pmReportDir = $paths.pmReportDir; reportFilesDir = $paths.reportFilesDir
     backupDir = $paths.backupDir; catalogDir = $paths.catalogDir; archiveDir = $paths.archiveDir
     mirrorDir = $paths.mirrorDir; pgdumpDir = $paths.pgdumpDir; logDir = $paths.logDir
     rosterFile = $paths.rosterFile; sessionSecretDir = $paths.sessionSecretDir; mirrorTokenFile = $paths.mirrorTokenFile

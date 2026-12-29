@@ -2,11 +2,12 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { reports, settings } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
-import { getReportFolderFile, persistReportFolderById } from "@/lib/report-files";
+import { getReportFolderFile, getReportFolderPdf, persistReportFolderById } from "@/lib/report-files";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const wantsPdf = new URL(request.url).searchParams.get("format") === "pdf";
   const user = await getSessionUser();
   if (!user) return new Response("ابتدا وارد سامانه شوید", { status: 401 });
   const { id: raw } = await params;
@@ -22,6 +23,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try { await persistReportFolderById(id); file = await getReportFolderFile(id); }
   catch { return new Response("فایل گزارش در پوشه قابل بازسازی نیست؛ فضای دیسک و مجوز نوشتن را بررسی کنید", { status: 500 }); }
   if (!file) return new Response("فایل گزارش پیدا نشد", { status: 404 });
+  if (wantsPdf) {
+    const pdf = await getReportFolderPdf(id).catch(() => null);
+    if (!pdf) return new Response("ساخت فایل PDF گزارش ممکن نشد؛ فایل HTML گزارش در پوشهٔ گزارش‌ها در دسترس است", { status: 503 });
+    const download = new URL(request.url).searchParams.get("download") === "1";
+    const filename = `${pdf.folderName}.pdf`;
+    return new Response(pdf.bytes, { headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
+    } });
+  }
   return new Response(file.bytes, { headers: {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Disposition": "inline; filename=report.html",

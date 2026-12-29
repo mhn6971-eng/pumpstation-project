@@ -466,7 +466,8 @@ function ReportArchivePanel() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-      window.alert(`فایل فشرده ساخته و در پوشهٔ گزارشات ذخیره شد:\n${name}`);
+      const savedPath = response.headers.get("x-report-archive-relative-path") ?? name;
+      window.alert(`فایل فشرده ساخته و در پوشهٔ گزارشات ذخیره شد:\n${savedPath}`);
     } catch {
       window.alert("ساخت ZIP انجام نشد؛ اتصال، فضای درایو و دسترسی پوشه را بررسی کنید.");
     } finally {
@@ -485,7 +486,7 @@ function ReportArchivePanel() {
         <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={() => void createZip("process")}>{busy === "process" ? "در حال ساخت…" : "ZIP گزارش فرآیندی"}</button>
         <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={() => void createZip("pm")}>{busy === "pm" ? "در حال ساخت…" : "ZIP گزارش PM"}</button>
       </div>
-      <div className="note small">ZIPها در پوشه‌های «گزارشات فرایند» و «PM» روی درایو داده ذخیره می‌شوند. ساخت هر ZIP یک نسخهٔ تازه می‌سازد و نسخه‌های قبلی را حذف نمی‌کند.</div>
+      <div className="note small">ZIPها روی درایو داده، داخل پوشهٔ تاریخ جلالیِ همان روز ذخیره می‌شوند (فرایندی در Process-Reports و PM در PM-Reports). ساخت هر ZIP یک نسخهٔ تازه می‌سازد و نسخه‌های قبلی را حذف نمی‌کند.</div>
     </Panel>
   );
 }
@@ -597,10 +598,12 @@ type SessionRow = {
 };
 
 type BackupFile = { file: string; bytes: number; modifiedAt: string; sha256: string | null; kind: "json" | "zip" };
+type StoragePaths = { dataRoot?: string; reportsDir?: string; processReportsDir?: string; pmReportsDir?: string; backupsDir?: string };
 type RecoveryBundle = { name: string; createdAt: string; bytes: number; rows: number; assets: number; complete: boolean; warnings: number };
 
 function FileBackupsPanel({ revision }: { revision: number }) {
   const [files, setFiles] = useState<BackupFile[]>([]);
+  const [storage, setStorage] = useState<StoragePaths>({});
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -675,6 +678,17 @@ function FileBackupsPanel({ revision }: { revision: number }) {
       <div className="note" style={{ marginBottom: 8 }}>
         فایل‌های این فهرست روی دیسکِ سیستمِ میزبان برنامه هستند، نه داخل پنجرهٔ انتخاب فایل شما. برای بازیابی، اول JSON را با «دریافت» روی همین دستگاه دانلود کنید، سپس همان فایل دانلودشده را در بخش انتخاب فایل پایین‌تر برگزینید؛ ZIP در بازیابی JSON قابل انتخاب نیست. برای پاک‌کردن بک‌آپ قدیمی، دکمهٔ حذف را بزنید و نام کامل فایل را تأیید کنید؛ برنامه اجازه نمی‌دهد آخرین بک‌آپ باقی‌مانده حذف شود. این کار فایل‌های گزارش عملیاتی یا داده‌های اصلی را پاک نمی‌کند.
       </div>
+      {storage.dataRoot && (
+        <div className="note small" style={{ marginBottom: 8 }}>
+          <b>پوشه‌های ذخیره‌سازی (یکسان روی هر دو سیستم):</b>
+          <div className="mono" dir="ltr" style={{ textAlign: "right", marginTop: 4 }}>
+            <div>گزارش‌ها: {storage.reportsDir} ← پوشهٔ تاریخ جلالی ← پوشهٔ هر گزارش (گزارش.pdf)</div>
+            <div>ZIP فرآیندی: {storage.processReportsDir} ← پوشهٔ تاریخ جلالی</div>
+            <div>ZIP ‏PM: {storage.pmReportsDir} ← پوشهٔ تاریخ جلالی</div>
+            <div>بک‌آپ‌ها: {storage.backupsDir} ← پوشهٔ تاریخ جلالی ← پوشهٔ جدا برای هر بک‌آپ</div>
+          </div>
+        </div>
+      )}
       {notice && <div className="note" role="status">{notice}</div>}
       {error && <div className="note warn-note" role="alert">{error}</div>}
       {!loaded ? <div className="tiny muted">در حال خواندن فهرست…</div> : !files.length ? <div className="empty">هنوز فایل JSON یا ZIP روی این سیستم پیدا نشد.</div> : (

@@ -29,7 +29,7 @@ const KINDS: { key: string; label: string; desc: string; creatable: boolean }[] 
   { key: "trend", label: "روند پارامتر", desc: "نمودار و جدول روند هر پارامتر در بازهٔ دلخواه — از دکمهٔ نمودار هر پارامتر ساخته می‌شود", creatable: false },
 ];
 
-type FolderReport = { id: number; kind: string; title: string; day: string; operators: string; createdAt: string; folderName: string; fileReady: boolean; repairStatus?: "open" | "closed" };
+type FolderReport = { id: number; kind: string; title: string; day: string; operators: string; createdAt: string; folderName: string; relativeFolderPath?: string; fileReady: boolean; repairStatus?: "open" | "closed" };
 function ReportFoldersPanel({ onBack }: { onBack: () => void }) {
   const { act, busy } = useApp();
   const [kind, setKind] = useState("");
@@ -79,9 +79,9 @@ function ReportFoldersPanel({ onBack }: { onBack: () => void }) {
     {error && <div className="note warn-note" role="alert">{error}</div>}
     {loading && <div className="small muted">در حال خواندن فهرست…</div>}
     {!loading && rows.length === 0 && !error && <div className="empty">گزارشی در این جستجو پیدا نشد.</div>}
-    {rows.length > 0 && <div className="table-wrap"><table className="data"><thead><tr><th>شماره</th><th>نام پوشه</th><th>دسته</th><th>تاریخ</th><th>عنوان</th><th>عملیات</th></tr></thead><tbody>{rows.map((r) => <tr key={r.id}><td className="mono">{formatReportNumber(r.id, r.day)}</td><td className="small">{r.folderName || "پوشه هنوز ساخته نشده"}</td><td>{KINDS.find((x) => x.key === r.kind)?.label ?? r.kind}</td><td className="mono">{r.day}</td><td>{displayReportTitle(r.title)}</td><td><div className="row"><button type="button" className="btn tiny primary" onClick={() => window.open(`/api/report-files/${r.id}`, "_blank", "noopener,noreferrer")}>بازکردن گزارش</button><button type="button" className="btn tiny" disabled={busy} onClick={() => void act("report.send", { reportId: r.id })}>ارسال فایل گزارش</button></div></td></tr>)}</tbody></table></div>}
+    {rows.length > 0 && <div className="table-wrap"><table className="data"><thead><tr><th>شماره</th><th>نام پوشه</th><th>دسته</th><th>تاریخ</th><th>عنوان</th><th>عملیات</th></tr></thead><tbody>{rows.map((r) => <tr key={r.id}><td className="mono">{formatReportNumber(r.id, r.day)}</td><td className="small">{r.folderName || "پوشه هنوز ساخته نشده"}{r.relativeFolderPath && <div className="mono" dir="ltr" style={{ fontSize: 11, opacity: 0.75, textAlign: "right" }}>{r.relativeFolderPath}</div>}</td><td>{KINDS.find((x) => x.key === r.kind)?.label ?? r.kind}</td><td className="mono">{r.day}</td><td>{displayReportTitle(r.title)}</td><td><div className="row"><button type="button" className="btn tiny primary" onClick={() => window.open(`/api/report-files/${r.id}`, "_blank", "noopener,noreferrer")}>بازکردن گزارش</button><button type="button" className="btn tiny" onClick={() => window.open(`/api/report-files/${r.id}?format=pdf&download=1`, "_blank", "noopener,noreferrer")}>دریافت PDF</button><button type="button" className="btn tiny" disabled={busy} onClick={() => void act("report.send", { reportId: r.id })}>ارسال فایل گزارش</button></div></td></tr>)}</tbody></table></div>}
     {nextBefore !== null && <button type="button" className="btn" disabled={loading} onClick={more} style={{ marginTop: 10 }}>گزارش‌های قدیمی‌تر</button>}
-    <div className="note small" style={{ marginTop: 10 }}>فایل‌های گزارش روی رایانهٔ سرور در پوشهٔ داده نگه‌داری می‌شوند؛ این صفحه دسترسی وب امن می‌دهد و مسیر فیزیکی ویندوز را افشا نمی‌کند.</div>
+    <div className="note small" style={{ marginTop: 10 }}>فایل‌های گزارش روی رایانهٔ سرور در پوشهٔ داده و با ساختار یکسان روی هر دو سیستم نگه‌داری می‌شوند: پوشهٔ «Reports» ← پوشهٔ تاریخ جلالی ← پوشهٔ جداگانهٔ هر گزارش (گزارش.pdf، گزارش.html و مشخصات.json). این صفحه دسترسی وب امن می‌دهد و مسیر فیزیکی ویندوز را افشا نمی‌کند.</div>
   </Panel>;
 }
 
