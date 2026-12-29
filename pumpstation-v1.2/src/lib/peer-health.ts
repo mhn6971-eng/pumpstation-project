@@ -1,6 +1,7 @@
 import { APP_VERSION } from "@/lib/version";
 import { getAllSettings } from "@/db/seed";
 import { centralSessionFor, peerCentralSessionFor } from "@/lib/central-session";
+import { isNewerVersion } from "@/lib/updater";
 import { peerFetch } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 
@@ -10,6 +11,7 @@ export type PeerHealthStatus = {
   target: string;
   serverVersion?: string;
   sessionReady?: boolean;
+  updateAvailable?: boolean;
 };
 
 /** Probe only a validated private HTTPS peer; never follow redirects or expose credentials. */
@@ -48,10 +50,16 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
     // A bounded timeout and generic status are enough for diagnostics; don't leak network internals.
   }
 
+  // A newer peer reports version_mismatch, yet its serverVersion is known —
+  // that is exactly the case where this node should offer to pull the update.
+  const updateAvailable = serverVersion
+    ? isNewerVersion(serverVersion, APP_VERSION) && config.peerAutoUpdate !== false
+    : false;
   return {
     role,
     status,
     target: target.origin,
+    updateAvailable,
     ...(serverVersion ? { serverVersion } : {}),
     ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
   };

@@ -128,6 +128,8 @@ export type Settings = {
   system2Address: string;
   /** اثر انگشت SHA-256 گواهی TLS همتا برای اعتماد امن و خودکار */
   peerTlsFingerprint: string;
+  /** بروزرسانی خودکار برنامه از سیستم مقابل وقتی نسخهٔ جدیدتری دارد (فقط همین دستگاه؛ همگام نمی‌شود) */
+  peerAutoUpdate: boolean;
   vibWarn: number;
   vibCrit: number;
   windingWarn: number;
@@ -146,6 +148,7 @@ export const DEFAULT_SETTINGS: Settings = {
   system1Address: "",
   system2Address: "",
   peerTlsFingerprint: "",
+  peerAutoUpdate: true,
   vibWarn: 4.5,
   vibCrit: 7.1,
   windingWarn: 80,

@@ -34,6 +34,8 @@ export type PeerFetchResponse = {
   };
   text: () => Promise<string>;
   json: <T = unknown>() => Promise<T>;
+  /** Raw response bytes (for binary downloads such as the peer update package). */
+  bytes: () => Promise<Uint8Array>;
 };
 
 export async function peerFetch(
@@ -44,6 +46,8 @@ export async function peerFetch(
     body?: string;
     timeoutMs?: number;
     expectedFingerprint?: string;
+    /** Abort while streaming once the buffered response exceeds this many bytes. */
+    maxResponseBytes?: number;
   },
 ): Promise<PeerFetchResponse> {
   const origin = parsePrivateHttpsOrigin(targetUrl.origin);
@@ -64,13 +68,31 @@ export async function peerFetch(
       headers: opts?.headers,
       body: opts?.body,
     });
-    const rawText = await response.text();
+    const maxBytes = opts?.maxResponseBytes;
+    const chunks: Buffer[] = [];
+    let total = 0;
+    if (response.body) {
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (maxBytes !== undefined && total > maxBytes) {
+          await reader.cancel().catch(() => {});
+          throw new Error("حجم پاسخ سیستم مقابل بیش از حد مجاز است");
+        }
+        chunks.push(Buffer.from(value));
+      }
+    }
+    const raw = Buffer.concat(chunks);
+    const rawText = raw.toString("utf8");
     return {
       status: response.status,
       ok: response.ok,
       headers: { get: (name) => response.headers.get(name) },
       text: async () => rawText,
       json: async <T = unknown>() => JSON.parse(rawText) as T,
+      bytes: async () => raw,
     };
   }
 
@@ -131,12 +153,21 @@ export async function peerFetch(
       },
       (res) => {
         const chunks: Buffer[] = [];
-        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        let receivedBytes = 0;
+        res.on("data", (chunk: Buffer) => {
+          receivedBytes += chunk.byteLength;
+          if (opts?.maxResponseBytes !== undefined && receivedBytes > opts.maxResponseBytes) {
+            req.destroy(new Error("حجم پاسخ سیستم مقابل بیش از حد مجاز است"));
+            return;
+          }
+          chunks.push(chunk);
+        });
         res.on("end", () => {
           if (settled) return;
           settled = true;
           const status = res.statusCode ?? 502;
-          const rawText = Buffer.concat(chunks).toString("utf8");
+          const raw = Buffer.concat(chunks);
+          const rawText = raw.toString("utf8");
           resolve({
             status,
             ok: status >= 200 && status < 300,
@@ -149,6 +180,7 @@ export async function peerFetch(
             },
             text: async () => rawText,
             json: async <T = unknown>() => JSON.parse(rawText) as T,
+            bytes: async () => raw,
           });
         });
       },

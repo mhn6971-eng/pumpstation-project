@@ -1252,6 +1252,9 @@ async function handlePost(request: Request) {
           if (value && !parseConfiguredPeerAddress(value)) throw badRequest(`نشانی ${key === "system1Address" ? "سیستم اصلی" : "سیستم دوم"} باید IP خصوصی معتبر یا HTTPS://IP:PORT باشد`);
           clean[key] = value;
         }
+        if (!isSyncReplay && typeof incoming.peerAutoUpdate === "boolean") {
+          clean.peerAutoUpdate = incoming.peerAutoUpdate;
+        }
         if ((clean.system1Address !== undefined && !clean.system1Address) || (clean.system2Address !== undefined && !clean.system2Address)) {
           const cur = await getAllSettings();
           const nextS1 = clean.system1Address ?? cur.system1Address;

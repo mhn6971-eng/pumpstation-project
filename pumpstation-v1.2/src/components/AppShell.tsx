@@ -25,7 +25,7 @@ import { playSmsChime, unlockChatAudio } from "@/lib/chat-sound";
 type PendingAction = { key: string; action: string; payload: Record<string, unknown>; at: number; tries: number };
 const QUEUE_KEY = "ps_pending_v1";
 type QueueRead = { entries: PendingAction[]; problem: "corrupt" | "unavailable" | null };
-type DeviceStatus = { status: "unknown" | "recent" | "stale" | "connected" | "disconnected" | "not_configured" | "insecure_target" | "version_mismatch"; ageSeconds?: number | null; target?: string; serverVersion?: string; sessionReady?: boolean };
+type DeviceStatus = { status: "unknown" | "recent" | "stale" | "connected" | "disconnected" | "not_configured" | "insecure_target" | "version_mismatch"; ageSeconds?: number | null; target?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean };
 function readQueue(): QueueRead {
   let raw: string | null;
   try { raw = localStorage.getItem(QUEUE_KEY); } catch { return { entries: [], problem: "unavailable" }; }
@@ -96,6 +96,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   const [mainLoginBusy, setMainLoginBusy] = useState(false);
   const syncBusyRef = useRef(false);
   const lastMirrorAtRef = useRef(0);
+  const peerUpdateAttemptedRef = useRef<Set<string>>(new Set());
   const [secondSystem, setSecondSystem] = useState<DeviceStatus>({ status: "unknown", ageSeconds: null });
   const [connectionChecking, setConnectionChecking] = useState(false);
   const [unreadChat, setUnreadChat] = useState<{ count: number; latest: PeerChatNotice | null }>({ count: 0, latest: null });
@@ -419,6 +420,10 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (!alive) return;
         setSecondSystem(data);
         if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
+        if (data.updateAvailable && data.serverVersion && !peerUpdateAttemptedRef.current.has(data.serverVersion)) {
+          peerUpdateAttemptedRef.current.add(data.serverVersion);
+          void fetch("/api/sync/update/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}), cache: "no-store" }).catch(() => {});
+        }
       } catch {
         if (alive) setSecondSystem({ status: "unknown", ageSeconds: null });
       }

@@ -27,8 +27,9 @@ export default function AlertsTab() {
   const [remote, setRemote] = useState<{ status: "unknown" | "recent" | "stale"; ageSeconds: number | null }>({ status: "unknown", ageSeconds: null });
   const [secondBrowser, setSecondBrowser] = useState(false);
   const [peerAddresses, setPeerAddresses] = useState({ system1Address: state.settings.system1Address, system2Address: state.settings.system2Address });
-  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean }>({ status: "unknown" });
+  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean }>({ status: "unknown" });
   const [peerChecking, setPeerChecking] = useState(false);
+  const [applyingPeerUpdate, setApplyingPeerUpdate] = useState(false);
   const [localInfo, setLocalInfo] = useState<{ role: "primary" | "secondary"; httpsPort: number; ips: string[]; addresses: string[] } | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const [discoveredPeers, setDiscoveredPeers] = useState<{ origin: string; ip: string; port: number; version: string; matchesVersion: boolean }[]>([]);
@@ -52,7 +53,7 @@ export default function AlertsTab() {
     setPeerChecking(true);
     try {
       const response = await fetch("/api/sync/status", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(6000) });
-      const result = await response.json() as { status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean };
+      const result = await response.json() as { status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean };
       setPeerStatus(result);
       if (result.status === "connected") {
         toast(`ارتباط ${result.role === "secondary" ? "سیستم اصلی" : "سیستم دوم"} برقرار است: ${result.target ?? ""}`);
@@ -102,6 +103,25 @@ export default function AlertsTab() {
     } catch {
       toast("خطا در برقراری اتصال خودکار", "error");
     } finally { setPairing(false); }
+  }
+  async function applyPeerUpdateNow() {
+    setApplyingPeerUpdate(true);
+    try {
+      const response = await fetch("/api/sync/update/apply", {
+        method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ force: true }), signal: AbortSignal.timeout(180_000),
+      });
+      const data = await response.json().catch(() => null) as { ok?: boolean; outcome?: string; version?: string; error?: string } | null;
+      if (!response.ok || !data?.ok) toast(data?.error ?? "دریافت بروزرسانی از سیستم مقابل ناموفق بود", "error");
+      else if (data.outcome === "restarting") toast(`نسخهٔ ${data.version} دریافت شد؛ سامانه در حال بروزرسانی و راه‌اندازی مجدد است…`);
+      else if (data.outcome === "staged") toast(`نسخهٔ ${data.version} دریافت و بررسی شد (اعمال خودکار در این محیط فعال نیست).`);
+      else if (data.outcome === "up-to-date") toast("سیستم مقابل نسخهٔ جدیدتری ندارد");
+      else if (data.outcome === "deferred") toast("بروزرسانی جدید به‌تازگی ناموفق بوده است؛ کمی بعد دوباره تلاش می‌شود");
+      else if (data.outcome === "busy") toast("یک بروزرسانی در حال انجام است");
+      else toast("وضعیت بروزرسانی بررسی شد");
+    } catch {
+      toast("دریافت بروزرسانی از سیستم مقابل ناموفق بود", "error");
+    } finally { setApplyingPeerUpdate(false); }
   }
   async function savePeerAddresses() {
     const ok = await act("admin.settings", { settings: peerAddresses });
@@ -219,6 +239,12 @@ export default function AlertsTab() {
           {localInfo && (
             <button type="button" className="btn tiny green" onClick={() => window.dispatchEvent(new Event("ps-sync-trigger"))}>همگام‌سازی الان</button>
           )}
+          {peerStatus.updateAvailable && (
+            <>
+              <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>نسخهٔ {peerStatus.serverVersion} روی سیستم مقابل آماده است</span>
+              {state.me.role === "admin" && <button type="button" className="btn tiny green" disabled={applyingPeerUpdate} onClick={() => void applyPeerUpdateNow()}>{applyingPeerUpdate ? "در حال دریافت…" : "دریافت و بروزرسانی از سیستم مقابل"}</button>}
+            </>
+          )}
         </div>
         {localInfo && localInfo.ips.length > 0 && (
           <div className="note" style={{ marginBottom: 10 }}>
@@ -259,6 +285,12 @@ export default function AlertsTab() {
           <span className="small muted">ثبت‌های هر سیستم به‌صورت خودکار روی سیستم مقابل هم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
           {state.me.role === "admin" && <button type="button" className="btn primary" disabled={busy} onClick={() => void savePeerAddresses()}>ذخیرهٔ دستی IPها</button>}
         </div>
+        {state.me.role === "admin" && (
+          <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 10 }}>
+            <input type="checkbox" checked={state.settings.peerAutoUpdate !== false} onChange={(e) => { const checked = e.target.checked; void act("admin.settings", { settings: { peerAutoUpdate: checked } }); }} />
+            <span>بروزرسانی خودکار برنامه از سیستم مقابل: وقتی سیستم مقابل نسخهٔ جدیدتری دارد، این سیستم بستهٔ بروزرسانی را می‌گیرد، بررسی می‌کند و خودش را بروز می‌کند.</span>
+          </label>
+        )}
         {state.me.role !== "admin" && <div className="tiny muted" style={{ marginTop: 6 }}>برای ویرایش یا جفت‌سازی IPها با حساب مدیر وارد شوید.</div>}
       </Panel>
       <Panel title="سیستم اتاق کنترل پایین" icon="database" hint="پایش فعالیت مرورگر دستگاه دوم">
