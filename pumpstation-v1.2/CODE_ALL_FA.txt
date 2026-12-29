@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.69   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: ba8b0b2
-تاریخ تولید: 2026-12-29   |   294 فایل   |   49,600 خط
+نسخهٔ برنامه: 1.4.70   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 8a84e59
+تاریخ تولید: 2026-12-29   |   296 فایل   |   49,968 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   390 خط
+     CHANGES-LOG-FA.txt                                   402 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -73,7 +73,7 @@
      src/lib/motor-history.ts                             15 خط
      src/lib/reporting.ts                                 492 خط
      src/lib/trend-sampling.ts                            12 خط
-     src/lib/backup.ts                                    451 خط
+     src/lib/backup.ts                                    469 خط
      src/lib/backup-validation.ts                         15 خط
      src/lib/restore-schedule-marker.ts                   24 خط
      src/lib/selected-backup.ts                           129 خط
@@ -81,6 +81,7 @@
      src/lib/mirror.ts                                    248 خط
      src/lib/archive.ts                                   190 خط
      src/lib/roster.ts                                    160 خط
+     src/lib/storage-layout.ts                            79 خط
      src/lib/backup-file.ts                               52 خط
      src/lib/manual-report.ts                             34 خط
      src/lib/netbind.ts                                   110 خط
@@ -94,7 +95,7 @@
 
   ۴) مسیرهای API (src/app/api)
      src/app/api/auth/route.ts                            180 خط
-     src/app/api/actions/route.ts                         1702 خط
+     src/app/api/actions/route.ts                         1703 خط
      src/app/api/state/route.ts                           48 خط
      src/app/api/alerts/history/route.ts                  26 خط
      src/app/api/history/route.ts                         46 خط
@@ -110,7 +111,7 @@
      src/app/api/sync/connect/route.ts                    57 خط
      src/app/api/sync/push/route.ts                       84 خط
      src/app/api/sync/status/route.ts                     17 خط
-     src/app/api/report-archives/route.ts                 92 خط
+     src/app/api/report-archives/route.ts                 94 خط
      src/app/api/admin/update/route.ts                    381 خط
      src/app/api/admin/update/stop/route.ts               13 خط
 
@@ -151,7 +152,7 @@
      src/components/TechnicalGuides.tsx                   40 خط
      src/components/ShiftCalendar.tsx                     101 خط
      src/components/BackupInspection.tsx                  111 خط
-     src/components/AdminTab.tsx                          1034 خط
+     src/components/AdminTab.tsx                          1048 خط
      src/components/TwoFactorPanel.tsx                    287 خط
      src/components/MirrorPanel.tsx                       146 خط
      src/components/UpdatePanel.tsx                       312 خط
@@ -214,6 +215,7 @@
      audit/backup-zip.test.mjs                            42 خط
      audit/restore-schedule-marker.test.mjs               54 خط
      audit/repair-form.test.mjs                           82 خط
+     audit/storage-layout.test.mjs                        86 خط
      audit/db-inspect.mjs                                 12 خط
      audit/recovery-bundle-import.test.mjs                45 خط
      audit/update-rc1-single-layout.test.mjs              31 خط
@@ -268,8 +270,8 @@
      src/app/api/backup-files/route.ts                    26 خط
      src/app/api/motor-hours/route.ts                     32 خط
      src/app/api/peer-chat/route.ts                       429 خط
-     src/app/api/report-files/[id]/route.ts               33 خط
-     src/app/api/report-files/route.ts                    57 خط
+     src/app/api/report-files/[id]/route.ts               46 خط
+     src/app/api/report-files/route.ts                    58 خط
      src/app/api/sync/bundle/route.ts                     53 خط
      src/app/api/sync/discover/route.ts                   26 خط
      src/app/api/sync/local-info/route.ts                 24 خط
@@ -298,7 +300,7 @@
      src/lib/periodic-alert-rules.ts                      66 خط
      src/lib/periodic-alerts.ts                           95 خط
      src/lib/repair-request.ts                            77 خط
-     src/lib/report-files.ts                              145 خط
+     src/lib/report-files.ts                              287 خط
      src/lib/report-number.ts                             14 خط
      src/lib/report-queue.ts                              95 خط
      src/lib/sync-pull-gate.ts                            39 خط
@@ -349,7 +351,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "doctor": "node scripts/doctor.mjs",
-    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs",
+    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs && node audit/storage-layout.test.mjs",
     "test:integration": "node audit/audit1.mjs && node audit/audit2.mjs && node audit/audit3.mjs && node audit/audit4.mjs && node audit/audit5.mjs && node audit/audit6.mjs && node audit/conc.mjs",
     "test:integration:isolated": "node scripts/run-isolated-integration.mjs",
     "test:update-model": "node audit/update-transaction-model.test.mjs && node audit/update-journal.test.mjs",
@@ -387,7 +389,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.69",
+  "version": "1.4.70",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -399,13 +401,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.69",
+  "version": "1.4.70",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.69",
+      "version": "1.4.70",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7570,7 +7572,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (390 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (402 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7585,6 +7587,18 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۸ (2026-12-29) — نسخهٔ 1.4.70: پوشه‌های مشخص و یکسان گزارش‌ها و بک‌آپ‌ها روی هر دو سیستم
+------------------------------------------------------------------------------
+- درخواست کاربر: پوشهٔ ذخیرهٔ گزارش‌ها و بایگانی روی هر دو سیستم مشخص و یکی باشد؛ کامل با تاریخ و اسم گزارش در یک پوشهٔ مشخص باشد؛ به PDFها دسترسی باشد؛ هر گزارش پوشهٔ جدا داشته باشد و بک‌آپ هم همین‌طور.
+- ساختار جدید (دقیقاً یکسان روی سیستم ۱ و سیستم ۲، زیر پوشهٔ دادهٔ انتخاب‌شده در نصب):
+  - Reports\<تاریخ جلالی YYYY-MM-DD>\<نام گزارش - تاریخ - شماره گزارش>\ : برای هر گزارش یک پوشهٔ جدا که داخلش گزارش.pdf، گزارش.html و مشخصات.json است.
+  - PDF هر گزارش به‌صورت خودکار کنار HTML ساخته می‌شود (با Edge/Chrome سیستم) و از مرکز گزارش‌ها با دکمهٔ «دریافت PDF» هم قابل دانلود است؛ در پنل مدیریت هم مسیر دقیق پوشه‌ها نمایش داده می‌شود.
+  - Process-Reports\<تاریخ>\ و PM-Reports\<تاریخ>\ : فایل‌های ZIP آرشیو روزانه داخل پوشهٔ تاریخ همان روز.
+  - Backups\<تاریخ>\backup-<زمان>-<شناسه>\ : هر بک‌آپ فایل (JSON و ZIP و چک‌سام) پوشهٔ جدا دارد و مشخصات.json کنار فایل‌هاست.
+- گزارش‌های قدیمی و بک‌آپ‌های قبلی حذف نمی‌شوند و در فهرست‌ها دیده می‌شوند؛ پوشه‌های گزارش‌های قبلی سر جایشان می‌مانند و گزارش‌های جدید در ساختار تازه نوشته می‌شوند. چون گزارش‌ها بین دو سیستم همگام می‌شوند، پوشه و PDF هر گزارش روی سیستم مقابل هم با همان مسیر نسبی ساخته می‌شود.
+- راستی‌آزمایی: شبیه‌سازی واقعی دو گره: گزارش روی سیستم ۱ ساخته شد، روی سیستم ۲ همگام شد و روی هر دو پوشهٔ یکسان (Reports/1405-10-08/…) با PDF ساخته شد؛ ZIP روزانه در پوشهٔ تاریخ و بک‌آپ در پوشهٔ جداگانهٔ تاریخ‌دار قرار گرفت. typecheck و build و تست‌های خودکار.
+- نصب: این نسخه را مثل همیشه روی سیستم اول نصب کنید؛ سیستم دوم خودش از سیستم اول می‌گیرد (قابلیت نسخهٔ 1.4.69).
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.69: بروزرسانی خودکار برنامه بین دو سیستم
 ------------------------------------------------------------------------------
@@ -13496,10 +13510,10 @@ export function sampleTrendPoints<T>(points: T[], limit: number): T[] {
   return Array.from({ length: limit }, (_, i) => points[Math.floor((i * last) / (limit - 1))]);
 }
 
-── FILE: src/lib/backup.ts  (451 خط) ──
+── FILE: src/lib/backup.ts  (469 خط) ──
 
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readdir, readFile, stat, open, link, unlink, lstat } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, open, link, unlink, lstat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -13539,13 +13553,14 @@ import { badRequest } from "@/lib/errors";
 import { publishBackupFile } from "@/lib/backup-file";
 import { publishBackupZip } from "@/lib/backup-zip";
 import { PROCESS_INTERVALS_V2_START_DAY, preserveProcessIntervalsStartDay } from "@/lib/restore-schedule-marker";
+import { BACKUPS_DIR } from "@/lib/storage-layout";
 
 /**
  * snapshot JSON جدول‌های عملیاتی (به‌جز جدول‌های آرشیو و فایل‌های جانبی)، روزانه و دستی.
  * بازیابی جدول‌های snapshot در یک تراکنش با تطبیق شمارش ردیف‌ها؛ بستهٔ کامل جداست.
  */
 
-export const BACKUP_DIR = path.resolve(process.cwd(), process.env.BACKUP_DIR ?? ".data/backups");
+export const BACKUP_DIR = BACKUPS_DIR;
 export const CATALOG_DIR = path.resolve(process.cwd(), process.env.CATALOG_DIR ?? "files/catalogs");
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -13728,20 +13743,37 @@ export async function writeFileBackup(label: string) {
   const tableCounts = Object.fromEntries(Object.entries(payload).map(([name, rows]) => [name, rows.length]));
   const json = JSON.stringify(payload);
   const stem = jalaliStamp();
-  const now = new Date();
-  const nameDate = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`;
-  const backupRoot = path.dirname(BACKUP_DIR);
-  const namedDir = path.join(backupRoot, "بک‌آپ‌ها", `BACKUP-${nameDate}`);
+  // هر بک‌آپ پوشهٔ جداگانهٔ خودش را دارد: Backups\<تاریخ جلالی>\backup-<زمان>-<شناسه>\
+  const dateFolder = stem.slice(0, 10);
+  const folderName = `backup-${stem}-${randomBytes(4).toString("hex")}`;
+  const namedDir = path.join(BACKUP_DIR, dateFolder, folderName);
   const jsonBytes = Buffer.from(json, "utf8");
   const written = await publishBackupFile(namedDir, jsonBytes, stem);
   let zip: Awaited<ReturnType<typeof publishBackupZip>> | null = null;
   let zipError = "";
   try { zip = await publishBackupZip(namedDir, stem, jsonBytes); }
   catch (error) { zipError = error instanceof Error ? error.message : "خطای نامشخص در ساخت ZIP"; }
+  let folderInfoSaved = true;
+  try {
+    const info = {
+      label,
+      createdAt: jalaliNow(),
+      dateFolder,
+      folderName,
+      files: [
+        { name: path.basename(written.file), kind: "json", bytes: written.bytes, sha256: written.checksum },
+        ...(zip ? [{ name: zip.file, kind: "zip", bytes: zip.bytes, sha256: zip.sha256 }] : []),
+      ],
+      rows: Object.values(payload).reduce((a, b) => a + b.length, 0),
+      tableCounts,
+      ...(zipError ? { zipError } : {}),
+    };
+    await writeFile(path.join(namedDir, "مشخصات.json"), `${JSON.stringify(info, null, 2)}\n`, "utf8");
+  } catch { folderInfoSaved = false; }
   let metadataSaved = true;
   try { await saveSettings({ lastFileBackupAt: Date.now(), lastFileBackupFile: written.file, lastFileBackupZip: zip?.file ?? "", lastFileBackupLabel: label, lastFileBackupError: zipError } as never); }
   catch { metadataSaved = false; }
-  return { file: path.relative(NAMED_BACKUP_ROOT, written.file).replaceAll(path.sep, "/"), zip: zip ? path.relative(NAMED_BACKUP_ROOT, path.join(namedDir, zip.file)).replaceAll(path.sep, "/") : null, bytes: written.bytes, zipBytes: zip?.bytes ?? null, zipError, rows: Object.values(payload).reduce((a, b) => a + b.length, 0), tableCounts, metadataSaved };
+  return { file: path.relative(BACKUP_DIR, written.file).replaceAll(path.sep, "/"), zip: zip ? path.relative(BACKUP_DIR, path.join(namedDir, zip.file)).replaceAll(path.sep, "/") : null, bytes: written.bytes, zipBytes: zip?.bytes ?? null, zipError, rows: Object.values(payload).reduce((a, b) => a + b.length, 0), tableCounts, metadataSaved, folderInfoSaved, folderPath: `${dateFolder}/${folderName}` };
 }
 
 export type FileBackupInfo = { file: string; bytes: number; modifiedAt: string; sha256: string | null; kind: "json" | "zip" };
@@ -13815,7 +13847,7 @@ export async function listFileBackups(): Promise<FileBackupInfo[]> {
       for (const ent of entries) {
         const full = path.join(dir, ent.name);
         if (ent.isDirectory() && !ent.isSymbolicLink()) { stack.push(full); continue; }
-        if (!ent.isFile() || !/\.(json|zip)$/i.test(ent.name)) continue;
+        if (!ent.isFile() || ent.name === "مشخصات.json" || !/\.(json|zip)$/i.test(ent.name)) continue;
         const info = await lstat(/*turbopackIgnore: true*/ full).catch(() => null);
         if (!info?.isFile()) continue;
         const sha = await readBackupChecksum(full);
@@ -15411,6 +15443,87 @@ export function resolveRoster(): { roster: RosterEntry[]; source: RosterSource; 
   return { roster, source: "sample", path: sample };
 }
 
+── FILE: src/lib/storage-layout.ts  (79 خط) ──
+
+import path from "node:path";
+
+/**
+ * چیدمان یکسان پوشه‌های داده روی هر دو سیستم (سیستم اصلی و فرعی).
+ * مسیر ریشه از تنظیمات نصب‌کننده می‌آید (`PUMPSTATION_DATA_ROOT` یا پوشهٔ والدِ
+ * `BACKUP_DIR`) و نام زیرپوشه‌ها مستقل از نقش گره است؛ پس روی هر دو سیستم دقیقاً
+ * همین ساختار ساخته می‌شود:
+ *
+ *   <DataRoot>\
+ *     Reports\<YYYY-MM-DD جلالی>\<نام گزارش - تاریخ - شماره گزارش>\گزارش.pdf|html|مشخصات.json
+ *     Process-Reports\<YYYY-MM-DD>\process-<روز>-<زمان>.zip
+ *     PM-Reports\<YYYY-MM-DD>\pm-<روز>-<زمان>.zip
+ *     Backups\<YYYY-MM-DD>\<زمان بک‌آپ>\backup.json|zip + چک‌سام + مشخصات.json
+ */
+function envValue(...names: string[]) {
+  for (const name of names) {
+    const value = process.env[name]?.trim();
+    if (value) return value;
+  }
+  return "";
+}
+
+function resolveFromCwd(value: string) {
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), value);
+}
+
+const backupDirEnv = envValue("BACKUP_DIR");
+const dataRootEnv = envValue("PUMPSTATION_DATA_DIR", "PUMPSTATION_DATA_ROOT");
+
+export const DATA_ROOT = dataRootEnv
+  ? resolveFromCwd(dataRootEnv)
+  : backupDirEnv
+    ? path.dirname(resolveFromCwd(backupDirEnv))
+    : path.join(process.cwd(), ".data");
+
+export const REPORTS_DIR = envValue("REPORTS_DIR")
+  ? resolveFromCwd(envValue("REPORTS_DIR"))
+  : path.join(DATA_ROOT, "Reports");
+
+/** پوشه‌های قدیمی گزارش‌ها (فقط خواندنی برای نمایه؛ گزارش‌های موجود آنجا می‌مانند). */
+export const LEGACY_REPORTS_DIRS = [
+  path.join(DATA_ROOT, "گزارش‌ها"),
+  path.join(process.cwd(), ".data", "گزارشات"),
+].filter((dir, index, all) => dir !== REPORTS_DIR && all.indexOf(dir) === index);
+
+export const PROCESS_REPORTS_DIR = envValue("PROCESS_REPORT_DIR")
+  ? resolveFromCwd(envValue("PROCESS_REPORT_DIR"))
+  : path.join(DATA_ROOT, "Process-Reports");
+
+export const PM_REPORTS_DIR = envValue("PM_REPORT_DIR")
+  ? resolveFromCwd(envValue("PM_REPORT_DIR"))
+  : path.join(DATA_ROOT, "PM-Reports");
+
+export const BACKUPS_DIR = backupDirEnv
+  ? resolveFromCwd(backupDirEnv)
+  : path.join(DATA_ROOT, "Backups");
+
+/** تبدیل روز جلالیِ ذخیره‌شده (YYYY/MM/DD؛ DD/MM/YYYY هم پذیرفته می‌شود) به نام پوشهٔ تاریخ YYYY-MM-DD. */
+export function jalaliDateFolder(day: string) {
+  const parts = String(day).trim().split("/");
+  if (parts.length === 3 && parts.every((x) => /^\d+$/.test(x))) {
+    const [a, b, c] = parts;
+    if (a.length === 4) return `${Number(a)}-${b.padStart(2, "0")}-${c.padStart(2, "0")}`;
+    if (c.length === 4) return `${Number(c)}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`;
+  }
+  return day.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/[. ]+$/, "") || "بدون-تاریخ";
+}
+
+/** مسیرهای مطلق پوشه‌های داده برای نمایش به مدیر (روی هر دو سیستم یکسان‌اند). */
+export function storagePaths() {
+  return {
+    dataRoot: DATA_ROOT,
+    reportsDir: REPORTS_DIR,
+    processReportsDir: PROCESS_REPORTS_DIR,
+    pmReportsDir: PM_REPORTS_DIR,
+    backupsDir: BACKUPS_DIR,
+  };
+}
+
 ── FILE: src/lib/backup-file.ts  (52 خط) ──
 
 import { createHash, randomBytes } from "node:crypto";
@@ -16535,7 +16648,7 @@ export async function DELETE(request: Request) {
   }
 }
 
-── FILE: src/app/api/actions/route.ts  (1702 خط) ──
+── FILE: src/app/api/actions/route.ts  (1703 خط) ──
 
 import { randomUUID } from "node:crypto";
 import {asc,  and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -16580,6 +16693,7 @@ import { generateBackupCode, generateTotpSecret, normalizeBackupCode, otpauthUrl
 import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
 import { ensureMirrorFresh, mirrorLatest, mirrorStatus } from "@/lib/mirror";
 import { createInternalBackup, deleteFileBackup, ensureDailyFileBackup, listFileBackups, verifyFileBackup, writeFileBackup } from "@/lib/backup";
+import { storagePaths } from "@/lib/storage-layout";
 import { listBackupBundles, restoreBackupBundle, verifyBackupBundle, writeBackupBundle } from "@/lib/backup-bundle";
 import { bodyTooLarge, clearLoginLock, logSecurityEvent, rateLimitedResponse, tooLargeResponse, writeRateLimited } from "@/lib/security";
 import { effectiveShift, getProcessThresholds, logActivity, thresholdSeverity, withTemporaryMembers } from "@/lib/state";
@@ -17912,7 +18026,7 @@ async function handlePost(request: Request) {
       case "backup.files": {
         requireAdmin();
         const files = await listFileBackups();
-        return Response.json({ ok: true, files });
+        return Response.json({ ok: true, files, storage: storagePaths() });
       }
 
       case "backup.delete": {
@@ -19113,7 +19227,7 @@ async function handle() {
 export async function GET() { return handle(); }
 export async function POST() { return handle(); }
 
-── FILE: src/app/api/report-archives/route.ts  (92 خط) ──
+── FILE: src/app/api/report-archives/route.ts  (94 خط) ──
 
 import { and, eq, inArray, like, notInArray } from "drizzle-orm";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
@@ -19124,6 +19238,7 @@ import { alerts, dailyTotals, equipmentReports, meggerTests, motorReadingsAll, m
 import { getSessionUser } from "@/lib/auth";
 import { isValidJalaliDay, jalaliNow } from "@/lib/jalali";
 import { zipDeflated } from "@/lib/zip";
+import { jalaliDateFolder } from "@/lib/storage-layout";
 
 export const dynamic = "force-dynamic";
 
@@ -19159,7 +19274,7 @@ export async function POST(request: Request) {
       db.select().from(alerts).where(eq(alerts.day, day)).orderBy(alerts.id),
       db.select().from(reports).where(and(eq(reports.day, day), notInArray(reports.kind, ["pm", "motor_service", "megger", "oil"]))).orderBy(reports.id),
     ]);
-    outputDir = path.resolve(/*turbopackIgnore: true*/ process.env.PROCESS_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "process"));
+    outputDir = path.join(path.resolve(/*turbopackIgnore: true*/ process.env.PROCESS_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "process")), jalaliDateFolder(day));
   } else {
     [rows.pmRecords, rows.motorServices, rows.meggerTests, rows.oilChanges, rows.equipmentReports, rows.pmTemplates, rows.reports] = await Promise.all([
       db.select().from(pmRecords).where(eq(pmRecords.day, day)).orderBy(pmRecords.id),
@@ -19170,7 +19285,7 @@ export async function POST(request: Request) {
       db.select().from(pmTemplates).orderBy(pmTemplates.category, pmTemplates.name),
       db.select().from(reports).where(and(eq(reports.day, day), inArray(reports.kind, ["pm", "motor_service", "megger", "oil"])) ).orderBy(reports.id),
     ]);
-    outputDir = path.resolve(/*turbopackIgnore: true*/ process.env.PM_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "PM"));
+    outputDir = path.join(path.resolve(/*turbopackIgnore: true*/ process.env.PM_REPORT_DIR ?? path.join(process.cwd(), ".data", "report-archives", "PM")), jalaliDateFolder(day));
   }
 
   const generatedAt = new Date().toISOString();
@@ -19197,6 +19312,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/zip",
         "Content-Disposition": `attachment; filename="${fileName}"`,
         "X-Report-Archive-Filename": fileName,
+        "X-Report-Archive-Relative-Path": `${jalaliDateFolder(day)}/${fileName}`,
         "Cache-Control": "no-store",
       },
     });
@@ -26938,7 +27054,7 @@ const KINDS: { key: string; label: string; desc: string; creatable: boolean }[] 
   { key: "trend", label: "روند پارامتر", desc: "نمودار و جدول روند هر پارامتر در بازهٔ دلخواه — از دکمهٔ نمودار هر پارامتر ساخته می‌شود", creatable: false },
 ];
 
-type FolderReport = { id: number; kind: string; title: string; day: string; operators: string; createdAt: string; folderName: string; fileReady: boolean; repairStatus?: "open" | "closed" };
+type FolderReport = { id: number; kind: string; title: string; day: string; operators: string; createdAt: string; folderName: string; relativeFolderPath?: string; fileReady: boolean; repairStatus?: "open" | "closed" };
 function ReportFoldersPanel({ onBack }: { onBack: () => void }) {
   const { act, busy } = useApp();
   const [kind, setKind] = useState("");
@@ -26988,9 +27104,9 @@ function ReportFoldersPanel({ onBack }: { onBack: () => void }) {
     {error && <div className="note warn-note" role="alert">{error}</div>}
     {loading && <div className="small muted">در حال خواندن فهرست…</div>}
     {!loading && rows.length === 0 && !error && <div className="empty">گزارشی در این جستجو پیدا نشد.</div>}
-    {rows.length > 0 && <div className="table-wrap"><table className="data"><thead><tr><th>شماره</th><th>نام پوشه</th><th>دسته</th><th>تاریخ</th><th>عنوان</th><th>عملیات</th></tr></thead><tbody>{rows.map((r) => <tr key={r.id}><td className="mono">{formatReportNumber(r.id, r.day)}</td><td className="small">{r.folderName || "پوشه هنوز ساخته نشده"}</td><td>{KINDS.find((x) => x.key === r.kind)?.label ?? r.kind}</td><td className="mono">{r.day}</td><td>{displayReportTitle(r.title)}</td><td><div className="row"><button type="button" className="btn tiny primary" onClick={() => window.open(`/api/report-files/${r.id}`, "_blank", "noopener,noreferrer")}>بازکردن گزارش</button><button type="button" className="btn tiny" disabled={busy} onClick={() => void act("report.send", { reportId: r.id })}>ارسال فایل گزارش</button></div></td></tr>)}</tbody></table></div>}
+    {rows.length > 0 && <div className="table-wrap"><table className="data"><thead><tr><th>شماره</th><th>نام پوشه</th><th>دسته</th><th>تاریخ</th><th>عنوان</th><th>عملیات</th></tr></thead><tbody>{rows.map((r) => <tr key={r.id}><td className="mono">{formatReportNumber(r.id, r.day)}</td><td className="small">{r.folderName || "پوشه هنوز ساخته نشده"}{r.relativeFolderPath && <div className="mono" dir="ltr" style={{ fontSize: 11, opacity: 0.75, textAlign: "right" }}>{r.relativeFolderPath}</div>}</td><td>{KINDS.find((x) => x.key === r.kind)?.label ?? r.kind}</td><td className="mono">{r.day}</td><td>{displayReportTitle(r.title)}</td><td><div className="row"><button type="button" className="btn tiny primary" onClick={() => window.open(`/api/report-files/${r.id}`, "_blank", "noopener,noreferrer")}>بازکردن گزارش</button><button type="button" className="btn tiny" onClick={() => window.open(`/api/report-files/${r.id}?format=pdf&download=1`, "_blank", "noopener,noreferrer")}>دریافت PDF</button><button type="button" className="btn tiny" disabled={busy} onClick={() => void act("report.send", { reportId: r.id })}>ارسال فایل گزارش</button></div></td></tr>)}</tbody></table></div>}
     {nextBefore !== null && <button type="button" className="btn" disabled={loading} onClick={more} style={{ marginTop: 10 }}>گزارش‌های قدیمی‌تر</button>}
-    <div className="note small" style={{ marginTop: 10 }}>فایل‌های گزارش روی رایانهٔ سرور در پوشهٔ داده نگه‌داری می‌شوند؛ این صفحه دسترسی وب امن می‌دهد و مسیر فیزیکی ویندوز را افشا نمی‌کند.</div>
+    <div className="note small" style={{ marginTop: 10 }}>فایل‌های گزارش روی رایانهٔ سرور در پوشهٔ داده و با ساختار یکسان روی هر دو سیستم نگه‌داری می‌شوند: پوشهٔ «Reports» ← پوشهٔ تاریخ جلالی ← پوشهٔ جداگانهٔ هر گزارش (گزارش.pdf، گزارش.html و مشخصات.json). این صفحه دسترسی وب امن می‌دهد و مسیر فیزیکی ویندوز را افشا نمی‌کند.</div>
   </Panel>;
 }
 
@@ -28917,7 +29033,7 @@ export default function BackupInspection() {
   </div>;
 }
 
-── FILE: src/components/AdminTab.tsx  (1034 خط) ──
+── FILE: src/components/AdminTab.tsx  (1048 خط) ──
 
 "use client";
 
@@ -29387,7 +29503,8 @@ function ReportArchivePanel() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-      window.alert(`فایل فشرده ساخته و در پوشهٔ گزارشات ذخیره شد:\n${name}`);
+      const savedPath = response.headers.get("x-report-archive-relative-path") ?? name;
+      window.alert(`فایل فشرده ساخته و در پوشهٔ گزارشات ذخیره شد:\n${savedPath}`);
     } catch {
       window.alert("ساخت ZIP انجام نشد؛ اتصال، فضای درایو و دسترسی پوشه را بررسی کنید.");
     } finally {
@@ -29406,7 +29523,7 @@ function ReportArchivePanel() {
         <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={() => void createZip("process")}>{busy === "process" ? "در حال ساخت…" : "ZIP گزارش فرآیندی"}</button>
         <button type="button" className="btn primary" disabled={Boolean(busy)} onClick={() => void createZip("pm")}>{busy === "pm" ? "در حال ساخت…" : "ZIP گزارش PM"}</button>
       </div>
-      <div className="note small">ZIPها در پوشه‌های «گزارشات فرایند» و «PM» روی درایو داده ذخیره می‌شوند. ساخت هر ZIP یک نسخهٔ تازه می‌سازد و نسخه‌های قبلی را حذف نمی‌کند.</div>
+      <div className="note small">ZIPها روی درایو داده، داخل پوشهٔ تاریخ جلالیِ همان روز ذخیره می‌شوند (فرایندی در Process-Reports و PM در PM-Reports). ساخت هر ZIP یک نسخهٔ تازه می‌سازد و نسخه‌های قبلی را حذف نمی‌کند.</div>
     </Panel>
   );
 }
@@ -29518,10 +29635,12 @@ type SessionRow = {
 };
 
 type BackupFile = { file: string; bytes: number; modifiedAt: string; sha256: string | null; kind: "json" | "zip" };
+type StoragePaths = { dataRoot?: string; reportsDir?: string; processReportsDir?: string; pmReportsDir?: string; backupsDir?: string };
 type RecoveryBundle = { name: string; createdAt: string; bytes: number; rows: number; assets: number; complete: boolean; warnings: number };
 
 function FileBackupsPanel({ revision }: { revision: number }) {
   const [files, setFiles] = useState<BackupFile[]>([]);
+  const [storage, setStorage] = useState<StoragePaths>({});
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -29596,6 +29715,17 @@ function FileBackupsPanel({ revision }: { revision: number }) {
       <div className="note" style={{ marginBottom: 8 }}>
         فایل‌های این فهرست روی دیسکِ سیستمِ میزبان برنامه هستند، نه داخل پنجرهٔ انتخاب فایل شما. برای بازیابی، اول JSON را با «دریافت» روی همین دستگاه دانلود کنید، سپس همان فایل دانلودشده را در بخش انتخاب فایل پایین‌تر برگزینید؛ ZIP در بازیابی JSON قابل انتخاب نیست. برای پاک‌کردن بک‌آپ قدیمی، دکمهٔ حذف را بزنید و نام کامل فایل را تأیید کنید؛ برنامه اجازه نمی‌دهد آخرین بک‌آپ باقی‌مانده حذف شود. این کار فایل‌های گزارش عملیاتی یا داده‌های اصلی را پاک نمی‌کند.
       </div>
+      {storage.dataRoot && (
+        <div className="note small" style={{ marginBottom: 8 }}>
+          <b>پوشه‌های ذخیره‌سازی (یکسان روی هر دو سیستم):</b>
+          <div className="mono" dir="ltr" style={{ textAlign: "right", marginTop: 4 }}>
+            <div>گزارش‌ها: {storage.reportsDir} ← پوشهٔ تاریخ جلالی ← پوشهٔ هر گزارش (گزارش.pdf)</div>
+            <div>ZIP فرآیندی: {storage.processReportsDir} ← پوشهٔ تاریخ جلالی</div>
+            <div>ZIP ‏PM: {storage.pmReportsDir} ← پوشهٔ تاریخ جلالی</div>
+            <div>بک‌آپ‌ها: {storage.backupsDir} ← پوشهٔ تاریخ جلالی ← پوشهٔ جدا برای هر بک‌آپ</div>
+          </div>
+        </div>
+      )}
       {notice && <div className="note" role="status">{notice}</div>}
       {error && <div className="note warn-note" role="alert">{error}</div>}
       {!loaded ? <div className="tiny muted">در حال خواندن فهرست…</div> : !files.length ? <div className="empty">هنوز فایل JSON یا ZIP روی این سیستم پیدا نشد.</div> : (
@@ -34106,7 +34236,7 @@ const SECTIONS = [
     "src/lib/auth.ts", "src/lib/sessions.ts", "src/lib/security.ts", "src/lib/audit.ts", "src/lib/central-session.ts", "src/lib/idempotency-lock.ts", "src/lib/offline-outbox.ts", "src/lib/peer-target.ts", "src/lib/sync-protocol.ts",
     "src/lib/jalali.ts", "src/lib/shift-calendar.ts", "src/lib/hour-format.ts", "src/lib/domain.ts", "src/lib/state.ts", "src/lib/motor-history.ts", "src/lib/reporting.ts", "src/lib/trend-sampling.ts",
     "src/lib/backup.ts", "src/lib/backup-validation.ts", "src/lib/restore-schedule-marker.ts", "src/lib/selected-backup.ts", "src/lib/backup-bundle.ts", "src/lib/mirror.ts", "src/lib/archive.ts",
-    "src/lib/roster.ts", "src/lib/backup-file.ts", "src/lib/manual-report.ts", "src/lib/netbind.ts", "src/lib/remote-browser-status.ts", "src/lib/sqlite-cloud.ts",
+    "src/lib/roster.ts", "src/lib/storage-layout.ts", "src/lib/backup-file.ts", "src/lib/manual-report.ts", "src/lib/netbind.ts", "src/lib/remote-browser-status.ts", "src/lib/sqlite-cloud.ts",
     "src/lib/bot.ts", "src/lib/channel-report.ts", "src/lib/zip.ts", "src/lib/update-zip.ts", "src/lib/updater.ts",
   ] },
   { title: "مسیرهای API (src/app/api)", files: [
@@ -34143,7 +34273,7 @@ const SECTIONS = [
   { title: "آزمون‌های خودکار (audit)", files: [
     "audit/audit1.mjs", "audit/audit2.mjs", "audit/audit3.mjs", "audit/audit4.mjs",
     "audit/audit5.mjs", "audit/audit6.mjs", "audit/bulk.mjs", "audit/perf.mjs", "audit/conc.mjs",
-    "audit/central-session.test.mjs", "audit/idempotency-lock.test.mjs", "audit/sync-pull-gate.test.mjs", "audit/sync-protocol.test.mjs", "audit/offline-outbox-crypto.test.mjs", "audit/peer-target.test.mjs", "audit/safe-test-runner.test.mjs", "audit/synthetic-integration-guard.mjs", "audit/backup-zip.test.mjs", "audit/restore-schedule-marker.test.mjs", "audit/repair-form.test.mjs",
+    "audit/central-session.test.mjs", "audit/idempotency-lock.test.mjs", "audit/sync-pull-gate.test.mjs", "audit/sync-protocol.test.mjs", "audit/offline-outbox-crypto.test.mjs", "audit/peer-target.test.mjs", "audit/safe-test-runner.test.mjs", "audit/synthetic-integration-guard.mjs", "audit/backup-zip.test.mjs", "audit/restore-schedule-marker.test.mjs", "audit/repair-form.test.mjs", "audit/storage-layout.test.mjs",
     "audit/db-inspect.mjs", "audit/recovery-bundle-import.test.mjs", "audit/update-rc1-single-layout.test.mjs", "audit/inspect-rc1-installation.test.mjs", "audit/update-swap-experimental.test.mjs", "audit/update-fixture-coordinator.test.mjs", "audit/update-fixture-prepare.test.mjs", "audit/update-fixture-activation.test.mjs", "audit/update-fixture-crash.test.mjs", "audit/update-fixture-recovery.test.mjs", "audit/dblock.test.mjs", "audit/jalali.test.mjs", "audit/trend-sampling.test.mjs", "audit/persistence-fixture.test.mjs", "audit/current-changes-fixture.test.mjs", "audit/surge-limits.test.mjs", "audit/bale-response.test.mjs", "audit/channel-report.test.mjs", "audit/interval-capture.test.mjs", "audit/updater.test.mjs", "audit/update-zip.test.mjs",
     "audit/manual-report.test.mjs", "audit/backup-file.test.mjs", "audit/remote-browser-status.test.mjs", "audit/print-header.test.mjs", "audit/maintenance-guide.test.mjs", "audit/build-compat.test.mjs", "audit/update-launcher-compat.test.mjs", "audit/update-safety.test.mjs", "audit/update-disabled-fixture.test.mjs", "audit/update-transaction-model.test.mjs", "audit/update-journal.test.mjs", "audit/update-stage.test.mjs", "audit/update-snapshot.test.mjs", "audit/update-snapshot-restore.test.mjs", "audit/update-process.test.mjs", "audit/update-windows-process-observer.test.mjs", "audit/update-layout.test.mjs", "audit/windows-installer.test.mjs", "audit/probe.mjs", "audit/sess.mjs", "audit/writeperf.mjs",
     "audit/README.md",
@@ -34654,7 +34784,7 @@ function Set-AppEnvironment($Config) {
   $env:PGDUMP_DIR = $Config.pgdumpDir
   $env:PROCESS_REPORT_DIR = $Config.processReportDir
   $env:PM_REPORT_DIR = $Config.pmReportDir
-  $env:REPORTS_DIR = if ($Config.reportFilesDir) { $Config.reportFilesDir } else { Join-Path $Config.dataRoot ([string][char]0x06AF + [char]0x0632 + [char]0x0627 + [char]0x0631 + [char]0x0634 + [char]0x200C + [char]0x0647 + [char]0x0627) }
+  $env:REPORTS_DIR = if ($Config.reportFilesDir) { $Config.reportFilesDir } else { Join-Path $Config.dataRoot 'Reports' }
   $env:ROSTER_FILE = $Config.rosterFile
   $env:SESSION_SECRET_DIR = $Config.sessionSecretDir
   $env:MIRROR_TOKEN_FILE = $Config.mirrorTokenFile
@@ -37365,6 +37495,94 @@ assert.match(action, /case "repair\.status"/);
 assert.match(route, /kind\s*=.*searchParams\.get\("kind"/);
 assert.match(route, /repairStatus/);
 console.log('PASS | repair request form validation, A5 landscape HTML, HTML escaping, blank maintenance section, repair-form search retained and topbar search removed');
+
+── FILE: audit/storage-layout.test.mjs  (86 خط) ──
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel) => readFileSync(path.join(root, rel), "utf8");
+const readRepo = (rel) => readFileSync(path.join(root, "..", rel), "utf8");
+
+// --- functional: canonical roots derive from one data root on both systems ---
+for (const key of ["REPORTS_DIR", "PROCESS_REPORT_DIR", "PM_REPORT_DIR", "BACKUP_DIR", "PUMPSTATION_DATA_ROOT"]) delete process.env[key];
+process.env.PUMPSTATION_DATA_DIR = "/tmp/sim-data/Pumpstation-Data";
+const layout = await import("../src/lib/storage-layout.ts");
+assert.equal(layout.DATA_ROOT, "/tmp/sim-data/Pumpstation-Data");
+assert.equal(layout.REPORTS_DIR, "/tmp/sim-data/Pumpstation-Data/Reports");
+assert.equal(layout.PROCESS_REPORTS_DIR, "/tmp/sim-data/Pumpstation-Data/Process-Reports");
+assert.equal(layout.PM_REPORTS_DIR, "/tmp/sim-data/Pumpstation-Data/PM-Reports");
+assert.equal(layout.BACKUPS_DIR, "/tmp/sim-data/Pumpstation-Data/Backups");
+assert.equal(layout.jalaliDateFolder("1405/10/04"), "1405-10-04");
+assert.equal(layout.jalaliDateFolder("04/10/1405"), "1405-10-04");
+assert.match(layout.jalaliDateFolder("bad/day"), /^bad-day$/);
+console.log("PASS | one canonical data root: Reports / Process-Reports / PM-Reports / Backups, jalali date folders");
+
+// --- official reports: date folder + own folder per report + PDF + metadata ---
+const reportFiles = read("src/lib/report-files.ts");
+assert.ok(reportFiles.includes("گزارش.pdf"), "report folder must contain a PDF file");
+assert.ok(reportFiles.includes("await mkdir(candidate"), "report folder is created inside the jalali date folder");
+assert.ok(reportFiles.includes("REPORTS_DIR, dateFolder, folderName"), "reports live under Reports/<jalali-date>/<report folder>");
+assert.ok(reportFiles.includes("renderHtmlToPdf"), "report PDF is generated server-side from the same HTML");
+assert.ok(reportFiles.includes("LEGACY_REPORTS_DIRS"), "legacy report folders remain indexed");
+assert.ok(reportFiles.includes("getReportFolderPdf"), "PDF accessor exists");
+assert.ok(reportFiles.includes("مشخصات.json"), "per-report metadata sidecar remains");
+
+const reportRoute = read("src/app/api/report-files/[id]/route.ts");
+assert.ok(reportRoute.includes('searchParams.get("format") === "pdf"'), "report route serves PDF via ?format=pdf");
+assert.ok(reportRoute.includes("application/pdf"), "report route PDF content type");
+
+const hub = read("src/components/ReportsHub.tsx");
+assert.ok(hub.includes("دریافت PDF") && hub.includes("format=pdf"), "report center offers PDF download");
+assert.ok(hub.includes("relativeFolderPath"), "report center shows the folder path inside Reports");
+
+// --- daily ZIP archives: date subfolder per day ---
+const archives = read("src/app/api/report-archives/route.ts");
+assert.equal((archives.match(/jalaliDateFolder\(day\)/g) ?? []).length, 3, "both ZIP kinds + relative-path header use the jalali date folder");
+
+// --- backups: own folder per backup, metadata sidecar excluded from listing ---
+const backup = read("src/lib/backup.ts");
+assert.ok(backup.includes("BACKUPS_DIR"), "backup dir comes from the canonical storage layout");
+assert.ok(backup.includes("backup-${stem}-"), "each file backup gets its own dated folder");
+assert.ok(backup.includes('ent.name === "مشخصات.json"'), "backup folder metadata is not listed as a backup artifact");
+assert.ok(backup.includes("folderInfoSaved"), "backup metadata sidecar is written with checksums");
+
+// --- installer + launchers: identical 'Reports' folder in the recorded config ---
+// Repo-root installer scripts exist only in the full checkout, not in the
+// extracted app bundle used by the fresh-install self-test: skip there.
+let repoScripts = true;
+try { readRepo("install-windows.ps1"); } catch { repoScripts = false; }
+if (repoScripts) {
+  const installer = readRepo("install-windows.ps1");
+  assert.ok(installer.includes("reportFilesDir = Join-Path $dataRoot 'Reports'"), "installer records reportFilesDir under the data root");
+  assert.ok(installer.includes("$env:REPORTS_DIR"), "installer exports REPORTS_DIR");
+  const launcher = readRepo("launch-pumpstation.ps1");
+  assert.ok(launcher.includes("Join-Path $config.dataRoot 'Reports'"), "launcher falls back to the canonical Reports folder");
+  const updaterRoot = readRepo("update-windows.ps1");
+  const updaterEmbedded = read("scripts/update-windows.ps1");
+  assert.equal(updaterEmbedded, updaterRoot, "embedded updater script must stay byte-identical to the root copy");
+  assert.ok(updaterRoot.includes("Join-Path $Config.dataRoot 'Reports'"), "updater resolves the same Reports folder");
+} else {
+  const updaterEmbedded = read("scripts/update-windows.ps1");
+  assert.ok(updaterEmbedded.includes("Join-Path $Config.dataRoot 'Reports'"), "embedded updater resolves the same Reports folder");
+  console.log("SKIP | repo-root installer scripts absent in extracted bundle");
+}
+
+// --- admin visibility of the canonical folders ---
+const admin = read("src/components/AdminTab.tsx");
+assert.ok(admin.includes("storagePaths") || admin.includes("پوشه‌های ذخیره‌سازی"), "admin panel shows the canonical storage folders");
+assert.ok(admin.includes("x-report-archive-relative-path"), "admin shows where a ZIP archive was saved");
+
+const actions = read("src/app/api/actions/route.ts");
+assert.ok(actions.includes("storage: storagePaths()"), "backup.files returns canonical storage paths to admins");
+
+const generator = read("scripts/generate-code-all.mjs");
+assert.ok(generator.includes("src/lib/storage-layout.ts"), "storage layout lib is tracked in the code bundle");
+
+console.log("PASS | report folders (date + name + PDF), dated ZIP archives, per-backup folders, identical installer paths");
 
 ── FILE: audit/db-inspect.mjs  (12 خط) ──
 
@@ -40310,17 +40528,18 @@ export async function DELETE() {
   }
 }
 
-── FILE: src/app/api/report-files/[id]/route.ts  (33 خط) ──
+── FILE: src/app/api/report-files/[id]/route.ts  (46 خط) ──
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { reports, settings } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
-import { getReportFolderFile, persistReportFolderById } from "@/lib/report-files";
+import { getReportFolderFile, getReportFolderPdf, persistReportFolderById } from "@/lib/report-files";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const wantsPdf = new URL(request.url).searchParams.get("format") === "pdf";
   const user = await getSessionUser();
   if (!user) return new Response("ابتدا وارد سامانه شوید", { status: 401 });
   const { id: raw } = await params;
@@ -40336,6 +40555,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try { await persistReportFolderById(id); file = await getReportFolderFile(id); }
   catch { return new Response("فایل گزارش در پوشه قابل بازسازی نیست؛ فضای دیسک و مجوز نوشتن را بررسی کنید", { status: 500 }); }
   if (!file) return new Response("فایل گزارش پیدا نشد", { status: 404 });
+  if (wantsPdf) {
+    const pdf = await getReportFolderPdf(id).catch(() => null);
+    if (!pdf) return new Response("ساخت فایل PDF گزارش ممکن نشد؛ فایل HTML گزارش در پوشهٔ گزارش‌ها در دسترس است", { status: 503 });
+    const download = new URL(request.url).searchParams.get("download") === "1";
+    const filename = `${pdf.folderName}.pdf`;
+    return new Response(pdf.bytes, { headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
+    } });
+  }
   return new Response(file.bytes, { headers: {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Disposition": "inline; filename=report.html",
@@ -40345,7 +40576,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   } });
 }
 
-── FILE: src/app/api/report-files/route.ts  (57 خط) ──
+── FILE: src/app/api/report-files/route.ts  (58 خط) ──
 
 import { and, desc, eq, like, lt } from "drizzle-orm";
 import { db } from "@/db";
@@ -40389,16 +40620,17 @@ export async function GET(request: Request) {
     return true;
   });
   const folderIndex = await listReportFolderIndex().catch(() => []);
-  const folderById = new Map(folderIndex.map((x) => [x.reportId, x.folderName]));
+  const folderById = new Map(folderIndex.map((x) => [x.reportId, x]));
   const items = await Promise.all(visible.map(async (r) => {
-    let folderName = folderById.get(r.id) ?? "";
+    let folderName = folderById.get(r.id)?.folderName ?? "";
+    let relativeFolderPath = folderById.get(r.id)?.relativePath ?? "";
     if (!folderName) {
-      try { folderName = (await persistReportFolder(r)).folderName; }
+      try { const persisted = await persistReportFolder(r); folderName = persisted.folderName; relativeFolderPath = persisted.relativePath; }
       catch { /* DB report remains available; disclose that folder write failed. */ }
     }
     const payload = r.payload && typeof r.payload === "object" && !Array.isArray(r.payload) ? r.payload as Record<string, unknown> : {};
     const repairStatus = r.kind === "repair_request" ? (payload.status === "closed" ? "closed" : "open") : undefined;
-    return { id: r.id, kind: r.kind, title: r.title, day: r.day, operators: r.operators, createdAt: r.createdAt, folderName, fileReady: Boolean(folderName), ...(repairStatus ? { repairStatus } : {}) };
+    return { id: r.id, kind: r.kind, title: r.title, day: r.day, operators: r.operators, createdAt: r.createdAt, folderName, relativeFolderPath, fileReady: Boolean(folderName), ...(repairStatus ? { repairStatus } : {}) };
   }));
   const nextBefore = rows.length > limit ? page[page.length - 1]?.id ?? null : null;
   return Response.json({ rows: items, nextBefore }, { headers: { "Cache-Control": "no-store" } });
@@ -46392,19 +46624,29 @@ export function makeRepairRequest(input: RepairRequestInput, fallbackDay: string
   };
 }
 
-── FILE: src/lib/report-files.ts  (145 خط) ──
+── FILE: src/lib/report-files.ts  (287 خط) ──
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, open, readdir, lstat, readFile, rename, rm } from "node:fs/promises";
+import type { Dirent } from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { renderChannelReport } from "@/lib/channel-report";
+import { renderHtmlToPdf } from "@/lib/channel-pdf";
+import { LEGACY_REPORTS_DIRS, REPORTS_DIR, jalaliDateFolder } from "@/lib/storage-layout";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 
 type SavedReport = typeof reports.$inferSelect;
-export const REPORTS_DIR = path.resolve(process.cwd(), process.env.REPORTS_DIR ?? path.join(".data", "گزارشات"));
-export type ReportFolderIndex = { reportId: number; folderName: string };
+/** پوشهٔ ریشهٔ گزارش‌های رسمی؛ روی هر دو سیستم یکسان است (Reports\<تاریخ>\<گزارش>). */
+export { REPORTS_DIR };
+export type ReportFolderIndex = { reportId: number; folderName: string; relativePath: string };
+type FolderEntry = ReportFolderIndex & { folder: string; root: string };
+
+const HTML_NAME = "گزارش.html";
+const PDF_NAME = "گزارش.pdf";
+const META_NAME = "مشخصات.json";
+const DATE_FOLDER_RE = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
 function motorNumber(payload: Record<string, unknown>) {
   const raw = String(payload.tag ?? payload.pumpTag ?? "");
@@ -46427,14 +46669,12 @@ function reportPrefix(report: SavedReport) {
   return `گزارش ${report.title}`;
 }
 function cleanSegment(input: string) {
-  return input.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/[. ]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 140) || "گزارش";
+  return input.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/[. ]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 160) || "گزارش";
 }
 export function reportFolderBaseName(report: SavedReport) {
-  const parts = report.day.split("/");
-  const date = parts.length === 3 && parts.every((x) => /^\d+$/.test(x))
-    ? `${Number(parts[2])}-${parts[1].padStart(2, "0")}-${parts[0]}`
-    : report.day.replace(/[\\/:*?"<>|]/g, "-");
-  return cleanSegment(`${reportPrefix(report)} - ${date}`);
+  const date = jalaliDateFolder(report.day);
+  const number = String(Math.max(0, Math.trunc(report.id) || 0)).padStart(4, "0");
+  return cleanSegment(`${reportPrefix(report)} - ${date} - گزارش ${number}`);
 }
 
 async function ensureSafeDirectory(dir: string) {
@@ -46442,101 +46682,235 @@ async function ensureSafeDirectory(dir: string) {
   const st = await lstat(dir);
   if (!st.isDirectory() || st.isSymbolicLink()) throw new Error("پوشهٔ گزارش معتبر نیست");
 }
-async function atomicCreate(file: string, bytes: Uint8Array) {
+async function atomicWrite(file: string, bytes: Uint8Array) {
   const temp = `${file}.${randomUUID()}.tmp`;
   const handle = await open(temp, "wx", 0o600);
   try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
   try { await rename(temp, file); }
   catch (error) { await rm(temp, { force: true }); throw error; }
 }
-async function atomicReplace(file: string, bytes: Uint8Array) {
-  const temp = `${file}.${randomUUID()}.tmp`;
-  const handle = await open(temp, "wx", 0o600);
-  try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
-  try { await rename(temp, file); }
-  catch (error) { await rm(temp, { force: true }); throw error; }
+function sha256(bytes: Uint8Array) {
+  return createHash("sha256").update(bytes).digest("hex");
 }
-async function readFolderMetadata(folder: string): Promise<ReportFolderIndex | null> {
+
+type ReportMetadata = {
+  reportId: number;
+  folderName: string;
+  kind: string;
+  title: string;
+  day: string;
+  createdAt: string;
+  operators?: string;
+  relativePath?: string;
+  files?: {
+    html: { name: string; bytes: number; sha256: string };
+    pdf: { name: string; bytes: number; sha256: string; htmlSha256: string; generatedAt: string } | null;
+  };
+  pdfPending?: boolean;
+  pdfError?: string;
+  updatedAt?: string;
+};
+
+async function readFolderMetadata(folder: string): Promise<ReportMetadata | null> {
   try {
     const stat = await lstat(folder);
     if (!stat.isDirectory() || stat.isSymbolicLink()) return null;
-    const metadata = JSON.parse(await readFile(path.join(folder, "مشخصات.json"), "utf8")) as ReportFolderIndex;
+    const metadata = JSON.parse(await readFile(path.join(folder, META_NAME), "utf8")) as ReportMetadata;
     return Number.isSafeInteger(metadata.reportId) && typeof metadata.folderName === "string" && metadata.folderName === path.basename(folder) ? metadata : null;
   } catch { return null; }
 }
 
-async function writeReportFolder(report: SavedReport): Promise<ReportFolderIndex> {
-  await ensureSafeDirectory(REPORTS_DIR);
-  const base = reportFolderBaseName(report);
-  const existing = (await listReportFolderIndex()).find((entry) => entry.reportId === report.id);
-  // Prefer the report ID's already-indexed folder even if its title/date changed;
-  // this prevents stale duplicate folders for restored or edited report IDs.
-  let folderName = existing?.folderName ?? base;
-  for (let version = 2; ; version += 1) {
-    const folder = path.join(REPORTS_DIR, folderName);
-    try {
-      await mkdir(folder, { mode: 0o700 });
-      break;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      const metadata = await readFolderMetadata(folder);
-      if (metadata?.reportId === report.id) { folderName = metadata.folderName; break; }
-      folderName = cleanSegment(`${base} - نسخه ${version}`);
+async function scanRoot(root: string): Promise<FolderEntry[]> {
+  const out: FolderEntry[] = [];
+  let top: Dirent[] = [];
+  try { top = await readdir(root, { withFileTypes: true }); } catch { return out; }
+  const consider = async (folder: string) => {
+    const metadata = await readFolderMetadata(folder);
+    if (metadata) out.push({
+      reportId: metadata.reportId,
+      folderName: metadata.folderName,
+      relativePath: metadata.relativePath ?? path.relative(root, folder).replaceAll(path.sep, "/"),
+      folder,
+      root,
+    });
+  };
+  for (const entry of top) {
+    if (!entry.isDirectory()) continue;
+    const full = path.join(root, entry.name);
+    if (DATE_FOLDER_RE.test(entry.name)) {
+      // چیدمان جدید: زیرپوشهٔ تاریخ جلالی، و داخل آن پوشهٔ جدا برای هر گزارش.
+      const children = await readdir(full, { withFileTypes: true }).catch(() => []);
+      for (const child of children) if (child.isDirectory()) await consider(path.join(full, child.name));
+    } else {
+      // چیدمان قدیمی: پوشهٔ گزارش مستقیم زیر ریشه؛ اگر نبود، یک سطح پایین‌تر هم بررسی می‌شود.
+      const before = out.length;
+      await consider(full);
+      if (out.length === before) {
+        const children = await readdir(full, { withFileTypes: true }).catch(() => []);
+        for (const child of children) if (child.isDirectory()) await consider(path.join(full, child.name));
+      }
     }
   }
-  const folder = path.join(REPORTS_DIR, folderName);
+  return out;
+}
+
+async function scanReportFolders(): Promise<FolderEntry[]> {
+  const roots = [REPORTS_DIR, ...LEGACY_REPORTS_DIRS];
+  const all: FolderEntry[] = [];
+  for (const root of roots) all.push(...await scanRoot(root));
+  const unique = new Map<number, FolderEntry>();
+  for (const entry of all) if (!unique.has(entry.reportId)) unique.set(entry.reportId, entry);
+  return [...unique.values()];
+}
+
+export async function listReportFolderIndex(): Promise<ReportFolderIndex[]> {
+  await ensureSafeDirectory(REPORTS_DIR);
+  return (await scanReportFolders()).map(({ reportId, folderName, relativePath }) => ({ reportId, folderName, relativePath }));
+}
+
+// ساخت PDF پس‌زمینه و سریالی است تا فهرست گزارش‌ها و ساخت گزارش منتظر مرورگر نمانند؛
+// باز کردن PDF یا درخواست صریح، منتظر همان کار می‌ماند.
+const pdfTasks = new Map<number, Promise<void>>();
+let pdfChain: Promise<void> = Promise.resolve();
+function scheduleReportPdf(reportId: number, work: () => Promise<void>) {
+  const existing = pdfTasks.get(reportId);
+  if (existing) return existing;
+  const task = pdfChain.then(work, work).finally(() => { pdfTasks.delete(reportId); });
+  pdfChain = task.catch(() => undefined);
+  pdfTasks.set(reportId, task);
+  return task;
+}
+
+async function generatePdfIntoFolder(folder: string, htmlBytes: Uint8Array, htmlHash: string) {
+  const pdfPath = path.join(folder, PDF_NAME);
+  try {
+    const pdf = await renderHtmlToPdf(new TextDecoder().decode(htmlBytes));
+    await atomicWrite(pdfPath, pdf);
+    const metadata = await readFolderMetadata(folder);
+    if (metadata) {
+      metadata.files = {
+        html: { name: HTML_NAME, bytes: htmlBytes.byteLength, sha256: htmlHash },
+        pdf: { name: PDF_NAME, bytes: pdf.byteLength, sha256: sha256(pdf), htmlSha256: htmlHash, generatedAt: new Date().toISOString() },
+      };
+      metadata.pdfPending = false;
+      metadata.pdfError = "";
+      metadata.updatedAt = new Date().toISOString();
+      await atomicWrite(path.join(folder, META_NAME), new TextEncoder().encode(`${JSON.stringify(metadata, null, 2)}\n`));
+    }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "خطای نامشخص در ساخت PDF";
+    console.warn(`[reports] PDF folder generation failed for ${path.basename(folder)}: ${detail}`);
+    const metadata = await readFolderMetadata(folder).catch(() => null);
+    if (metadata) {
+      metadata.pdfPending = false;
+      metadata.pdfError = detail.slice(0, 500);
+      metadata.updatedAt = new Date().toISOString();
+      await atomicWrite(path.join(folder, META_NAME), new TextEncoder().encode(`${JSON.stringify(metadata, null, 2)}\n`)).catch(() => undefined);
+    }
+  }
+}
+
+async function writeReportFolder(report: SavedReport, opts?: { awaitPdf?: boolean }): Promise<ReportFolderIndex> {
+  await ensureSafeDirectory(REPORTS_DIR);
+  const base = reportFolderBaseName(report);
+  const dateFolder = jalaliDateFolder(report.day);
+  const existing = (await scanReportFolders()).find((entry) => entry.reportId === report.id);
+  // Prefer the report ID's already-indexed folder even if its title/date changed;
+  // this prevents stale duplicate folders for restored or edited report IDs.
+  let folder = existing?.folder ?? "";
+  let folderName = existing?.folderName ?? base;
+  let root = existing?.root ?? REPORTS_DIR;
+  if (!folder) {
+    for (let version = 2; ; version += 1) {
+      const candidate = path.join(REPORTS_DIR, dateFolder, folderName);
+      try {
+        await mkdir(candidate, { recursive: true, mode: 0o700 });
+        folder = candidate;
+        break;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        const metadata = await readFolderMetadata(candidate);
+        if (metadata?.reportId === report.id) { folder = candidate; break; }
+        folderName = cleanSegment(`${base} - نسخه ${version}`);
+      }
+    }
+  }
   const stat = await lstat(folder);
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("مسیر گزارش به پوشهٔ امن اشاره نمی‌کند");
+  const relativePath = path.relative(root, folder).replaceAll(path.sep, "/");
   const html = renderChannelReport({ id: report.id, kind: report.kind, title: report.title, day: report.day, operators: report.operators, createdAt: report.createdAt, payload: report.payload });
-  const files = await readdir(folder);
-  const htmlPath = path.join(folder, "گزارش.html");
-  if (files.includes("گزارش.html")) await atomicReplace(htmlPath, new TextEncoder().encode(html));
-  else await atomicCreate(htmlPath, new TextEncoder().encode(html));
-  const metadata = { reportId: report.id, folderName, kind: report.kind, title: report.title, day: report.day, createdAt: report.createdAt };
-  const metadataBytes = new TextEncoder().encode(`${JSON.stringify(metadata, null, 2)}\n`);
-  if (files.includes("مشخصات.json")) await atomicReplace(path.join(folder, "مشخصات.json"), metadataBytes);
-  else await atomicCreate(path.join(folder, "مشخصات.json"), metadataBytes);
-  return { reportId: report.id, folderName };
+  const htmlBytes = new TextEncoder().encode(html);
+  const htmlHash = sha256(htmlBytes);
+  await atomicWrite(path.join(folder, HTML_NAME), htmlBytes);
+
+  const previous = await readFolderMetadata(folder);
+  const previousPdf = previous?.files?.pdf ?? null;
+  let pdfFresh = false;
+  if (previousPdf && previousPdf.htmlSha256 === htmlHash) {
+    const pdfStat = await lstat(path.join(folder, PDF_NAME)).catch(() => null);
+    pdfFresh = Boolean(pdfStat?.isFile() && !pdfStat.isSymbolicLink());
+  }
+  const metadata: ReportMetadata = {
+    reportId: report.id,
+    folderName,
+    relativePath,
+    kind: report.kind,
+    title: report.title,
+    day: report.day,
+    operators: report.operators,
+    createdAt: report.createdAt,
+    files: { html: { name: HTML_NAME, bytes: htmlBytes.byteLength, sha256: htmlHash }, pdf: pdfFresh ? previousPdf : null },
+    pdfPending: !pdfFresh,
+    pdfError: pdfFresh ? "" : previous?.pdfError ?? "",
+    updatedAt: new Date().toISOString(),
+  };
+  await atomicWrite(path.join(folder, META_NAME), new TextEncoder().encode(`${JSON.stringify(metadata, null, 2)}\n`));
+  if (!pdfFresh) {
+    const task = scheduleReportPdf(report.id, () => generatePdfIntoFolder(folder, htmlBytes, htmlHash));
+    if (opts?.awaitPdf) await task;
+  }
+  return { reportId: report.id, folderName, relativePath };
 }
 
 const activeWrites = new Map<number, Promise<ReportFolderIndex>>();
-export function persistReportFolder(report: SavedReport): Promise<ReportFolderIndex> {
+export function persistReportFolder(report: SavedReport, opts?: { awaitPdf?: boolean }): Promise<ReportFolderIndex> {
   const inFlight = activeWrites.get(report.id);
   if (inFlight) return inFlight;
-  const work = writeReportFolder(report).finally(() => activeWrites.delete(report.id));
+  const work = writeReportFolder(report, opts).finally(() => activeWrites.delete(report.id));
   activeWrites.set(report.id, work);
   return work;
 }
 
-export async function persistReportFolderById(id: number) {
+export async function persistReportFolderById(id: number, opts?: { awaitPdf?: boolean }) {
   const report = (await db.select().from(reports).where(eq(reports.id, id)).limit(1))[0];
   if (!report) throw new Error("گزارش برای ذخیره در پوشه پیدا نشد");
-  return persistReportFolder(report);
+  return persistReportFolder(report, opts);
 }
 
-export async function listReportFolderIndex() {
-  await ensureSafeDirectory(REPORTS_DIR);
-  const entries = await readdir(REPORTS_DIR, { withFileTypes: true });
-  const result: ReportFolderIndex[] = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const metadata = await readFolderMetadata(path.join(REPORTS_DIR, entry.name));
-    if (metadata) result.push(metadata);
-  }
-  const unique = new Map<number, ReportFolderIndex>();
-  for (const entry of result) if (!unique.has(entry.reportId)) unique.set(entry.reportId, entry);
-  return [...unique.values()];
+async function folderEntryById(id: number) {
+  return (await scanReportFolders()).find((entry) => entry.reportId === id) ?? null;
 }
 
 export async function getReportFolderFile(id: number) {
-  const index = await listReportFolderIndex();
-  const match = index.find((entry) => entry.reportId === id);
+  const match = await folderEntryById(id);
   if (!match) return null;
-  const folder = path.join(REPORTS_DIR, match.folderName);
-  const file = path.join(folder, "گزارش.html");
+  const file = path.join(match.folder, HTML_NAME);
   const stat = await lstat(file);
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("فایل گزارش امن نیست");
-  return { folderName: match.folderName, file, bytes: await readFile(file) };
+  return { folderName: match.folderName, relativePath: match.relativePath, file, bytes: await readFile(file) };
+}
+
+/** PDF پوشهٔ گزارش را می‌سازد (یا تازه‌اش را برمی‌گرداند)؛ در نبود مرورگر، null برمی‌گرداند. */
+export async function getReportFolderPdf(id: number) {
+  await persistReportFolderById(id, { awaitPdf: true });
+  const pending = pdfTasks.get(id);
+  if (pending) await pending;
+  const match = await folderEntryById(id);
+  if (!match) return null;
+  const file = path.join(match.folder, PDF_NAME);
+  const stat = await lstat(file).catch(() => null);
+  if (!stat?.isFile() || stat.isSymbolicLink()) return null;
+  return { folderName: match.folderName, relativePath: match.relativePath, file, bytes: await readFile(file) };
 }
 
 ── FILE: src/lib/report-number.ts  (14 خط) ──

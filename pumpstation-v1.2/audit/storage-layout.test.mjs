@@ -51,15 +51,25 @@ assert.ok(backup.includes('ent.name === "مشخصات.json"'), "backup folder me
 assert.ok(backup.includes("folderInfoSaved"), "backup metadata sidecar is written with checksums");
 
 // --- installer + launchers: identical 'Reports' folder in the recorded config ---
-const installer = readRepo("install-windows.ps1");
-assert.ok(installer.includes("reportFilesDir = Join-Path $dataRoot 'Reports'"), "installer records reportFilesDir under the data root");
-assert.ok(installer.includes("$env:REPORTS_DIR"), "installer exports REPORTS_DIR");
-const launcher = readRepo("launch-pumpstation.ps1");
-assert.ok(launcher.includes("Join-Path $config.dataRoot 'Reports'"), "launcher falls back to the canonical Reports folder");
-const updaterRoot = readRepo("update-windows.ps1");
-const updaterEmbedded = read("scripts/update-windows.ps1");
-assert.equal(updaterEmbedded, updaterRoot, "embedded updater script must stay byte-identical to the root copy");
-assert.ok(updaterRoot.includes("Join-Path $Config.dataRoot 'Reports'"), "updater resolves the same Reports folder");
+// Repo-root installer scripts exist only in the full checkout, not in the
+// extracted app bundle used by the fresh-install self-test: skip there.
+let repoScripts = true;
+try { readRepo("install-windows.ps1"); } catch { repoScripts = false; }
+if (repoScripts) {
+  const installer = readRepo("install-windows.ps1");
+  assert.ok(installer.includes("reportFilesDir = Join-Path $dataRoot 'Reports'"), "installer records reportFilesDir under the data root");
+  assert.ok(installer.includes("$env:REPORTS_DIR"), "installer exports REPORTS_DIR");
+  const launcher = readRepo("launch-pumpstation.ps1");
+  assert.ok(launcher.includes("Join-Path $config.dataRoot 'Reports'"), "launcher falls back to the canonical Reports folder");
+  const updaterRoot = readRepo("update-windows.ps1");
+  const updaterEmbedded = read("scripts/update-windows.ps1");
+  assert.equal(updaterEmbedded, updaterRoot, "embedded updater script must stay byte-identical to the root copy");
+  assert.ok(updaterRoot.includes("Join-Path $Config.dataRoot 'Reports'"), "updater resolves the same Reports folder");
+} else {
+  const updaterEmbedded = read("scripts/update-windows.ps1");
+  assert.ok(updaterEmbedded.includes("Join-Path $Config.dataRoot 'Reports'"), "embedded updater resolves the same Reports folder");
+  console.log("SKIP | repo-root installer scripts absent in extracted bundle");
+}
 
 // --- admin visibility of the canonical folders ---
 const admin = read("src/components/AdminTab.tsx");
