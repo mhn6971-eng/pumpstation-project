@@ -9,20 +9,11 @@ import TwoFactorPanel from "./TwoFactorPanel";
 import MirrorPanel from "./MirrorPanel";
 import UpdatePanel from "./UpdatePanel";
 import BackupInspection from "./BackupInspection";
-import WinccFilePanel from "./WinccFilePanel";
 
 export default function AdminTab() {
   const { state, act, busy, toast, openModal, refresh, goTab } = useApp();
   const [backupFilesRevision, setBackupFilesRevision] = useState(0);
-  const [adminSection, setAdminSection] = useState<"main" | "wincc-file">("main");
-
   return (
-    <div>
-      <div className="row" style={{ marginBottom: 12 }}>
-        <button type="button" className={`btn tiny ${adminSection === "main" ? "primary" : ""}`} onClick={() => setAdminSection("main")}>مدیریت سیستم</button>
-        <button type="button" className={`btn tiny ${adminSection === "wincc-file" ? "primary" : ""}`} onClick={() => setAdminSection("wincc-file")}>فایل WinCC</button>
-      </div>
-      {adminSection === "wincc-file" ? <WinccFilePanel /> : (
     <div className="grid">
       <div className="kpi-grid">
         <div className="kpi">
@@ -55,12 +46,9 @@ export default function AdminTab() {
         <button type="button" className="btn primary" onClick={() => openModal("افزودن رکورد تجهیز", <EquipmentForm />)}><Icon name="plus" size={13} /> افزودن تجهیز</button>
       </Panel>
 
-      <Panel title="فایل WinCC" icon="upload" hint="ورود فایل اکسل هر پارامتر از همین رایانه؛ اتصال شبکه‌ای به WinCC انجام نمی‌شود">
-        <div className="note">برای هر پارامتر فرآیندی، جریان/دمای هر ۸ موتور و بقیهٔ پارامترها در سربرگ <strong>«فایل WinCC»</strong> همین بخش، فایل خروجی همان تگ را انتخاب کنید؛ مقادیر هر ساعت در تاریخ خودش ثبت می‌شود. گزارش‌های WinCC و بارگذاری گروهی یک فایل در سربرگ <strong>«گزارش WinCC»</strong> در نوار بالای صفحه قرار دارد.</div>
-        <div className="row">
-          <button type="button" className="btn primary" onClick={() => setAdminSection("wincc-file")}><Icon name="upload" size={14} /> باز کردن سربرگ فایل WinCC</button>
-          <button type="button" className="btn" onClick={() => goTab("wincc")}>سربرگ گزارش WinCC</button>
-        </div>
+      <Panel title="فایل WinCC" icon="upload" hint="افزودن فایل هر تگ به‌صورت جداگانه در سربرگ گزارش WinCC انجام می‌شود؛ اتصال شبکه‌ای به WinCC انجام نمی‌شود">
+        <div className="note">برای مقادیر فرایندی و جریان، دما و بقیهٔ پارامترهای هر ۸ موتور، در سربرگ <strong>«گزارش WinCC»</strong> بخش «افزودن از فایل برای هر تگ» قرار دارد: تگ را با کشویی انتخاب می‌کنید و فایل خروجی همان تگ را بارگذاری می‌کنید. فایل در برنامه ذخیره نمی‌شود؛ فقط هر ساعت یک عدد خوانده و در تاریخ خودش ثبت می‌شود.</div>
+        <button type="button" className="btn primary" onClick={() => goTab("wincc")}><Icon name="upload" size={14} /> باز کردن سربرگ گزارش WinCC</button>
       </Panel>
 
       <UpdatePanel />
@@ -240,8 +228,6 @@ export default function AdminTab() {
           </button>
         </div>
       </Panel>
-    </div>
-      )}
     </div>
   );
 }

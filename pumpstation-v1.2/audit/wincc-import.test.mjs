@@ -306,4 +306,52 @@ assert.equal(winccTargetToId(autoMapWinccTag("Total_Daily_Flow")), "total:TOTAL-
   assert.equal(p.hourlyRows[0].gregorianDay, "2026-11-28");
 }
 
+
+// Dense Gregorian trend file (minute samples) -> exactly one value per hour, forced tag only
+{
+  const rows = ['"Trend 1 Time","Trend 1 ValueY"'];
+  for (let h = 3; h <= 5; h += 1) {
+    for (let m = 0; m < 60; m += 1) {
+      rows.push(`"2026-12-29 ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00",${h * 10 + m}`);
+    }
+  }
+  const p = await parseWinccFileToPreview({
+    fileName: "dense-gregorian.csv",
+    buffer: Buffer.from(rows.join("\n"), "utf8"),
+    tzMode: "tehran",
+    samplingMode: "hourly",
+    forcedTargetId: "process:PIT-002",
+    onlyForcedTarget: true,
+  });
+  assert.equal(p.hourlyRows.length, 3); // 03:00, 04:00, 05:00 — one per hour
+  const byHour = [...p.hourlyRows].sort((a, b) => a.hour1to24 - b.hour1to24);
+  assert.deepEqual(byHour.map((r) => r.value), [30, 40, 50]); // exact :00 samples win
+  assert.ok(p.hourlyRows.every((r) => r.targetId === "process:PIT-002"));
+  assert.equal(p.hourlyRows[0].jalaliDay, "1405/10/08"); // 2026-12-29 Gregorian -> Jalali
+  assert.equal(p.minDay, "1405/10/08");
+}
+
+// Multi-series long file + forced target: only the chosen tag is kept; dd.MM.yyyy Gregorian; decimal comma
+{
+  const csv = [
+    '"VarName";"TimeString";"VarValue";"Validity"',
+    '"FIT_001";"29.12.2026 06:00:00";400;1',
+    '"PIT_002";"29.12.2026 06:00:00";20,5;1',
+    '"FIT_001";"29.12.2026 07:00:00";410;1',
+    '"PIT_002";"29.12.2026 07:00:00";21;1',
+  ].join("\r\n");
+  const p = await parseWinccFileToPreview({
+    fileName: "multi.csv",
+    buffer: Buffer.from(csv, "utf8"),
+    tzMode: "tehran",
+    samplingMode: "hourly",
+    forcedTargetId: "process:PIT-002",
+    onlyForcedTarget: true,
+  });
+  assert.equal(p.hourlyRows.length, 2);
+  assert.ok(p.hourlyRows.every((r) => r.targetId === "process:PIT-002"));
+  assert.deepEqual(p.hourlyRows.map((r) => r.value).sort((a, b) => a - b), [20.5, 21]);
+  assert.equal(p.hourlyRows[0].jalaliDay, "1405/10/08");
+}
+
 console.log("wincc-import.test.mjs: ALL PASS");

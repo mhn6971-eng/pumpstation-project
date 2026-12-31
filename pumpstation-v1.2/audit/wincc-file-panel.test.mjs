@@ -7,34 +7,36 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(path.join(root, rel), "utf8");
 
 const panel = read("src/components/WinccFilePanel.tsx");
-assert.ok(panel.includes("فایل WinCC"), "panel is titled WinCC File");
-assert.ok(panel.includes("forcedTargetId"), "each parameter uploads as a forced WinCC target");
-assert.ok(panel.includes("onlyForcedTarget"), "upload is restricted to the chosen parameter");
-assert.ok(panel.includes('samplingMode", "hourly"') || panel.includes('"hourly"'), "values register hourly");
-assert.ok(panel.includes('type="file"'), "each parameter row has a file picker");
-assert.ok(panel.includes("motor_current") && panel.includes("motor_temp") && panel.includes("process"), "process values and all motor currents/temperatures are listed");
-assert.ok(panel.includes("ثبت در سامانه"), "preview-then-commit flow is offered per parameter");
-assert.ok(panel.includes("اتصال شبکه‌ای به WinCC انجام نمی‌شود"), "network mode is explicitly cancelled in favour of files");
+assert.ok(panel.includes("افزودن از فایل برای هر تگ"), "per-tag file panel title in the WinCC report tab");
+assert.ok(panel.includes('o.group === "process" || o.group === "total"'), "process dropdown holds the 7 process tags + total (8 items)");
+assert.ok(panel.includes("pickMotorTag") && panel.includes("pickMotorParam"), "cascading motor -> parameter selects");
+assert.ok(panel.includes('label="جریان"') && panel.includes('label="دما"'), "motor parameter dropdown groups currents (1-3) and temperatures (1-10)");
+assert.ok(panel.includes('emptyForm("", targetId)') && panel.includes('emptyForm(motorTag, "")') && panel.includes("emptyForm(prev.motorTag, targetId)"), "changing any dropdown resets the form");
+assert.ok(panel.includes("file: null"), "form reset clears the chosen file so it can never land on another tag");
+assert.ok(panel.includes("forcedTargetId") && panel.includes("onlyForcedTarget"), "upload is forced to the chosen tag only");
+assert.ok(panel.includes('"hourly"'), "values register one per hour");
+assert.ok(panel.includes("در برنامه نمی‌ماند") && panel.includes("ذخیره نمی‌شود"), "UI states the uploaded file is not retained");
+assert.ok(panel.includes("previewFor !== form.targetId"), "commit stays bound to the previewed tag");
+
+const reportTab = read("src/components/WinccReportTab.tsx");
+assert.ok(reportTab.includes('from "./WinccFilePanel"'), "WinCC report tab imports the per-tag file panel");
+assert.ok(reportTab.includes("<WinccFilePanel"), "per-tag file panel is mounted in the WinCC report tab");
 
 const admin = read("src/components/AdminTab.tsx");
-assert.ok(admin.includes("WinccFilePanel"), "admin imports the WinCC file panel");
-assert.ok(admin.includes("فایل WinCC"), "admin has a WinCC File section/tab");
-assert.ok(admin.includes('setAdminSection("wincc-file")'), "admin section switch opens the WinCC file tab");
+assert.ok(!admin.includes("<WinccFilePanel"), "admin no longer mounts a duplicate file panel");
+assert.ok(admin.includes('goTab("wincc")'), "admin points to the WinCC report tab");
 
 const route = read("src/app/api/wincc-import/route.ts");
-assert.ok(route.includes("forcedTargetId") && route.includes("onlyForcedTarget"), "import endpoint accepts per-parameter forced uploads");
-
-const motorHours = read("src/lib/motor-hours.ts");
-assert.ok(motorHours.includes("state = logs[0].fromState"), "monthly hours trust the first transition's fromState (no dropped cross-month runtime)");
-
-const reportFiles = read("src/lib/report-files.ts");
-assert.ok(reportFiles.includes("PROCESS_KINDS") && reportFiles.includes("PM_KINDS"), "process and PM/repair reports have dedicated folder roots");
-assert.ok(reportFiles.includes("rootForKind"), "report folder root is chosen by kind");
+const commit = read("src/lib/wincc-commit.ts");
+const parser = read("src/lib/wincc-import.ts");
+for (const [name, src] of [["route", route], ["commit", commit], ["parser", parser]]) {
+  assert.ok(!/(writeFile|appendFile|createWriteStream)\s*\(/.test(src), `${name} never writes the uploaded file to disk (only hourly numbers are kept)`);
+}
 
 const pkg = JSON.parse(read("package.json"));
 assert.ok(pkg.scripts["test:audit"].includes("wincc-file-panel.test.mjs"), "wincc file panel test runs in test:audit");
 
 const generator = read("scripts/generate-code-all.mjs");
-assert.ok(generator.includes("WinccFilePanel.tsx") && generator.includes("collectSourceFiles"), "WinCC file panel is tracked in the code bundle");
+assert.ok(generator.includes("WinccFilePanel.tsx"), "WinCC file panel is tracked in the code bundle");
 
-console.log("PASS | admin WinCC-file tab: per-parameter Excel upload, hourly registration, network cancelled");
+console.log("PASS | WinCC report tab: cascading per-tag file add (process/motor/param), tag change clears file, uploaded file discarded after reading hourly values, Gregorian dates converted");

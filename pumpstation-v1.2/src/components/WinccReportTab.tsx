@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "./context";
 import { Icon, Panel } from "./ui";
 import WinccImportPanel, { type WinccPreviewData, type WinccTargetOption } from "./WinccImportPanel";
+import WinccFilePanel from "./WinccFilePanel";
 
 type WinccStaleStatus = {
   stale: boolean;
@@ -661,6 +662,8 @@ export default function WinccReportTab({ nodeRole }: { nodeRole: "primary" | "se
           </div>
         )}
       </Panel>
+
+      <WinccFilePanel initialTargetOptions={targetOptions} />
 
       <WinccImportPanel
         key={selectedOsPreview?.key ?? "manual"}
