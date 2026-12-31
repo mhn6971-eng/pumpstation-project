@@ -6,7 +6,7 @@ set "PUMPSTATION_ERROR_LOG=%TEMP%\Pumpstation-update-error.log"
 set "PUMPSTATION_STDERR_LOG=%TEMP%\Pumpstation-update-stderr.tmp"
 echo Previous uncollected PowerShell error output will be preserved in the same diagnostic log.
 if exist "%PUMPSTATION_STDERR_LOG%" del /q "%PUMPSTATION_STDERR_LOG%" >nul 2>&1
-echo Pumpstation In-Place Updater v1.4.58
+echo Pumpstation In-Place Updater (target version is read from pumpstation-v1.2\package.json - check README-UPDATE-FA.txt first line)
 echo Updates the existing installation while preserving your database, reports, PINs, settings, and backups.
 echo.
 if not exist "update-windows.ps1" (
