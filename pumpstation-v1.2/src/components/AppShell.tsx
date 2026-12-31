@@ -96,7 +96,8 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   const [mainLoginBusy, setMainLoginBusy] = useState(false);
   const syncBusyRef = useRef(false);
   const lastMirrorAtRef = useRef(0);
-  const peerUpdateAttemptedRef = useRef<Set<string>>(new Set());
+  // زمان تلاش بعدی آپدیت خودکار peer برای هر نسخه؛ شکست، نسخه را برای همیشه نمی‌سوزاند (برخلاف Set قبلی که فقط یک تلاش در هر بار باز شدن صفحه داشت).
+  const peerUpdateAttemptedRef = useRef<Map<string, number>>(new Map());
   const [secondSystem, setSecondSystem] = useState<DeviceStatus>({ status: "unknown", ageSeconds: null });
   const [connectionChecking, setConnectionChecking] = useState(false);
   const [unreadChat, setUnreadChat] = useState<{ count: number; latest: PeerChatNotice | null }>({ count: 0, latest: null });
@@ -420,9 +421,36 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (!alive) return;
         setSecondSystem(data);
         if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
-        if (data.updateAvailable && data.serverVersion && !peerUpdateAttemptedRef.current.has(data.serverVersion)) {
-          peerUpdateAttemptedRef.current.add(data.serverVersion);
-          void fetch("/api/sync/update/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}), cache: "no-store" }).catch(() => {});
+        if (data.updateAvailable && data.serverVersion && data.sessionReady) {
+          // دانلود بسته فقط با نشست امن برقرار ممکن است؛ بدون نشست اصلاً تلاش نمی‌کند.
+          // شکست موقت (شبکه/نشست/دانلود) با فاصلهٔ ۶۰ ثانیه دوباره امتحان می‌شود و
+          // مهلت deferred سرور (۳۰ دقیقه پس از تلاش ناموفق) هم رعایت می‌شود؛ خطا هم نمایش داده می‌شود.
+          const version = data.serverVersion;
+          const nextAllowedAt = peerUpdateAttemptedRef.current.get(version) ?? 0;
+          if (Date.now() >= nextAllowedAt) {
+            peerUpdateAttemptedRef.current.set(version, Date.now() + 60_000);
+            void (async () => {
+              try {
+                const res = await fetch("/api/sync/update/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}), cache: "no-store" });
+                const body = await res.json().catch(() => null) as { ok?: boolean; outcome?: string; retryAfterMs?: number; error?: string } | null;
+                if (!res.ok || !body?.ok) {
+                  peerUpdateAttemptedRef.current.set(version, Date.now() + 60_000);
+                  if (body?.error) toast(body.error, "error");
+                  return;
+                }
+                if (body.outcome === "deferred") {
+                  peerUpdateAttemptedRef.current.set(version, Date.now() + Math.max(60_000, body.retryAfterMs ?? 60_000));
+                } else if (body.outcome === "busy") {
+                  peerUpdateAttemptedRef.current.set(version, Date.now() + 30_000);
+                } else {
+                  peerUpdateAttemptedRef.current.set(version, Number.POSITIVE_INFINITY);
+                  if (body.outcome === "staged") toast("نسخهٔ جدید سیستم مقابل دریافت و آماده شد؛ برای اعمال آن برنامه یک بار بسته و باز می‌شود");
+                }
+              } catch {
+                peerUpdateAttemptedRef.current.set(version, Date.now() + 60_000);
+              }
+            })();
+          }
         }
       } catch {
         if (alive) setSecondSystem({ status: "unknown", ageSeconds: null });
@@ -435,7 +463,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     window.addEventListener("ps-sync-trigger", runSync);
     window.addEventListener("online", onOnline);
     return () => { alive = false; window.clearInterval(timer); window.removeEventListener("ps-sync-trigger", runSync); window.removeEventListener("online", onOnline); };
-  }, [syncOutboxNow]);
+  }, [syncOutboxNow, toast]);
 
   // آماده‌سازی Web Audio در اولین تعامل کاربر تا زنگ پیامک حتی هنگام بی‌توجهی اپراتور پخش شود
   useEffect(() => {

@@ -61,5 +61,12 @@ assert.match(health, /isNewerVersion\(serverVersion, APP_VERSION\)/, "updateAvai
 const shell = read("src/components/AppShell.tsx");
 assert.match(shell, /data\.updateAvailable/, "AppShell poll must react to updateAvailable");
 assert.match(shell, /\/api\/sync\/update\/apply/, "AppShell must call the peer-update apply endpoint");
+// Auto-update must retry instead of burning its single per-load attempt:
+// it only fires with a live secure session and reschedules after failures
+// (60s retry cadence, deferred backoff honoured) instead of a one-shot Set.
+assert.match(shell, /data\.updateAvailable && data\.serverVersion && data\.sessionReady/, "auto peer-update must wait for the secure peer session");
+assert.match(shell, /peerUpdateAttemptedRef\.current\.get\(version\)/, "auto peer-update must schedule the next attempt time");
+assert.match(shell, /retryAfterMs/, "auto peer-update must honour the server deferral backoff");
+assert.doesNotMatch(shell, /peerUpdateAttemptedRef\.current\.has\(/, "the one-shot attempted-set must be gone");
 
 console.log("PASS | peer program update: authenticated serving, pinned download, hash+structure verify, staged apply with backoff");

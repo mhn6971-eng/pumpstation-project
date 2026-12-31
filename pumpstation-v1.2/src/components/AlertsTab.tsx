@@ -316,6 +316,7 @@ export default function AlertsTab() {
             <>
               <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>نسخهٔ {peerStatus.serverVersion} روی سیستم مقابل آماده است</span>
               {state.me.role === "admin" && <button type="button" className="btn tiny green" disabled={applyingPeerUpdate} onClick={() => void applyPeerUpdateNow()}>{applyingPeerUpdate ? "در حال دریافت…" : "دریافت و بروزرسانی از سیستم مقابل"}</button>}
+              {peerStatus.sessionReady === false && <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>دریافت آپدیت (خودکار یا دستی) نیازمند اتصال امن است؛ ابتدا اتصال امن را با PIN تأیید کنید</span>}
             </>
           )}
         </div>
