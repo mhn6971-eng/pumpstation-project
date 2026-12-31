@@ -10,6 +10,46 @@ import { Icon, Panel } from "./ui";
 
 type HistoryPage = { rows: AlertView[]; nextBefore: number | null };
 
+type ReconcileCollection = { collection: string; localCount: number; peerCount: number; equal: boolean };
+type ReconcileResult = {
+  ok: boolean;
+  verdict?: string;
+  repaired?: boolean;
+  code?: string;
+  error?: string;
+  peerVersion?: string;
+  localVersion?: string;
+  received?: Record<string, number>;
+  sent?: Record<string, number>;
+  collections?: ReconcileCollection[];
+  verifyError?: string;
+};
+
+const RECONCILE_LABELS: Record<string, string> = {
+  shifts: "شیفت‌ها و اعضا",
+  settings: "تنظیمات مشترک",
+  equipment: "تجهیزات",
+  motors: "موتورها",
+  motorStateLogs: "سوابق روشن/خاموش موتور",
+  processReadings: "خوانده‌های فرایندی",
+  dailyTotals: "جمع‌های روزانه",
+  motorReadings: "خوانده‌های موتور",
+  operatorNotes: "یادداشت اپراتور",
+  alerts: "هشدارها",
+  motorServices: "سرویس موتور",
+  meggerTests: "تست‌های مگر",
+  oilChanges: "تعویض روغن‌ها",
+  equipmentReports: "گزارش‌های خرابی تجهیزات",
+  pmTemplates: "قالب‌های PM",
+  pmRecords: "سوابق PM",
+  problems: "مشکلات ثبت‌شده",
+  reports: "گزارش‌ها",
+};
+
+function sumCounts(counts?: Record<string, number>): number {
+  return counts ? Object.values(counts).reduce((acc, n) => acc + n, 0) : 0;
+}
+
 export default function AlertsTab() {
   const { state, act, busy, toast, openModal, refresh } = useApp();
   const [view, setView] = useState<"active" | "history">("active");
@@ -35,6 +75,9 @@ export default function AlertsTab() {
   const [discoveredPeers, setDiscoveredPeers] = useState<{ origin: string; ip: string; port: number; version: string; matchesVersion: boolean }[]>([]);
   const [quickIp, setQuickIp] = useState("");
   const [pairing, setPairing] = useState(false);
+  const [reconcileBusy, setReconcileBusy] = useState(false);
+  const [reconcileResult, setReconcileResult] = useState<ReconcileResult | null>(null);
+  const [reconcileError, setReconcileError] = useState("");
   useEffect(() => {
     const t = window.setTimeout(() => {
       setPeerAddresses({ system1Address: state.settings.system1Address, system2Address: state.settings.system2Address });
@@ -122,6 +165,36 @@ export default function AlertsTab() {
     } catch {
       toast("دریافت بروزرسانی از سیستم مقابل ناموفق بود", "error");
     } finally { setApplyingPeerUpdate(false); }
+  }
+  async function runFullReconcile() {
+    setReconcileBusy(true);
+    setReconcileResult(null);
+    setReconcileError("");
+    try {
+      const response = await fetch("/api/sync/reconcile", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(600_000) });
+      const data = await response.json().catch(() => null) as ReconcileResult | null;
+      if (!data) throw new Error("empty response");
+      setReconcileResult(data);
+      if (!response.ok || !data.ok) {
+        const message = data.error ?? "بررسی کامل و یکسان‌سازی ناموفق بود";
+        setReconcileError(message);
+        toast(message, "error");
+        return;
+      }
+      if (data.verdict === "in_sync") {
+        toast(data.repaired ? "یکسان‌سازی کامل انجام شد؛ همهٔ موارد دو سیستم یکسان‌اند" : "همهٔ موارد دو سیستم از قبل یکسان بودند");
+      } else if (data.verdict === "residual_diffs") {
+        toast("یکسان‌سازی انجام شد اما هنوز در بعضی مجموعه‌ها اختلاف باقی است؛ جدول نتیجه را ببینید و دوباره بررسی کنید", "error");
+      } else {
+        toast("داده‌های دو سیستم ردوبدل شد اما راستی‌آزمایی نهایی ناموفق بود؛ دوباره بررسی کامل را بزنید", "error");
+      }
+      await refresh();
+      void checkPeer();
+    } catch {
+      const message = "بررسی کامل و یکسان‌سازی تمام نشد؛ شبکه و باز بودن برنامهٔ سیستم مقابل را بررسی کنید و دوباره تلاش کنید";
+      setReconcileError(message);
+      toast(message, "error");
+    } finally { setReconcileBusy(false); }
   }
   async function savePeerAddresses() {
     const ok = await act("admin.settings", { settings: peerAddresses });
@@ -285,6 +358,58 @@ export default function AlertsTab() {
           <span className="small muted">ثبت‌های هر سیستم به‌صورت خودکار روی سیستم مقابل هم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
           {state.me.role === "admin" && <button type="button" className="btn primary" disabled={busy} onClick={() => void savePeerAddresses()}>ذخیرهٔ دستی IPها</button>}
         </div>
+        {state.me.role === "admin" ? (
+          <div className="note" style={{ marginTop: 10 }}>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <button type="button" className="btn primary" disabled={reconcileBusy} onClick={() => void runFullReconcile()}>
+                <Icon name="refresh" size={13} /> {reconcileBusy ? "در حال بررسی و یکسان‌سازی همهٔ موارد… (ممکن است چند دقیقه طول بکشد)" : "بررسی کامل و یکسان‌سازی همهٔ موارد"}
+              </button>
+              <span className="small muted">تعداد و هش رمزنگاری‌شدهٔ همهٔ ۱۸ مجموعهٔ دادهٔ دو سیستم (همهٔ تاریخچه) را مقایسه می‌کند؛ اگر اختلافی باشد، موارد گمشده را دوطرفه می‌فرستد و در پایان دوباره راستی‌آزمایی می‌کند. برای شروع، اتصال امن این سیستم باید برقرار باشد.</span>
+            </div>
+            {reconcileError && <div className="note warn-note" style={{ marginTop: 8 }}>{reconcileError}</div>}
+            {reconcileResult?.ok && reconcileResult.collections && (
+              <div style={{ marginTop: 10 }}>
+                <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  {reconcileResult.verdict === "in_sync" ? (
+                    <b style={{ color: "var(--green, #2e7d32)" }}>نتیجه: همهٔ موارد دو سیستم یکسان‌اند</b>
+                  ) : reconcileResult.verdict === "residual_diffs" ? (
+                    <b style={{ color: "var(--red)" }}>نتیجه: یکسان‌سازی انجام شد ولی هنوز اختلاف باقی است — دوباره بررسی کنید</b>
+                  ) : (
+                    <b style={{ color: "var(--amber)" }}>نتیجه: داده‌ها دوطرفه ردوبدل شد؛ راستی‌آزمایی نهایی ممکن نشد — دوباره بررسی کنید</b>
+                  )}
+                  <span className="chip muted">این سیستم: {reconcileResult.localVersion ?? "—"}</span>
+                  <span className="chip muted">سیستم مقابل: {reconcileResult.peerVersion ?? "—"}</span>
+                  {reconcileResult.repaired && (
+                    <>
+                      <span className="chip accent">دریافت از سیستم مقابل: {sumCounts(reconcileResult.received)} رکورد</span>
+                      <span className="chip accent">ارسال به سیستم مقابل: {sumCounts(reconcileResult.sent)} رکورد</span>
+                    </>
+                  )}
+                </div>
+                {reconcileResult.verifyError && <div className="note warn-note" style={{ marginTop: 8 }}>{reconcileResult.verifyError}</div>}
+                <div className="table-wrap" style={{ marginTop: 8, maxHeight: 240 }}>
+                  <table className="data">
+                    <thead>
+                      <tr><th>مجموعه</th><th>این سیستم</th><th>سیستم مقابل</th><th>وضعیت</th></tr>
+                    </thead>
+                    <tbody>
+                      {reconcileResult.collections.map((c) => (
+                        <tr key={c.collection}>
+                          <td>{RECONCILE_LABELS[c.collection] ?? c.collection}</td>
+                          <td>{c.localCount.toLocaleString("fa-IR")}</td>
+                          <td>{c.peerCount.toLocaleString("fa-IR")}</td>
+                          <td>{c.equal ? <span style={{ color: "var(--green, #2e7d32)" }}>یکسان</span> : <b style={{ color: "var(--red)" }}>متفاوت</b>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="tiny muted" style={{ marginTop: 10 }}>بررسی کامل و یکسان‌سازی همهٔ موارد با حساب مدیر انجام می‌شود؛ صف همگام‌سازی و اتصال امن در بالای برنامه مشخص است.</div>
+        )}
         {state.me.role === "admin" && (
           <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 10 }}>
             <input type="checkbox" checked={state.settings.peerAutoUpdate !== false} onChange={(e) => { const checked = e.target.checked; void act("admin.settings", { settings: { peerAutoUpdate: checked } }); }} />

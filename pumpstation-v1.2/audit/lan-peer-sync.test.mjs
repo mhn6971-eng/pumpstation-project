@@ -14,11 +14,14 @@ assert.equal(isPrivateIpv4("8.8.8.8"), false);
 assert.equal(normalizeFingerprint("aa:bb:cc:11"), "AABBCC11");
 
 // Verify mirror route explicitly keeps processIntervalsV2StartDay and pairing secrets untouched.
+// The safe-setting filter lives in mirror-payload.ts since the mirror-apply refactor (v1.4.74).
 const mirrorSource = readFileSync(new URL("../src/app/api/sync/mirror/route.ts", import.meta.url), "utf8");
-assert.match(mirrorSource, /isSafeMirrorSettingKey/);
-assert.doesNotMatch(mirrorSource, /"processIntervalsV2StartDay"/);
-assert.doesNotMatch(mirrorSource, /"system1Address"/);
-assert.doesNotMatch(mirrorSource, /"peerTlsFingerprint"/);
+const mirrorPayloadSource = readFileSync(new URL("../src/lib/mirror-payload.ts", import.meta.url), "utf8");
+assert.match(mirrorPayloadSource, /isSafeMirrorSettingKey/);
+for (const forbidden of [/"processIntervalsV2StartDay"/, /"system1Address"/, /"peerTlsFingerprint"/]) {
+  assert.doesNotMatch(mirrorSource, forbidden);
+  assert.doesNotMatch(mirrorPayloadSource, forbidden);
+}
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "pumpstation-lan-tls-"));
 let targetServer;
