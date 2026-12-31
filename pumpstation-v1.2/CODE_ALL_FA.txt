@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.73   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 72a4978
-تاریخ تولید: 2026-12-31   |   298 فایل   |   50,426 خط
+نسخهٔ برنامه: 1.4.74   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 264841c
+تاریخ تولید: 2026-12-31   |   305 فایل   |   51,173 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   436 خط
+     CHANGES-LOG-FA.txt                                   448 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -146,7 +146,7 @@
      src/components/ChartModal.tsx                        537 خط
      src/components/PrintBar.tsx                          77 خط
      src/components/PrintHeader.tsx                       43 خط
-     src/components/AlertsTab.tsx                         443 خط
+     src/components/AlertsTab.tsx                         568 خط
      src/components/ProblemsTab.tsx                       27 خط
      src/components/TrainingTab.tsx                       103 خط
      src/components/TechnicalGuides.tsx                   40 خط
@@ -276,9 +276,11 @@
      src/app/api/sync/bundle/route.ts                     53 خط
      src/app/api/sync/discover/route.ts                   26 خط
      src/app/api/sync/local-info/route.ts                 24 خط
-     src/app/api/sync/mirror/route.ts                     647 خط
+     src/app/api/sync/mirror/route.ts                     75 خط
      src/app/api/sync/pair/route.ts                       87 خط
      src/app/api/sync/pull/route.ts                       19 خط
+     src/app/api/sync/reconcile/apply/route.ts            58 خط
+     src/app/api/sync/reconcile/route.ts                  260 خط
      src/app/api/sync/update/apply/route.ts               64 خط
      src/app/api/sync/update/manifest/route.ts            28 خط
      src/app/api/sync/update/package/route.ts             32 خط
@@ -293,6 +295,9 @@
      src/lib/channel-pdf.ts                               146 خط
      src/lib/chat-sound.ts                                59 خط
      src/lib/megger-assessment.ts                         117 خط
+     src/lib/mirror-apply.ts                              481 خط
+     src/lib/mirror-collections.ts                        36 خط
+     src/lib/mirror-payload.ts                            153 خط
      src/lib/motor-diagnostics.ts                         120 خط
      src/lib/motor-hours.ts                               271 خط
      src/lib/peer-fetch.ts                                336 خط
@@ -304,6 +309,7 @@
      src/lib/report-files.ts                              302 خط
      src/lib/report-number.ts                             14 خط
      src/lib/report-queue.ts                              95 خط
+     src/lib/sync-manifest.ts                             97 خط
      src/lib/sync-pull-gate.ts                            39 خط
      src/lib/wincc-commit.ts                              313 خط
      src/lib/wincc-hourly.ts                              119 خط
@@ -314,13 +320,14 @@
      scripts/run-isolated-integration.mjs                 87 خط
      audit/bidirectional-sync.test.mjs                    56 خط
      audit/channel-pdf.test.mjs                           78 خط
-     audit/lan-peer-sync.test.mjs                         142 خط
+     audit/lan-peer-sync.test.mjs                         145 خط
      audit/mirror-and-peer.test.mjs                       18 خط
      audit/motor-diagnostics.test.mjs                     57 خط
      audit/motor-hours.test.mjs                           96 خط
      audit/peer-chat.test.mjs                             27 خط
      audit/peer-update.test.mjs                           66 خط
      audit/periodic-alerts.test.mjs                       47 خط
+     audit/sync-reconcile.test.mjs                        94 خط
      audit/tag-chart-and-chat-v1456.test.mjs              106 خط
      audit/wincc-file-panel.test.mjs                      43 خط
      audit/wincc-import.test.mjs                          358 خط
@@ -353,7 +360,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "doctor": "node scripts/doctor.mjs",
-    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs && node audit/storage-layout.test.mjs && node audit/wincc-file-panel.test.mjs",
+    "test:audit": "node audit/central-session.test.mjs && node audit/idempotency-lock.test.mjs && node audit/sync-pull-gate.test.mjs && node audit/sync-protocol.test.mjs && node audit/offline-outbox-crypto.test.mjs && node audit/peer-target.test.mjs && node audit/remote-browser-status.test.mjs && node audit/safe-test-runner.test.mjs && node audit/backup-file.test.mjs && node audit/backup-zip.test.mjs && node audit/restore-schedule-marker.test.mjs && node audit/jalali.test.mjs && node audit/updater.test.mjs && node audit/update-zip.test.mjs && node audit/manual-report.test.mjs && node audit/print-header.test.mjs && node audit/maintenance-guide.test.mjs && node audit/build-compat.test.mjs && node audit/update-launcher-compat.test.mjs && node audit/update-safety.test.mjs && node audit/windows-installer.test.mjs && node audit/repair-form.test.mjs && node audit/interval-capture.test.mjs && node audit/bale-response.test.mjs && node audit/channel-report.test.mjs && node audit/wincc-import.test.mjs && node audit/wincc-os-folder.test.mjs && node audit/peer-chat.test.mjs && node audit/motor-diagnostics.test.mjs && node audit/mirror-and-peer.test.mjs && node audit/tag-chart-and-chat-v1456.test.mjs && node audit/bidirectional-sync.test.mjs && node audit/peer-update.test.mjs && node audit/storage-layout.test.mjs && node audit/wincc-file-panel.test.mjs && node audit/sync-reconcile.test.mjs",
     "test:integration": "node audit/audit1.mjs && node audit/audit2.mjs && node audit/audit3.mjs && node audit/audit4.mjs && node audit/audit5.mjs && node audit/audit6.mjs && node audit/conc.mjs",
     "test:integration:isolated": "node scripts/run-isolated-integration.mjs",
     "test:update-model": "node audit/update-transaction-model.test.mjs && node audit/update-journal.test.mjs",
@@ -391,7 +398,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.73",
+  "version": "1.4.74",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -403,13 +410,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.73",
+  "version": "1.4.74",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.73",
+      "version": "1.4.74",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7574,7 +7581,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (436 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (448 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7589,6 +7596,18 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.74: بررسی کامل و یکسان‌سازی همهٔ موارد بین سیستم ۱ و ۲ (مانیفست + تعمیر دوطرفه + نتیجهٔ visible در پنل اتصال)
+------------------------------------------------------------------------------
+- درخواست کاربر: «نمیخوای در نسخه جدید تمام مواردو چک کنی که باهم همگام سازی میشن؟» سیستم ۲ روی ۱.۴.۶۷ مانده بود و پنل فقط «N ثبت محلی؛ منتظر همگام‌سازی» نشان می‌داد، بی‌آنکه روشن باشد کدام مرحله گیر کرده است. در ۱.۴.۷۳ هیچ چک برابریِ «همهٔ موارد» وجود نداشت: pull دوره‌ای فقط پنجرهٔ اخیر (۹۰ روز / سقف ۱۰۰۰ ردیف) را ردوبدل می‌کرد و اگر نشست امن یا نسخه جور نبود، صف بی‌صدا درجا می‌زد.
+- قابلیت جدید «بررسی کامل و یکسان‌سازی همهٔ موارد» در پنل «اتصال برنامهٔ سیستم ۱ و سیستم ۲» (فقط مدیر):
+  ۱) مانیفست هر سیستم ساخته می‌شود: برای هر ۱۸ مجموعه (شیفت‌ها، تنظیمات مشترک، تجهیزات، موتورها، سوابق روشن/خاموش، خوانده‌های فرایندی و موتور، جمع روزانه، یادداشت، هشدار، سرویس، مگر، روغن، گزارش تجهیزات، PM، مشکلات، گزارش‌ها) تعداد رکورد + هش SHA-256 روی «کلید طبیعی + هش محتوای» همهٔ رکوردها روی همهٔ تاریخچه — نه فقط پنجرهٔ ۹۰ روزه.
+  ۲) دو مانیفست ردیف‌به‌ردیف مقایسه می‌شود. اگر یکسان نباشند: payload کامل سیستم مقابل دریافت و روی این سیستم اعمال می‌شود، بعد payload کامل این سیستم به سیستم مقابل فرستاده و آنجا اعمال می‌شود (هر دو با همان مسیر upsert آینه و گیت انحصاری pull).
+  ۳) مانیفست سیستم مقابل دوباره خوانده و راستی‌آزمایی نهایی انجام می‌شود؛ نتیجه در پنل نمایش داده می‌شود: جدول هر ۱۸ مجموعه (تعداد این سیستم / سیستم مقابل / یکسان یا متفاوت)، تعداد رکورد دریافت‌شده و ارسال‌شده، و حکم نهایی («همهٔ موارد یکسان‌اند» یا اختلاف باقی‌مانده با جزئیات مجموعه‌ها).
+- خطاها دیگر بی‌صدا نیستند و هر کدام پیام و راه‌حل مشخص دارند: نشست امن آماده/منقضی نیست (needs_auth)، نسخهٔ سیستم مقابل متفاوت است (با ذکر هر دو نسخه)، گواهی امنیتی (اثر انگشت TLS) هم‌خوان نیست، سیستم مقابل در دسترس نیست/دیر پاسخ می‌دهد، اتصال امن باید با PIN مدیر باشد، و حساب مدیر لازم است. هیچ‌کدام ثبت‌ها را حذف نمی‌کنند؛ صف امن محلی همچنان نگه داشته می‌شود.
+- بازآرایی بدون تغییر رفتار: ساخت payload آینه به buildMirrorPayload(full) (`src/lib/mirror-payload.ts`، حالت full برای همهٔ تاریخچه) و اعمال آن به applyMirrorPayload (`src/lib/mirror-apply.ts`) منتقل شد تا pull دوره‌ای و یکسان‌سازی کامل دقیقاً یک مسیر داشته باشند. روت‌های جدید: GET/POST ‏`/api/sync/reconcile` و POST ‏`/api/sync/reconcile/apply`. مانیفست خالص در `src/lib/sync-manifest.ts` و فهرست مجموعه‌ها در `src/lib/mirror-collections.ts`؛ تست `audit/sync-reconcile.test.mjs` به زنجیرهٔ test:audit اضافه شد.
+- راستی‌آزمایی: typecheck پاس؛ تست‌های sync-reconcile/bidirectional-sync/lan-peer-sync/mirror-and-peer/sync-protocol/sync-pull-gate/central-session/peer-target/peer-update/offline-outbox-crypto پاس. شبیه‌سازی زندهٔ دوگره‌ای (دو سرور واقعی): قبل از اتصال امن، reconcile با 401 needs_auth صریح برمی‌گردد (بی‌صدا نمی‌ماند)؛ بعد از اتصال، رکورد متفاوتِ عمدی روی هر سیستم ساخته شد، مانیفست‌ها فقط در مجموعهٔ مربوط اختلاف نشان دادند؛ یک بار «بررسی کامل» از سیستم ۱ هر دو جهت را تعمیر کرد (دریافت ۱۵۹ / ارسال ۱۶۰ رکورد)، هر ۱۸ مجموعه دقیقاً یکسان شدند و رکورد هر دو طرف روی هر دو سیستم دیده شد؛ اجرای دوم از سیستم ۲ «یکسان، بدون نیاز به تعمیر» بود. نصب تازه روی زیپ هم پاس شد.
+- نصب: هر دو سیستم باید روی ۱.۴.۷۴ باشند (یکسان‌سازی کامل فقط بین دو نسخهٔ دقیقاً برابر انجام می‌شود). سیستم ۲ چون روی ۱.۴.۶۷ است (قبل از گیرندهٔ آپدیت خودکار ۱.۴.۶۹) این بار هم دستی آپدیت می‌شود؛ بعد از آن فقط سیستم ۱ دستی و سیستم ۲ خودکار peer می‌ماند. پس از آپدیت هر دو: روی هر دو سیستم اتصال امن با PIN مدیر، بعد دکمهٔ «بررسی کامل و یکسان‌سازی همهٔ موارد» در پنل اتصال. داده‌ها و صف امن حفظ می‌شوند و آپدیت با بک‌آپ راستی‌آزمایی‌شده انجام می‌شود.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۸ (2026-12-29) — نسخهٔ 1.4.73: اصلاح راه‌انداز آپدیت (حذف بنر گمراه‌کننده) و راهنمای نصب شفاف
 ------------------------------------------------------------------------------
@@ -28232,7 +28251,7 @@ export default function PrintHeader({ reportNumber, reportDate, recipient, subje
   );
 }
 
-── FILE: src/components/AlertsTab.tsx  (443 خط) ──
+── FILE: src/components/AlertsTab.tsx  (568 خط) ──
 
 "use client";
 
@@ -28245,6 +28264,46 @@ import PeerChatBox from "./PeerChatBox";
 import { Icon, Panel } from "./ui";
 
 type HistoryPage = { rows: AlertView[]; nextBefore: number | null };
+
+type ReconcileCollection = { collection: string; localCount: number; peerCount: number; equal: boolean };
+type ReconcileResult = {
+  ok: boolean;
+  verdict?: string;
+  repaired?: boolean;
+  code?: string;
+  error?: string;
+  peerVersion?: string;
+  localVersion?: string;
+  received?: Record<string, number>;
+  sent?: Record<string, number>;
+  collections?: ReconcileCollection[];
+  verifyError?: string;
+};
+
+const RECONCILE_LABELS: Record<string, string> = {
+  shifts: "شیفت‌ها و اعضا",
+  settings: "تنظیمات مشترک",
+  equipment: "تجهیزات",
+  motors: "موتورها",
+  motorStateLogs: "سوابق روشن/خاموش موتور",
+  processReadings: "خوانده‌های فرایندی",
+  dailyTotals: "جمع‌های روزانه",
+  motorReadings: "خوانده‌های موتور",
+  operatorNotes: "یادداشت اپراتور",
+  alerts: "هشدارها",
+  motorServices: "سرویس موتور",
+  meggerTests: "تست‌های مگر",
+  oilChanges: "تعویض روغن‌ها",
+  equipmentReports: "گزارش‌های خرابی تجهیزات",
+  pmTemplates: "قالب‌های PM",
+  pmRecords: "سوابق PM",
+  problems: "مشکلات ثبت‌شده",
+  reports: "گزارش‌ها",
+};
+
+function sumCounts(counts?: Record<string, number>): number {
+  return counts ? Object.values(counts).reduce((acc, n) => acc + n, 0) : 0;
+}
 
 export default function AlertsTab() {
   const { state, act, busy, toast, openModal, refresh } = useApp();
@@ -28271,6 +28330,9 @@ export default function AlertsTab() {
   const [discoveredPeers, setDiscoveredPeers] = useState<{ origin: string; ip: string; port: number; version: string; matchesVersion: boolean }[]>([]);
   const [quickIp, setQuickIp] = useState("");
   const [pairing, setPairing] = useState(false);
+  const [reconcileBusy, setReconcileBusy] = useState(false);
+  const [reconcileResult, setReconcileResult] = useState<ReconcileResult | null>(null);
+  const [reconcileError, setReconcileError] = useState("");
   useEffect(() => {
     const t = window.setTimeout(() => {
       setPeerAddresses({ system1Address: state.settings.system1Address, system2Address: state.settings.system2Address });
@@ -28358,6 +28420,36 @@ export default function AlertsTab() {
     } catch {
       toast("دریافت بروزرسانی از سیستم مقابل ناموفق بود", "error");
     } finally { setApplyingPeerUpdate(false); }
+  }
+  async function runFullReconcile() {
+    setReconcileBusy(true);
+    setReconcileResult(null);
+    setReconcileError("");
+    try {
+      const response = await fetch("/api/sync/reconcile", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(600_000) });
+      const data = await response.json().catch(() => null) as ReconcileResult | null;
+      if (!data) throw new Error("empty response");
+      setReconcileResult(data);
+      if (!response.ok || !data.ok) {
+        const message = data.error ?? "بررسی کامل و یکسان‌سازی ناموفق بود";
+        setReconcileError(message);
+        toast(message, "error");
+        return;
+      }
+      if (data.verdict === "in_sync") {
+        toast(data.repaired ? "یکسان‌سازی کامل انجام شد؛ همهٔ موارد دو سیستم یکسان‌اند" : "همهٔ موارد دو سیستم از قبل یکسان بودند");
+      } else if (data.verdict === "residual_diffs") {
+        toast("یکسان‌سازی انجام شد اما هنوز در بعضی مجموعه‌ها اختلاف باقی است؛ جدول نتیجه را ببینید و دوباره بررسی کنید", "error");
+      } else {
+        toast("داده‌های دو سیستم ردوبدل شد اما راستی‌آزمایی نهایی ناموفق بود؛ دوباره بررسی کامل را بزنید", "error");
+      }
+      await refresh();
+      void checkPeer();
+    } catch {
+      const message = "بررسی کامل و یکسان‌سازی تمام نشد؛ شبکه و باز بودن برنامهٔ سیستم مقابل را بررسی کنید و دوباره تلاش کنید";
+      setReconcileError(message);
+      toast(message, "error");
+    } finally { setReconcileBusy(false); }
   }
   async function savePeerAddresses() {
     const ok = await act("admin.settings", { settings: peerAddresses });
@@ -28521,6 +28613,58 @@ export default function AlertsTab() {
           <span className="small muted">ثبت‌های هر سیستم به‌صورت خودکار روی سیستم مقابل هم ذخیره می‌شوند و هنگام قطع شبکه در صف امن می‌مانند تا پس از اتصال خودکار همگام شوند.</span>
           {state.me.role === "admin" && <button type="button" className="btn primary" disabled={busy} onClick={() => void savePeerAddresses()}>ذخیرهٔ دستی IPها</button>}
         </div>
+        {state.me.role === "admin" ? (
+          <div className="note" style={{ marginTop: 10 }}>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <button type="button" className="btn primary" disabled={reconcileBusy} onClick={() => void runFullReconcile()}>
+                <Icon name="refresh" size={13} /> {reconcileBusy ? "در حال بررسی و یکسان‌سازی همهٔ موارد… (ممکن است چند دقیقه طول بکشد)" : "بررسی کامل و یکسان‌سازی همهٔ موارد"}
+              </button>
+              <span className="small muted">تعداد و هش رمزنگاری‌شدهٔ همهٔ ۱۸ مجموعهٔ دادهٔ دو سیستم (همهٔ تاریخچه) را مقایسه می‌کند؛ اگر اختلافی باشد، موارد گمشده را دوطرفه می‌فرستد و در پایان دوباره راستی‌آزمایی می‌کند. برای شروع، اتصال امن این سیستم باید برقرار باشد.</span>
+            </div>
+            {reconcileError && <div className="note warn-note" style={{ marginTop: 8 }}>{reconcileError}</div>}
+            {reconcileResult?.ok && reconcileResult.collections && (
+              <div style={{ marginTop: 10 }}>
+                <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  {reconcileResult.verdict === "in_sync" ? (
+                    <b style={{ color: "var(--green, #2e7d32)" }}>نتیجه: همهٔ موارد دو سیستم یکسان‌اند</b>
+                  ) : reconcileResult.verdict === "residual_diffs" ? (
+                    <b style={{ color: "var(--red)" }}>نتیجه: یکسان‌سازی انجام شد ولی هنوز اختلاف باقی است — دوباره بررسی کنید</b>
+                  ) : (
+                    <b style={{ color: "var(--amber)" }}>نتیجه: داده‌ها دوطرفه ردوبدل شد؛ راستی‌آزمایی نهایی ممکن نشد — دوباره بررسی کنید</b>
+                  )}
+                  <span className="chip muted">این سیستم: {reconcileResult.localVersion ?? "—"}</span>
+                  <span className="chip muted">سیستم مقابل: {reconcileResult.peerVersion ?? "—"}</span>
+                  {reconcileResult.repaired && (
+                    <>
+                      <span className="chip accent">دریافت از سیستم مقابل: {sumCounts(reconcileResult.received)} رکورد</span>
+                      <span className="chip accent">ارسال به سیستم مقابل: {sumCounts(reconcileResult.sent)} رکورد</span>
+                    </>
+                  )}
+                </div>
+                {reconcileResult.verifyError && <div className="note warn-note" style={{ marginTop: 8 }}>{reconcileResult.verifyError}</div>}
+                <div className="table-wrap" style={{ marginTop: 8, maxHeight: 240 }}>
+                  <table className="data">
+                    <thead>
+                      <tr><th>مجموعه</th><th>این سیستم</th><th>سیستم مقابل</th><th>وضعیت</th></tr>
+                    </thead>
+                    <tbody>
+                      {reconcileResult.collections.map((c) => (
+                        <tr key={c.collection}>
+                          <td>{RECONCILE_LABELS[c.collection] ?? c.collection}</td>
+                          <td>{c.localCount.toLocaleString("fa-IR")}</td>
+                          <td>{c.peerCount.toLocaleString("fa-IR")}</td>
+                          <td>{c.equal ? <span style={{ color: "var(--green, #2e7d32)" }}>یکسان</span> : <b style={{ color: "var(--red)" }}>متفاوت</b>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="tiny muted" style={{ marginTop: 10 }}>بررسی کامل و یکسان‌سازی همهٔ موارد با حساب مدیر انجام می‌شود؛ صف همگام‌سازی و اتصال امن در بالای برنامه مشخص است.</div>
+        )}
         {state.me.role === "admin" && (
           <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 10 }}>
             <input type="checkbox" checked={state.settings.peerAutoUpdate !== false} onChange={(e) => { const checked = e.target.checked; void act("admin.settings", { settings: { peerAutoUpdate: checked } }); }} />
@@ -41078,34 +41222,13 @@ export async function GET() {
   });
 }
 
-── FILE: src/app/api/sync/mirror/route.ts  (647 خط) ──
+── FILE: src/app/api/sync/mirror/route.ts  (75 خط) ──
 
-import { and, asc, desc, eq, gte } from "drizzle-orm";
-import { db } from "@/db";
-import {
-  alerts,
-  dailyTotals,
-  equipment,
-  equipmentReports,
-  meggerTests,
-  motorReadings,
-  motors,
-  motorServices,
-  oilChanges,
-  operatorNotes,
-  pmRecords,
-  pmTemplates,
-  problems,
-  processReadings,
-  reports,
-  settings,
-  shifts,
-  motorStateLogs,
-} from "@/db/schema";
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
-import { addDaysToDay, operationalDay } from "@/lib/jalali";
+import { applyMirrorPayload } from "@/lib/mirror-apply";
+import { buildMirrorPayload, type MirrorPayload } from "@/lib/mirror-payload";
 import { peerFetch } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { withSyncPullGate } from "@/lib/sync-pull-gate";
@@ -41113,120 +41236,17 @@ import { APP_VERSION } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
 
-const SAFE_SETTING_KEYS = new Set([
-  "serviceInterval",
-  "meggerIntervalMonths",
-  "vibWarn",
-  "vibCrit",
-  "windingWarn",
-  "windingCrit",
-  "bearingWarn",
-  "bearingCrit",
-  "currentWarn",
-  "currentCrit",
-  "shiftOverride",
-  "processSetpoints",
-  "pmSchedules",
-]);
-
-function isSafeMirrorSettingKey(key: string): boolean {
-  return SAFE_SETTING_KEYS.has(key) || key.startsWith("shiftMembers:") || key.startsWith("shiftPerson:");
-}
-
-type MirrorPayload = {
-  version: string;
-  sinceDay: string;
-  shifts: { key: string; label: string; role: string; members: string[] }[];
-  settings: { key: string; value: unknown }[];
-  equipment: (typeof equipment.$inferSelect)[];
-  motors: (typeof motors.$inferSelect)[];
-  motorStateLogs: (typeof motorStateLogs.$inferSelect)[];
-  processReadings: (typeof processReadings.$inferSelect)[];
-  dailyTotals: (typeof dailyTotals.$inferSelect)[];
-  motorReadings: (typeof motorReadings.$inferSelect)[];
-  operatorNotes: (typeof operatorNotes.$inferSelect)[];
-  alerts: (typeof alerts.$inferSelect)[];
-  motorServices: (typeof motorServices.$inferSelect)[];
-  meggerTests: (typeof meggerTests.$inferSelect)[];
-  oilChanges: (typeof oilChanges.$inferSelect)[];
-  equipmentReports: (typeof equipmentReports.$inferSelect)[];
-  pmTemplates: (typeof pmTemplates.$inferSelect)[];
-  pmRecords: (typeof pmRecords.$inferSelect)[];
-  problems: (typeof problems.$inferSelect)[];
-  reports: (typeof reports.$inferSelect)[];
-};
-
-export async function GET() {
+/**
+ * GET: payload آینهٔ این سیستم برای سیستم مقابل.
+ * پیش‌فرض: پنجرهٔ اخیر (pull دوره‌ای). با ?full=1: همهٔ تاریخچه —
+ * فقط «بررسی کامل و یکسان‌سازی» دستی از این حالت استفاده می‌کند.
+ */
+export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401 });
 
-  await ensureSeed();
-  const op = operationalDay();
-  const sinceDay = addDaysToDay(op.day, -90);
-
-  const [
-    shiftRows,
-    settingRows,
-    equipmentRows,
-    motorRows,
-    processRows,
-    dailyTotalRows,
-    motorReadingRows,
-    noteRows,
-    alertRows,
-    serviceRows,
-    meggerRows,
-    oilRows,
-    eqReportRows,
-    pmTemplateRows,
-    pmRecordRows,
-    problemRows,
-    reportRows,
-    motorStateLogRows,
-  ] = await Promise.all([
-    db.select({ key: shifts.key, label: shifts.label, role: shifts.role, members: shifts.members }).from(shifts),
-    db.select().from(settings),
-    db.select().from(equipment),
-    db.select().from(motors),
-    db.select().from(processReadings).where(gte(processReadings.day, sinceDay)),
-    db.select().from(dailyTotals).where(gte(dailyTotals.day, sinceDay)),
-    db.select().from(motorReadings).where(gte(motorReadings.day, sinceDay)),
-    db.select().from(operatorNotes).where(gte(operatorNotes.day, sinceDay)),
-    db.select().from(alerts).orderBy(desc(alerts.id)).limit(1000),
-    db.select().from(motorServices).orderBy(desc(motorServices.id)).limit(1000),
-    db.select().from(meggerTests).orderBy(desc(meggerTests.id)).limit(1000),
-    db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(1000),
-    db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(1000),
-    db.select().from(pmTemplates),
-    db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(1000),
-    db.select().from(problems).orderBy(desc(problems.id)).limit(1000),
-    db.select().from(reports).orderBy(desc(reports.id)).limit(500),
-    db.select().from(motorStateLogs).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
-  ]);
-
-  const payload: MirrorPayload = {
-    version: APP_VERSION,
-    sinceDay,
-    shifts: shiftRows,
-    settings: settingRows.filter((row) => isSafeMirrorSettingKey(row.key)),
-    equipment: equipmentRows,
-    motors: motorRows,
-    motorStateLogs: motorStateLogRows,
-    processReadings: processRows,
-    dailyTotals: dailyTotalRows,
-    motorReadings: motorReadingRows,
-    operatorNotes: noteRows,
-    alerts: alertRows,
-    motorServices: serviceRows,
-    meggerTests: meggerRows,
-    oilChanges: oilRows,
-    equipmentReports: eqReportRows,
-    pmTemplates: pmTemplateRows,
-    pmRecords: pmRecordRows,
-    problems: problemRows,
-    reports: reportRows,
-  };
-
+  const full = new URL(request.url).searchParams.get("full") === "1";
+  const payload = await buildMirrorPayload(full);
   return Response.json({ ok: true, mirror: payload });
 }
 
@@ -41273,457 +41293,9 @@ export async function POST() {
     if (!body?.ok || !body.mirror || body.mirror.version !== APP_VERSION) {
       return Response.json({ ok: false, error: "نسخه یا ساختار دادهٔ سیستم مقابل هم‌خوان نیست" }, { status: 409 });
     }
-    const mirror = body.mirror;
 
-    await db.transaction(async (tx) => {
-      for (const s of mirror.shifts) {
-        await tx
-          .update(shifts)
-          .set({ label: s.label, members: s.members })
-          .where(eq(shifts.key, s.key));
-      }
-
-      for (const st of mirror.settings) {
-        if (!isSafeMirrorSettingKey(st.key)) continue;
-        await tx
-          .insert(settings)
-          .values({ key: st.key, value: st.value as never })
-          .onConflictDoUpdate({ target: settings.key, set: { value: st.value as never } });
-      }
-
-      for (const eqRow of mirror.equipment) {
-        await tx
-          .insert(equipment)
-          .values({
-            tag: eqRow.tag,
-            name: eqRow.name,
-            category: eqRow.category,
-            spec: eqRow.spec,
-            plate: eqRow.plate,
-            partNumbers: eqRow.partNumbers,
-            location: eqRow.location,
-            status: eqRow.status,
-            isAux: eqRow.isAux,
-            isMotor: eqRow.isMotor,
-            safetyCritical: eqRow.safetyCritical,
-            description: eqRow.description,
-            descriptionAt: eqRow.descriptionAt,
-            descriptionBy: eqRow.descriptionBy,
-            deletedAt: eqRow.deletedAt,
-            updatedAt: eqRow.updatedAt,
-          })
-          .onConflictDoUpdate({
-            target: equipment.tag,
-            set: {
-              name: eqRow.name,
-              category: eqRow.category,
-              spec: eqRow.spec,
-              plate: eqRow.plate,
-              partNumbers: eqRow.partNumbers,
-              location: eqRow.location,
-              status: eqRow.status,
-              isAux: eqRow.isAux,
-              isMotor: eqRow.isMotor,
-              safetyCritical: eqRow.safetyCritical,
-              description: eqRow.description,
-              descriptionAt: eqRow.descriptionAt,
-              descriptionBy: eqRow.descriptionBy,
-              deletedAt: eqRow.deletedAt,
-              updatedAt: eqRow.updatedAt,
-            },
-          });
-      }
-
-      for (const m of mirror.motors) {
-        await tx
-          .insert(motors)
-          .values({
-            tag: m.tag,
-            pumpTag: m.pumpTag,
-            state: m.state,
-            totalHours: m.totalHours,
-            lastServiceHours: m.lastServiceHours,
-            stateChangedAt: m.stateChangedAt,
-            hoursBase: m.hoursBase ?? m.totalHours,
-            baseAt: m.baseAt || m.stateChangedAt,
-            baseState: m.baseState || m.state,
-          })
-          .onConflictDoUpdate({
-            target: motors.tag,
-            set: {
-              pumpTag: m.pumpTag,
-              state: m.state,
-              totalHours: m.totalHours,
-              lastServiceHours: m.lastServiceHours,
-              stateChangedAt: m.stateChangedAt,
-              hoursBase: m.hoursBase ?? m.totalHours,
-              baseAt: m.baseAt || m.stateChangedAt,
-              baseState: m.baseState || m.state,
-            },
-          });
-      }
-
-      const existingLogKeys = new Set(
-        (await tx.select({ tag: motorStateLogs.tag, at: motorStateLogs.at, fromState: motorStateLogs.fromState, toState: motorStateLogs.toState }).from(motorStateLogs))
-          .map((r) => `${r.tag}|${r.at}|${r.fromState}|${r.toState}`),
-      );
-      const missingStateLogs = (mirror.motorStateLogs ?? []).filter((r) => !existingLogKeys.has(`${r.tag}|${r.at}|${r.fromState}|${r.toState}`));
-      for (let i = 0; i < missingStateLogs.length; i += 200) {
-        const chunk = missingStateLogs.slice(i, i + 200).map((r) => ({ tag: r.tag, fromState: r.fromState, toState: r.toState, at: r.at, shiftKey: r.shiftKey }));
-        if (chunk.length) await tx.insert(motorStateLogs).values(chunk);
-      }
-
-      for (const row of mirror.processReadings) {
-        await tx
-          .insert(processReadings)
-          .values({
-            day: row.day,
-            intervalIndex: row.intervalIndex,
-            tag: row.tag,
-            value: row.value,
-            shiftKey: row.shiftKey,
-            recordedAt: row.recordedAt,
-            updatedAt: row.updatedAt,
-          })
-          .onConflictDoUpdate({
-            target: [processReadings.day, processReadings.intervalIndex, processReadings.tag],
-            set: {
-              value: row.value,
-              shiftKey: row.shiftKey,
-              recordedAt: row.recordedAt,
-              updatedAt: row.updatedAt,
-            },
-          });
-      }
-
-      for (const row of mirror.dailyTotals) {
-        await tx
-          .insert(dailyTotals)
-          .values({
-            day: row.day,
-            value: row.value,
-            shiftKey: row.shiftKey,
-            recordedAt: row.recordedAt,
-            updatedAt: row.updatedAt,
-          })
-          .onConflictDoUpdate({
-            target: dailyTotals.day,
-            set: {
-              value: row.value,
-              shiftKey: row.shiftKey,
-              recordedAt: row.recordedAt,
-              updatedAt: row.updatedAt,
-            },
-          });
-      }
-
-      for (const row of mirror.motorReadings) {
-        await tx
-          .insert(motorReadings)
-          .values({
-            tag: row.tag,
-            day: row.day,
-            intervalIndex: row.intervalIndex,
-            param: row.param,
-            value: row.value,
-            shiftKey: row.shiftKey,
-            recordedAt: row.recordedAt,
-            updatedAt: row.updatedAt,
-          })
-          .onConflictDoUpdate({
-            target: [motorReadings.tag, motorReadings.day, motorReadings.intervalIndex, motorReadings.param],
-            set: {
-              value: row.value,
-              shiftKey: row.shiftKey,
-              recordedAt: row.recordedAt,
-              updatedAt: row.updatedAt,
-            },
-          });
-      }
-
-      for (const note of mirror.operatorNotes) {
-        const existing = await tx.select({ id: operatorNotes.id }).from(operatorNotes).where(eq(operatorNotes.day, note.day)).limit(1);
-        if (existing[0]) {
-          await tx
-            .update(operatorNotes)
-            .set({ text: note.text, shiftKey: note.shiftKey, updatedAt: note.updatedAt })
-            .where(eq(operatorNotes.id, existing[0].id));
-        } else {
-          await tx.insert(operatorNotes).values({
-            day: note.day,
-            shiftKey: note.shiftKey,
-            text: note.text,
-            updatedAt: note.updatedAt,
-          });
-        }
-      }
-
-      for (const a of [...mirror.alerts].reverse()) {
-        const exact = await tx
-          .select({ id: alerts.id })
-          .from(alerts)
-          .where(and(eq(alerts.tag, a.tag), eq(alerts.param, a.param), eq(alerts.day, a.day), eq(alerts.at, a.at)))
-          .limit(1);
-        if (exact[0]) {
-          await tx
-            .update(alerts)
-            .set({
-              value: a.value,
-              severity: a.severity,
-              message: a.message,
-              seenAt: a.seenAt,
-              actedAt: a.actedAt,
-              seenShift: a.seenShift,
-              actedShift: a.actedShift,
-              resolvedAt: a.resolvedAt,
-            })
-            .where(eq(alerts.id, exact[0].id));
-          continue;
-        }
-        // Respect partial unique index alerts_open_cell_uq when an open alert already exists for (tag, param, day)
-        const openLocal = await tx
-          .select({ id: alerts.id })
-          .from(alerts)
-          .where(and(eq(alerts.tag, a.tag), eq(alerts.param, a.param), eq(alerts.day, a.day), eq(alerts.actedAt, ""), eq(alerts.resolvedAt, "")))
-          .limit(1);
-        if (openLocal[0]) {
-          await tx
-            .update(alerts)
-            .set({
-              at: a.at,
-              value: a.value,
-              severity: a.severity,
-              message: a.message,
-              seenAt: a.seenAt,
-              actedAt: a.actedAt,
-              seenShift: a.seenShift,
-              actedShift: a.actedShift,
-              resolvedAt: a.resolvedAt,
-            })
-            .where(eq(alerts.id, openLocal[0].id));
-          continue;
-        }
-        await tx.insert(alerts).values({
-          at: a.at,
-          day: a.day,
-          tag: a.tag,
-          param: a.param,
-          label: a.label,
-          value: a.value,
-          severity: a.severity,
-          message: a.message,
-          shiftKey: a.shiftKey,
-          seenAt: a.seenAt,
-          actedAt: a.actedAt,
-          seenShift: a.seenShift,
-          actedShift: a.actedShift,
-          resolvedAt: a.resolvedAt,
-        });
-      }
-
-      for (const s of [...mirror.motorServices].reverse()) {
-        const exists = await tx
-          .select({ id: motorServices.id })
-          .from(motorServices)
-          .where(and(eq(motorServices.tag, s.tag), eq(motorServices.day, s.day), eq(motorServices.hours, s.hours), eq(motorServices.shiftKey, s.shiftKey)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(motorServices).values({
-            tag: s.tag,
-            day: s.day,
-            hours: s.hours,
-            workers: s.workers,
-            note: s.note,
-            brush: s.brush,
-            at: s.at,
-            shiftKey: s.shiftKey,
-            shiftLabel: s.shiftLabel,
-            serviceKind: s.serviceKind,
-            reportId: s.reportId,
-          });
-        }
-      }
-
-      for (const m of [...mirror.meggerTests].reverse()) {
-        const exists = await tx
-          .select({ id: meggerTests.id })
-          .from(meggerTests)
-          .where(and(eq(meggerTests.tag, m.tag), eq(meggerTests.day, m.day), eq(meggerTests.shiftKey, m.shiftKey), eq(meggerTests.testVoltage, m.testVoltage)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(meggerTests).values({
-            tag: m.tag,
-            day: m.day,
-            statorU: m.statorU,
-            statorV: m.statorV,
-            statorW: m.statorW,
-            rotorU: m.rotorU,
-            rotorV: m.rotorV,
-            rotorW: m.rotorW,
-            windingTemp: m.windingTemp,
-            pi: m.pi,
-            testVoltage: m.testVoltage,
-            testVoltageRotor: m.testVoltageRotor,
-            piStatorU: m.piStatorU,
-            piStatorV: m.piStatorV,
-            piStatorW: m.piStatorW,
-            piRotor: m.piRotor,
-            statorU30: m.statorU30 ?? null,
-            statorV30: m.statorV30 ?? null,
-            statorW30: m.statorW30 ?? null,
-            rotorU30: m.rotorU30 ?? null,
-            rotorV30: m.rotorV30 ?? null,
-            rotorW30: m.rotorW30 ?? null,
-            statorU30Unit: m.statorU30Unit ?? "MΩ",
-            statorU60Unit: m.statorU60Unit ?? m.unit ?? "MΩ",
-            statorV30Unit: m.statorV30Unit ?? "MΩ",
-            statorV60Unit: m.statorV60Unit ?? m.unit ?? "MΩ",
-            statorW30Unit: m.statorW30Unit ?? "MΩ",
-            statorW60Unit: m.statorW60Unit ?? m.unit ?? "MΩ",
-            rotorU30Unit: m.rotorU30Unit ?? "MΩ",
-            rotorU60Unit: m.rotorU60Unit ?? m.unit ?? "MΩ",
-            rotorV30Unit: m.rotorV30Unit ?? "MΩ",
-            rotorV60Unit: m.rotorV60Unit ?? m.unit ?? "MΩ",
-            rotorW30Unit: m.rotorW30Unit ?? "MΩ",
-            rotorW60Unit: m.rotorW60Unit ?? m.unit ?? "MΩ",
-            statorUDar: m.statorUDar ?? null,
-            statorVDar: m.statorVDar ?? null,
-            statorWDar: m.statorWDar ?? null,
-            rotorUDar: m.rotorUDar ?? null,
-            rotorVDar: m.rotorVDar ?? null,
-            rotorWDar: m.rotorWDar ?? null,
-            statorUCapNf: m.statorUCapNf ?? null,
-            statorVCapNf: m.statorVCapNf ?? null,
-            statorWCapNf: m.statorWCapNf ?? null,
-            rotorUCapNf: m.rotorUCapNf ?? null,
-            rotorVCapNf: m.rotorVCapNf ?? null,
-            rotorWCapNf: m.rotorWCapNf ?? null,
-            humidity: m.humidity ?? null,
-            statorU10: m.statorU10 ?? null,
-            statorV10: m.statorV10 ?? null,
-            statorW10: m.statorW10 ?? null,
-            rotorU10: m.rotorU10 ?? null,
-            rotorV10: m.rotorV10 ?? null,
-            rotorW10: m.rotorW10 ?? null,
-            statorU10Unit: m.statorU10Unit ?? "MΩ",
-            statorV10Unit: m.statorV10Unit ?? "MΩ",
-            statorW10Unit: m.statorW10Unit ?? "MΩ",
-            rotorU10Unit: m.rotorU10Unit ?? "MΩ",
-            rotorV10Unit: m.rotorV10Unit ?? "MΩ",
-            rotorW10Unit: m.rotorW10Unit ?? "MΩ",
-            piRotorV: m.piRotorV ?? null,
-            piRotorW: m.piRotorW ?? null,
-            unit: m.unit,
-            workers: m.workers,
-            note: m.note,
-            at: m.at,
-            shiftKey: m.shiftKey,
-          });
-        }
-      }
-
-      for (const o of [...mirror.oilChanges].reverse()) {
-        const exists = await tx
-          .select({ id: oilChanges.id })
-          .from(oilChanges)
-          .where(and(eq(oilChanges.tag, o.tag), eq(oilChanges.day, o.day), eq(oilChanges.hours, o.hours), eq(oilChanges.shiftKey, o.shiftKey)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(oilChanges).values({
-            tag: o.tag,
-            day: o.day,
-            hours: o.hours,
-            note: o.note,
-            at: o.at,
-            shiftKey: o.shiftKey,
-          });
-        }
-      }
-
-      for (const er of [...mirror.equipmentReports].reverse()) {
-        const exists = await tx
-          .select({ id: equipmentReports.id })
-          .from(equipmentReports)
-          .where(and(eq(equipmentReports.tag, er.tag), eq(equipmentReports.kind, er.kind), eq(equipmentReports.reason, er.reason), eq(equipmentReports.shiftKey, er.shiftKey)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(equipmentReports).values({
-            tag: er.tag,
-            kind: er.kind,
-            reason: er.reason,
-            operator: er.operator,
-            shiftKey: er.shiftKey,
-            at: er.at,
-          });
-        }
-      }
-
-      for (const pt of mirror.pmTemplates) {
-        const exists = await tx
-          .select({ id: pmTemplates.id })
-          .from(pmTemplates)
-          .where(and(eq(pmTemplates.category, pt.category), eq(pmTemplates.name, pt.name)))
-          .limit(1);
-        if (exists[0]) {
-          await tx.update(pmTemplates).set({ items: pt.items, updatedAt: pt.updatedAt }).where(eq(pmTemplates.id, exists[0].id));
-        } else {
-          await tx.insert(pmTemplates).values({ category: pt.category, name: pt.name, items: pt.items, updatedAt: pt.updatedAt });
-        }
-      }
-
-      for (const pr of [...mirror.pmRecords].reverse()) {
-        const exists = await tx
-          .select({ id: pmRecords.id })
-          .from(pmRecords)
-          .where(and(eq(pmRecords.tag, pr.tag), eq(pmRecords.day, pr.day), eq(pmRecords.templateName, pr.templateName), eq(pmRecords.stage, pr.stage), eq(pmRecords.shiftKey, pr.shiftKey)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(pmRecords).values({
-            tag: pr.tag,
-            templateName: pr.templateName,
-            stage: pr.stage,
-            results: pr.results,
-            workers: pr.workers,
-            note: pr.note,
-            day: pr.day,
-            at: pr.at,
-            shiftKey: pr.shiftKey,
-          });
-        }
-      }
-
-      for (const p of [...mirror.problems].reverse()) {
-        const exists = await tx
-          .select({ id: problems.id })
-          .from(problems)
-          .where(and(eq(problems.shiftKey, p.shiftKey), eq(problems.text, p.text)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(problems).values({ at: p.at, shiftKey: p.shiftKey, text: p.text, internal: p.internal });
-        }
-      }
-
-      for (const rep of [...mirror.reports].reverse()) {
-        const exists = await tx
-          .select({ id: reports.id })
-          .from(reports)
-          .where(and(eq(reports.kind, rep.kind), eq(reports.day, rep.day), eq(reports.title, rep.title), eq(reports.shiftKey, rep.shiftKey)))
-          .limit(1);
-        if (!exists[0]) {
-          await tx.insert(reports).values({
-            kind: rep.kind,
-            title: rep.title,
-            day: rep.day,
-            shiftKey: rep.shiftKey,
-            operators: rep.operators,
-            createdAt: rep.createdAt,
-            payload: rep.payload,
-          });
-        }
-      }
-    });
-
-    return Response.json({ ok: true, syncMode: role === "primary" ? "pull" : "mirror", syncedAt: new Date().toISOString() });
+    const applied = await applyMirrorPayload(body.mirror);
+    return Response.json({ ok: true, syncMode: role === "primary" ? "pull" : "mirror", syncedAt: new Date().toISOString(), applied });
   });
 }
 
@@ -41835,6 +41407,328 @@ export async function POST() {
 
 export async function GET() {
   return Response.json({ ok: false, error: "روش مجاز نیست" }, { status: 405, headers });
+}
+
+── FILE: src/app/api/sync/reconcile/apply/route.ts  (58 خط) ──
+
+import { getSessionUser } from "@/lib/auth";
+import { applyMirrorPayload } from "@/lib/mirror-apply";
+import { MIRROR_COLLECTIONS, type MirrorPayload } from "@/lib/mirror-payload";
+import { readBoundedJson } from "@/lib/sync-protocol";
+import { withSyncPullGate } from "@/lib/sync-pull-gate";
+import { APP_VERSION } from "@/lib/version";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const headers = { "cache-control": "no-store" };
+
+/**
+ * دریافت payload کامل از سیستم مقابل در جریان «یکسان‌سازی کامل» و اعمال آن.
+ * فقط با نشست معتبر مدیر؛ نسخه باید دقیقاً برابر نسخهٔ این سیستم باشد؛
+ * مجموعه‌های غایب در payload خالی فرض می‌شوند تا payload ناقص خرابی نسازد.
+ */
+export async function POST(request: Request) {
+  const user = await getSessionUser();
+  if (!user) return Response.json({ ok: false, code: "needs_auth", error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  if (user.role !== "admin") {
+    return Response.json({ ok: false, code: "admin_required", error: "یکسان‌سازی کامل فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
+  }
+
+  const parsed = await readBoundedJson(request, 300_000_000);
+  if (parsed.status === "too_large") return Response.json({ ok: false, code: "too_large", error: "بستهٔ یکسان‌سازی از سقف مجاز بزرگ‌تر است." }, { status: 413, headers });
+  if (parsed.status !== "ok" || !parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
+    return Response.json({ ok: false, code: "protocol", error: "درخواست یکسان‌سازی نامعتبر است." }, { status: 400, headers });
+  }
+
+  const rawMirror = (parsed.value as { mirror?: unknown }).mirror;
+  if (!rawMirror || typeof rawMirror !== "object" || Array.isArray(rawMirror)) {
+    return Response.json({ ok: false, code: "protocol", error: "بستهٔ یکسان‌سازی داده ندارد." }, { status: 400, headers });
+  }
+  const mirror = rawMirror as MirrorPayload;
+  if (mirror.version !== APP_VERSION) {
+    return Response.json(
+      {
+        ok: false,
+        code: "version_mismatch",
+        peerVersion: typeof mirror.version === "string" ? mirror.version : "",
+        localVersion: APP_VERSION,
+        error: "نسخهٔ سیستم فرستنده با این سیستم یکسان نیست؛ ابتدا هر دو را به نسخهٔ جاری برسانید.",
+      },
+      { status: 409, headers },
+    );
+  }
+  for (const name of MIRROR_COLLECTIONS) {
+    if (!Array.isArray(mirror[name])) (mirror as unknown as Record<string, unknown>)[name] = [];
+  }
+
+  try {
+    const applied = await withSyncPullGate(() => applyMirrorPayload(mirror));
+    return Response.json({ ok: true, applied }, { headers });
+  } catch {
+    return Response.json({ ok: false, code: "apply_failed", error: "اعمال داده‌های دریافتی روی این سیستم ناموفق بود؛ هیچ تغییری ناقص اعمال نشد." }, { status: 500, headers });
+  }
+}
+
+── FILE: src/app/api/sync/reconcile/route.ts  (260 خط) ──
+
+import { ensureSeed, getAllSettings } from "@/db/seed";
+import { getSessionUser } from "@/lib/auth";
+import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
+import { applyMirrorPayload } from "@/lib/mirror-apply";
+import { buildMirrorPayload, mirrorPayloadCounts, type MirrorPayload } from "@/lib/mirror-payload";
+import { peerFetch, type PeerFetchResponse } from "@/lib/peer-fetch";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
+import { diffManifests, manifestFromMirror, manifestsEqual, type SyncManifest } from "@/lib/sync-manifest";
+import { withSyncPullGate } from "@/lib/sync-pull-gate";
+import { APP_VERSION } from "@/lib/version";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const headers = { "cache-control": "no-store" };
+
+const MANIFEST_TIMEOUT_MS = 90_000;
+const TRANSFER_TIMEOUT_MS = 180_000;
+const MAX_TRANSFER_BYTES = 300_000_000;
+const MAX_MANIFEST_BYTES = 4_000_000;
+
+function peerErrorCode(error: unknown): "fingerprint_mismatch" | "peer_timeout" | "peer_unreachable" {
+  const message = error instanceof Error ? error.message : "";
+  if (message.includes("گواهی")) return "fingerprint_mismatch";
+  if (message.includes("زمان") || (error instanceof Error && error.name === "TimeoutError")) return "peer_timeout";
+  return "peer_unreachable";
+}
+
+function peerErrorMessage(code: ReturnType<typeof peerErrorCode>, action: string): string {
+  if (code === "fingerprint_mismatch") {
+    return "گواهی امنیتی سیستم مقابل با گواهی ذخیره‌شده هم‌خوانی ندارد؛ در پنل اتصال یک‌بار «جستجوی خودکار» یا جفت‌سازی با IP را بزنید تا اثر انگشت تازه ذخیره شود، بعد دوباره بررسی کنید.";
+  }
+  if (code === "peer_timeout") return "پاسخ سیستم مقابل دیر رسید؛ باز بودن برنامهٔ سیستم مقابل و شبکهٔ محلی را بررسی کنید و دوباره تلاش کنید.";
+  return `${action}؛ دسترسی به سیستم مقابل برقرار نشد. نشانی IP در پنل اتصال، باز بودن برنامهٔ سیستم مقابل و شبکهٔ محلی را بررسی کنید.`;
+}
+
+type ManifestFetch =
+  | { ok: true; manifest: SyncManifest }
+  | { ok: false; code: string; status: number; error: string };
+
+async function fetchPeerManifest(target: URL, cookie: string, fingerprint: string | undefined): Promise<ManifestFetch> {
+  let response: PeerFetchResponse;
+  try {
+    response = await peerFetch(new URL("/api/sync/reconcile", target), {
+      method: "GET",
+      timeoutMs: MANIFEST_TIMEOUT_MS,
+      maxResponseBytes: MAX_MANIFEST_BYTES,
+      headers: { cookie },
+      expectedFingerprint: fingerprint,
+    });
+  } catch (error) {
+    const code = peerErrorCode(error);
+    return { ok: false, code, status: 502, error: peerErrorMessage(code, "دریافت وضعیت سیستم مقابل ناموفق بود") };
+  }
+  if (response.status === 401 || response.status === 403) {
+    return { ok: false, code: "needs_auth", status: 401, error: "نشست امن سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید." };
+  }
+  if (!response.ok) {
+    return { ok: false, code: "peer_unreachable", status: 502, error: "دریافت وضعیت یکسان‌سازی از سیستم مقابل ناموفق بود؛ دوباره تلاش کنید." };
+  }
+  try {
+    const body = (await response.json()) as { ok?: boolean; manifest?: SyncManifest };
+    if (!body?.ok || !body.manifest || typeof body.manifest.version !== "string" || !body.manifest.collections) {
+      return { ok: false, code: "protocol", status: 502, error: "پاسخ سیستم مقابل ساختار معتبر ندارد؛ هر دو سیستم باید دقیقاً یک نسخه باشند." };
+    }
+    return { ok: true, manifest: body.manifest };
+  } catch {
+    return { ok: false, code: "protocol", status: 502, error: "پاسخ سیستم مقابل خوانا نبود؛ هر دو سیستم باید دقیقاً یک نسخه باشند." };
+  }
+}
+
+/** مانیفست این سیستم (همهٔ تاریخچه) — سیستم مقابل برای مقایسهٔ «همهٔ موارد» می‌خواند. */
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  const payload = await buildMirrorPayload(true);
+  return Response.json({ ok: true, manifest: manifestFromMirror(payload) }, { headers });
+}
+
+/**
+ * بررسی کامل و یکسان‌سازی دوطرفهٔ همهٔ موارد:
+ * ۱) مانیفست دو سیستم مقایسه می‌شود (تعداد + هش هر ۱۸ مجموعه، روی همهٔ تاریخچه).
+ * ۲) اگر متفاوت باشند: payload کامل سیستم مقابل دریافت و روی این سیستم اعمال می‌شود،
+ *    سپس payload کامل این سیستم به سیستم مقابل فرستاده و آنجا اعمال می‌شود.
+ * ۳) مانیفست سیستم مقابل دوباره خوانده و نتیجهٔ نهایی راستی‌آزمایی می‌شود.
+ * هیچ خطایی بی‌صدا رد نمی‌شود: نشست، نسخه، گواهی و شبکه هر کدام پیام مشخص خودشان را دارند.
+ */
+export async function POST() {
+  const user = await getSessionUser();
+  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  if (user.role !== "admin") {
+    return Response.json({ ok: false, code: "admin_required", error: "بررسی کامل و یکسان‌سازی فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
+  }
+
+  return withSyncPullGate(async () => {
+    await ensureSeed();
+    const role = selfRole();
+    const cfg = await getAllSettings();
+    const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
+    if (!target) {
+      return Response.json(
+        { ok: false, code: "not_configured", error: "نشانی سیستم مقابل تنظیم نشده است؛ ابتدا در پنل اتصال IP سیستم مقابل را ذخیره یا جفت‌سازی کنید." },
+        { status: 400, headers },
+      );
+    }
+    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
+    if (!session) {
+      return Response.json(
+        { ok: false, code: "needs_auth", error: "نشست امن سیستم مقابل آماده نیست؛ ابتدا با PIN مدیر از مسیر «اتصال امن» وصل شوید." },
+        { status: 401, headers },
+      );
+    }
+    const clearSession = () => {
+      if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+    };
+
+    // ۱) مانیفست سیستم مقابل
+    const peerManifestResult = await fetchPeerManifest(target, session.cookie, cfg.peerTlsFingerprint);
+    if (!peerManifestResult.ok) {
+      if (peerManifestResult.code === "needs_auth") clearSession();
+      return Response.json({ ok: false, code: peerManifestResult.code, error: peerManifestResult.error }, { status: peerManifestResult.status, headers });
+    }
+    const peerManifest = peerManifestResult.manifest;
+    if (peerManifest.version !== APP_VERSION) {
+      return Response.json(
+        {
+          ok: false,
+          code: "version_mismatch",
+          peerVersion: peerManifest.version,
+          localVersion: APP_VERSION,
+          error: `نسخهٔ سیستم مقابل ${peerManifest.version} و نسخهٔ این سیستم ${APP_VERSION} است. یکسان‌سازی کامل فقط وقتی انجام می‌شود که هر دو سیستم دقیقاً یک نسخه باشند؛ ابتدا هر دو را به نسخهٔ ${APP_VERSION} برسانید.`,
+        },
+        { status: 409, headers },
+      );
+    }
+
+    // ۲) مقایسهٔ همهٔ موارد
+    const localPayloadBefore = await buildMirrorPayload(true);
+    const localManifestBefore = manifestFromMirror(localPayloadBefore);
+    const collectionsBefore = diffManifests(localManifestBefore, peerManifest);
+    if (manifestsEqual(localManifestBefore, peerManifest)) {
+      return Response.json({
+        ok: true,
+        verdict: "in_sync",
+        repaired: false,
+        localVersion: APP_VERSION,
+        peerVersion: peerManifest.version,
+        collectionsBefore,
+        collections: collectionsBefore,
+        checkedAt: new Date().toISOString(),
+      }, { headers });
+    }
+
+    // ۳) دریافت کامل از سیستم مقابل و اعمال روی این سیستم
+    let peerFullResponse: PeerFetchResponse;
+    try {
+      peerFullResponse = await peerFetch(new URL("/api/sync/mirror?full=1", target), {
+        method: "GET",
+        timeoutMs: TRANSFER_TIMEOUT_MS,
+        maxResponseBytes: MAX_TRANSFER_BYTES,
+        headers: { cookie: session.cookie },
+        expectedFingerprint: cfg.peerTlsFingerprint,
+      });
+    } catch (error) {
+      const code = peerErrorCode(error);
+      return Response.json({ ok: false, code, error: peerErrorMessage(code, "دریافت کامل داده‌ها از سیستم مقابل ناموفق بود") }, { status: 502, headers });
+    }
+    if (peerFullResponse.status === 401 || peerFullResponse.status === 403) {
+      clearSession();
+      return Response.json({ ok: false, code: "needs_auth", error: "نشست امن سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید." }, { status: 401, headers });
+    }
+    if (!peerFullResponse.ok) {
+      return Response.json({ ok: false, code: "peer_unreachable", error: "دریافت کامل داده‌ها از سیستم مقابل ناموفق بود؛ دوباره تلاش کنید." }, { status: 502, headers });
+    }
+    let peerMirror: MirrorPayload;
+    try {
+      const body = (await peerFullResponse.json()) as { ok?: boolean; mirror?: MirrorPayload };
+      if (!body?.ok || !body.mirror) throw new Error("bad payload");
+      peerMirror = body.mirror;
+    } catch {
+      return Response.json({ ok: false, code: "protocol", error: "دادهٔ دریافتی از سیستم مقابل خوانا نبود؛ هر دو سیستم باید دقیقاً یک نسخه باشند." }, { status: 502, headers });
+    }
+    if (peerMirror.version !== APP_VERSION) {
+      return Response.json(
+        { ok: false, code: "version_mismatch", peerVersion: peerMirror.version, localVersion: APP_VERSION, error: "نسخهٔ سیستم مقابل با این سیستم یکسان نیست؛ ابتدا هر دو را به نسخهٔ جاری برسانید." },
+        { status: 409, headers },
+      );
+    }
+    const received = await applyMirrorPayload(peerMirror);
+
+    // ۴) ارسال کامل این سیستم (پس از دریافت) به سیستم مقابل برای اعمال آنجا
+    const localPayload = await buildMirrorPayload(true);
+    const localManifestFinal = manifestFromMirror(localPayload);
+    const sent = mirrorPayloadCounts(localPayload);
+    let applyResponse: PeerFetchResponse;
+    try {
+      applyResponse = await peerFetch(new URL("/api/sync/reconcile/apply", target), {
+        method: "POST",
+        timeoutMs: TRANSFER_TIMEOUT_MS,
+        maxResponseBytes: MAX_MANIFEST_BYTES,
+        headers: { cookie: session.cookie, "content-type": "application/json" },
+        body: JSON.stringify({ mirror: localPayload }),
+        expectedFingerprint: cfg.peerTlsFingerprint,
+      });
+    } catch (error) {
+      const code = peerErrorCode(error);
+      return Response.json(
+        { ok: false, code, received, error: `${peerErrorMessage(code, "ارسال داده‌ها به سیستم مقابل ناموفق بود")} داده‌های دریافتی از سیستم مقابل روی این سیستم اعمال شد؛ پس از رفع مشکل دوباره بررسی کنید تا ارسال هم کامل شود.` },
+        { status: 502, headers },
+      );
+    }
+    if (applyResponse.status === 401) {
+      clearSession();
+      return Response.json({ ok: false, code: "needs_auth", received, error: "نشست امن سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید. داده‌های دریافتی روی این سیستم اعمال شده‌اند." }, { status: 401, headers });
+    }
+    if (applyResponse.status === 403) {
+      return Response.json({ ok: false, code: "peer_admin_required", received, error: "اتصال امن باید با حساب مدیرِ سیستم مقابل باشد؛ با PIN مدیر دوباره اتصال امن را برقرار کنید." }, { status: 403, headers });
+    }
+    if (!applyResponse.ok) {
+      let peerError = "";
+      try {
+        const errBody = (await applyResponse.json()) as { error?: string };
+        peerError = errBody.error ?? "";
+      } catch { /* ignore */ }
+      return Response.json({ ok: false, code: "apply_failed", received, error: peerError || "سیستم مقابل اعمال داده‌های ارسالی را نپذیرفت؛ دوباره بررسی کنید." }, { status: 502, headers });
+    }
+
+    // ۵) راستی‌آزمایی نهایی با مانیفست تازهٔ سیستم مقابل
+    const peerAfterResult = await fetchPeerManifest(target, session.cookie, cfg.peerTlsFingerprint);
+    if (!peerAfterResult.ok) {
+      return Response.json({
+        ok: true,
+        verdict: "repaired_unverified",
+        repaired: true,
+        received,
+        sent,
+        localVersion: APP_VERSION,
+        peerVersion: peerManifest.version,
+        collectionsBefore,
+        collections: collectionsBefore,
+        verifyError: peerAfterResult.error,
+        checkedAt: new Date().toISOString(),
+      }, { headers });
+    }
+    const collectionsAfter = diffManifests(localManifestFinal, peerAfterResult.manifest);
+    const verdict = collectionsAfter.every((d) => d.equal) ? "in_sync" : "residual_diffs";
+    return Response.json({
+      ok: true,
+      verdict,
+      repaired: true,
+      received,
+      sent,
+      localVersion: APP_VERSION,
+      peerVersion: peerAfterResult.manifest.version,
+      collectionsBefore,
+      collections: collectionsAfter,
+      checkedAt: new Date().toISOString(),
+    }, { headers });
+  });
 }
 
 ── FILE: src/app/api/sync/update/apply/route.ts  (64 خط) ──
@@ -45544,6 +45438,682 @@ export const MEGGER_GUIDE_LINES: string[] = [
   "ظرفیت خازنی (nF): معیار قبول/رد ندارد؛ برای روندگیری ثبت می‌شود و افزایش محسوس آن نسبت به تست قبلی هشدار رطوبت یا آلودگی است.",
 ];
 
+── FILE: src/lib/mirror-apply.ts  (481 خط) ──
+
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  alerts,
+  dailyTotals,
+  equipment,
+  equipmentReports,
+  meggerTests,
+  motorReadings,
+  motors,
+  motorServices,
+  oilChanges,
+  operatorNotes,
+  pmRecords,
+  pmTemplates,
+  problems,
+  processReadings,
+  reports,
+  settings,
+  shifts,
+  motorStateLogs,
+} from "@/db/schema";
+import { isSafeMirrorSettingKey, mirrorPayloadCounts, type MirrorPayload } from "./mirror-payload.ts";
+
+/**
+ * اعمال یک بار آینه (MirrorPayload) روی دیتابیس محلی: همهٔ رکوردها با کلید طبیعی
+ * خودشان upsert می‌شوند؛ idempotent است و تکرارش رکورد تکراری نمی‌سازد.
+ * هم pull دوره‌ای و هم یکسان‌سازی کامل (reconcile) از همین مسیر می‌گذرد.
+ */
+export async function applyMirrorPayload(mirror: MirrorPayload): Promise<Record<string, number>> {
+  const counts = mirrorPayloadCounts(mirror);
+  await db.transaction(async (tx) => {
+    for (const s of mirror.shifts) {
+      await tx
+        .update(shifts)
+        .set({ label: s.label, members: s.members })
+        .where(eq(shifts.key, s.key));
+    }
+
+    for (const st of mirror.settings) {
+      if (!isSafeMirrorSettingKey(st.key)) continue;
+      await tx
+        .insert(settings)
+        .values({ key: st.key, value: st.value as never })
+        .onConflictDoUpdate({ target: settings.key, set: { value: st.value as never } });
+    }
+
+    for (const eqRow of mirror.equipment) {
+      await tx
+        .insert(equipment)
+        .values({
+          tag: eqRow.tag,
+          name: eqRow.name,
+          category: eqRow.category,
+          spec: eqRow.spec,
+          plate: eqRow.plate,
+          partNumbers: eqRow.partNumbers,
+          location: eqRow.location,
+          status: eqRow.status,
+          isAux: eqRow.isAux,
+          isMotor: eqRow.isMotor,
+          safetyCritical: eqRow.safetyCritical,
+          description: eqRow.description,
+          descriptionAt: eqRow.descriptionAt,
+          descriptionBy: eqRow.descriptionBy,
+          deletedAt: eqRow.deletedAt,
+          updatedAt: eqRow.updatedAt,
+        })
+        .onConflictDoUpdate({
+          target: equipment.tag,
+          set: {
+            name: eqRow.name,
+            category: eqRow.category,
+            spec: eqRow.spec,
+            plate: eqRow.plate,
+            partNumbers: eqRow.partNumbers,
+            location: eqRow.location,
+            status: eqRow.status,
+            isAux: eqRow.isAux,
+            isMotor: eqRow.isMotor,
+            safetyCritical: eqRow.safetyCritical,
+            description: eqRow.description,
+            descriptionAt: eqRow.descriptionAt,
+            descriptionBy: eqRow.descriptionBy,
+            deletedAt: eqRow.deletedAt,
+            updatedAt: eqRow.updatedAt,
+          },
+        });
+    }
+
+    for (const m of mirror.motors) {
+      await tx
+        .insert(motors)
+        .values({
+          tag: m.tag,
+          pumpTag: m.pumpTag,
+          state: m.state,
+          totalHours: m.totalHours,
+          lastServiceHours: m.lastServiceHours,
+          stateChangedAt: m.stateChangedAt,
+          hoursBase: m.hoursBase ?? m.totalHours,
+          baseAt: m.baseAt || m.stateChangedAt,
+          baseState: m.baseState || m.state,
+        })
+        .onConflictDoUpdate({
+          target: motors.tag,
+          set: {
+            pumpTag: m.pumpTag,
+            state: m.state,
+            totalHours: m.totalHours,
+            lastServiceHours: m.lastServiceHours,
+            stateChangedAt: m.stateChangedAt,
+            hoursBase: m.hoursBase ?? m.totalHours,
+            baseAt: m.baseAt || m.stateChangedAt,
+            baseState: m.baseState || m.state,
+          },
+        });
+    }
+
+    const existingLogKeys = new Set(
+      (await tx.select({ tag: motorStateLogs.tag, at: motorStateLogs.at, fromState: motorStateLogs.fromState, toState: motorStateLogs.toState }).from(motorStateLogs))
+        .map((r) => `${r.tag}|${r.at}|${r.fromState}|${r.toState}`),
+    );
+    const missingStateLogs = (mirror.motorStateLogs ?? []).filter((r) => !existingLogKeys.has(`${r.tag}|${r.at}|${r.fromState}|${r.toState}`));
+    for (let i = 0; i < missingStateLogs.length; i += 200) {
+      const chunk = missingStateLogs.slice(i, i + 200).map((r) => ({ tag: r.tag, fromState: r.fromState, toState: r.toState, at: r.at, shiftKey: r.shiftKey }));
+      if (chunk.length) await tx.insert(motorStateLogs).values(chunk);
+    }
+
+    for (const row of mirror.processReadings) {
+      await tx
+        .insert(processReadings)
+        .values({
+          day: row.day,
+          intervalIndex: row.intervalIndex,
+          tag: row.tag,
+          value: row.value,
+          shiftKey: row.shiftKey,
+          recordedAt: row.recordedAt,
+          updatedAt: row.updatedAt,
+        })
+        .onConflictDoUpdate({
+          target: [processReadings.day, processReadings.intervalIndex, processReadings.tag],
+          set: {
+            value: row.value,
+            shiftKey: row.shiftKey,
+            recordedAt: row.recordedAt,
+            updatedAt: row.updatedAt,
+          },
+        });
+    }
+
+    for (const row of mirror.dailyTotals) {
+      await tx
+        .insert(dailyTotals)
+        .values({
+          day: row.day,
+          value: row.value,
+          shiftKey: row.shiftKey,
+          recordedAt: row.recordedAt,
+          updatedAt: row.updatedAt,
+        })
+        .onConflictDoUpdate({
+          target: dailyTotals.day,
+          set: {
+            value: row.value,
+            shiftKey: row.shiftKey,
+            recordedAt: row.recordedAt,
+            updatedAt: row.updatedAt,
+          },
+        });
+    }
+
+    for (const row of mirror.motorReadings) {
+      await tx
+        .insert(motorReadings)
+        .values({
+          tag: row.tag,
+          day: row.day,
+          intervalIndex: row.intervalIndex,
+          param: row.param,
+          value: row.value,
+          shiftKey: row.shiftKey,
+          recordedAt: row.recordedAt,
+          updatedAt: row.updatedAt,
+        })
+        .onConflictDoUpdate({
+          target: [motorReadings.tag, motorReadings.day, motorReadings.intervalIndex, motorReadings.param],
+          set: {
+            value: row.value,
+            shiftKey: row.shiftKey,
+            recordedAt: row.recordedAt,
+            updatedAt: row.updatedAt,
+          },
+        });
+    }
+
+    for (const note of mirror.operatorNotes) {
+      const existing = await tx.select({ id: operatorNotes.id }).from(operatorNotes).where(eq(operatorNotes.day, note.day)).limit(1);
+      if (existing[0]) {
+        await tx
+          .update(operatorNotes)
+          .set({ text: note.text, shiftKey: note.shiftKey, updatedAt: note.updatedAt })
+          .where(eq(operatorNotes.id, existing[0].id));
+      } else {
+        await tx.insert(operatorNotes).values({
+          day: note.day,
+          shiftKey: note.shiftKey,
+          text: note.text,
+          updatedAt: note.updatedAt,
+        });
+      }
+    }
+
+    for (const a of [...mirror.alerts].reverse()) {
+      const exact = await tx
+        .select({ id: alerts.id })
+        .from(alerts)
+        .where(and(eq(alerts.tag, a.tag), eq(alerts.param, a.param), eq(alerts.day, a.day), eq(alerts.at, a.at)))
+        .limit(1);
+      if (exact[0]) {
+        await tx
+          .update(alerts)
+          .set({
+            value: a.value,
+            severity: a.severity,
+            message: a.message,
+            seenAt: a.seenAt,
+            actedAt: a.actedAt,
+            seenShift: a.seenShift,
+            actedShift: a.actedShift,
+            resolvedAt: a.resolvedAt,
+          })
+          .where(eq(alerts.id, exact[0].id));
+        continue;
+      }
+      // Respect partial unique index alerts_open_cell_uq when an open alert already exists for (tag, param, day)
+      const openLocal = await tx
+        .select({ id: alerts.id })
+        .from(alerts)
+        .where(and(eq(alerts.tag, a.tag), eq(alerts.param, a.param), eq(alerts.day, a.day), eq(alerts.actedAt, ""), eq(alerts.resolvedAt, "")))
+        .limit(1);
+      if (openLocal[0]) {
+        await tx
+          .update(alerts)
+          .set({
+            at: a.at,
+            value: a.value,
+            severity: a.severity,
+            message: a.message,
+            seenAt: a.seenAt,
+            actedAt: a.actedAt,
+            seenShift: a.seenShift,
+            actedShift: a.actedShift,
+            resolvedAt: a.resolvedAt,
+          })
+          .where(eq(alerts.id, openLocal[0].id));
+        continue;
+      }
+      await tx.insert(alerts).values({
+        at: a.at,
+        day: a.day,
+        tag: a.tag,
+        param: a.param,
+        label: a.label,
+        value: a.value,
+        severity: a.severity,
+        message: a.message,
+        shiftKey: a.shiftKey,
+        seenAt: a.seenAt,
+        actedAt: a.actedAt,
+        seenShift: a.seenShift,
+        actedShift: a.actedShift,
+        resolvedAt: a.resolvedAt,
+      });
+    }
+
+    for (const s of [...mirror.motorServices].reverse()) {
+      const exists = await tx
+        .select({ id: motorServices.id })
+        .from(motorServices)
+        .where(and(eq(motorServices.tag, s.tag), eq(motorServices.day, s.day), eq(motorServices.hours, s.hours), eq(motorServices.shiftKey, s.shiftKey)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(motorServices).values({
+          tag: s.tag,
+          day: s.day,
+          hours: s.hours,
+          workers: s.workers,
+          note: s.note,
+          brush: s.brush,
+          at: s.at,
+          shiftKey: s.shiftKey,
+          shiftLabel: s.shiftLabel,
+          serviceKind: s.serviceKind,
+          reportId: s.reportId,
+        });
+      }
+    }
+
+    for (const m of [...mirror.meggerTests].reverse()) {
+      const exists = await tx
+        .select({ id: meggerTests.id })
+        .from(meggerTests)
+        .where(and(eq(meggerTests.tag, m.tag), eq(meggerTests.day, m.day), eq(meggerTests.shiftKey, m.shiftKey), eq(meggerTests.testVoltage, m.testVoltage)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(meggerTests).values({
+          tag: m.tag,
+          day: m.day,
+          statorU: m.statorU,
+          statorV: m.statorV,
+          statorW: m.statorW,
+          rotorU: m.rotorU,
+          rotorV: m.rotorV,
+          rotorW: m.rotorW,
+          windingTemp: m.windingTemp,
+          pi: m.pi,
+          testVoltage: m.testVoltage,
+          testVoltageRotor: m.testVoltageRotor,
+          piStatorU: m.piStatorU,
+          piStatorV: m.piStatorV,
+          piStatorW: m.piStatorW,
+          piRotor: m.piRotor,
+          statorU30: m.statorU30 ?? null,
+          statorV30: m.statorV30 ?? null,
+          statorW30: m.statorW30 ?? null,
+          rotorU30: m.rotorU30 ?? null,
+          rotorV30: m.rotorV30 ?? null,
+          rotorW30: m.rotorW30 ?? null,
+          statorU30Unit: m.statorU30Unit ?? "MΩ",
+          statorU60Unit: m.statorU60Unit ?? m.unit ?? "MΩ",
+          statorV30Unit: m.statorV30Unit ?? "MΩ",
+          statorV60Unit: m.statorV60Unit ?? m.unit ?? "MΩ",
+          statorW30Unit: m.statorW30Unit ?? "MΩ",
+          statorW60Unit: m.statorW60Unit ?? m.unit ?? "MΩ",
+          rotorU30Unit: m.rotorU30Unit ?? "MΩ",
+          rotorU60Unit: m.rotorU60Unit ?? m.unit ?? "MΩ",
+          rotorV30Unit: m.rotorV30Unit ?? "MΩ",
+          rotorV60Unit: m.rotorV60Unit ?? m.unit ?? "MΩ",
+          rotorW30Unit: m.rotorW30Unit ?? "MΩ",
+          rotorW60Unit: m.rotorW60Unit ?? m.unit ?? "MΩ",
+          statorUDar: m.statorUDar ?? null,
+          statorVDar: m.statorVDar ?? null,
+          statorWDar: m.statorWDar ?? null,
+          rotorUDar: m.rotorUDar ?? null,
+          rotorVDar: m.rotorVDar ?? null,
+          rotorWDar: m.rotorWDar ?? null,
+          statorUCapNf: m.statorUCapNf ?? null,
+          statorVCapNf: m.statorVCapNf ?? null,
+          statorWCapNf: m.statorWCapNf ?? null,
+          rotorUCapNf: m.rotorUCapNf ?? null,
+          rotorVCapNf: m.rotorVCapNf ?? null,
+          rotorWCapNf: m.rotorWCapNf ?? null,
+          humidity: m.humidity ?? null,
+          statorU10: m.statorU10 ?? null,
+          statorV10: m.statorV10 ?? null,
+          statorW10: m.statorW10 ?? null,
+          rotorU10: m.rotorU10 ?? null,
+          rotorV10: m.rotorV10 ?? null,
+          rotorW10: m.rotorW10 ?? null,
+          statorU10Unit: m.statorU10Unit ?? "MΩ",
+          statorV10Unit: m.statorV10Unit ?? "MΩ",
+          statorW10Unit: m.statorW10Unit ?? "MΩ",
+          rotorU10Unit: m.rotorU10Unit ?? "MΩ",
+          rotorV10Unit: m.rotorV10Unit ?? "MΩ",
+          rotorW10Unit: m.rotorW10Unit ?? "MΩ",
+          piRotorV: m.piRotorV ?? null,
+          piRotorW: m.piRotorW ?? null,
+          unit: m.unit,
+          workers: m.workers,
+          note: m.note,
+          at: m.at,
+          shiftKey: m.shiftKey,
+        });
+      }
+    }
+
+    for (const o of [...mirror.oilChanges].reverse()) {
+      const exists = await tx
+        .select({ id: oilChanges.id })
+        .from(oilChanges)
+        .where(and(eq(oilChanges.tag, o.tag), eq(oilChanges.day, o.day), eq(oilChanges.hours, o.hours), eq(oilChanges.shiftKey, o.shiftKey)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(oilChanges).values({
+          tag: o.tag,
+          day: o.day,
+          hours: o.hours,
+          note: o.note,
+          at: o.at,
+          shiftKey: o.shiftKey,
+        });
+      }
+    }
+
+    for (const er of [...mirror.equipmentReports].reverse()) {
+      const exists = await tx
+        .select({ id: equipmentReports.id })
+        .from(equipmentReports)
+        .where(and(eq(equipmentReports.tag, er.tag), eq(equipmentReports.kind, er.kind), eq(equipmentReports.reason, er.reason), eq(equipmentReports.shiftKey, er.shiftKey)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(equipmentReports).values({
+          tag: er.tag,
+          kind: er.kind,
+          reason: er.reason,
+          operator: er.operator,
+          shiftKey: er.shiftKey,
+          at: er.at,
+        });
+      }
+    }
+
+    for (const pt of mirror.pmTemplates) {
+      const exists = await tx
+        .select({ id: pmTemplates.id })
+        .from(pmTemplates)
+        .where(and(eq(pmTemplates.category, pt.category), eq(pmTemplates.name, pt.name)))
+        .limit(1);
+      if (exists[0]) {
+        await tx.update(pmTemplates).set({ items: pt.items, updatedAt: pt.updatedAt }).where(eq(pmTemplates.id, exists[0].id));
+      } else {
+        await tx.insert(pmTemplates).values({ category: pt.category, name: pt.name, items: pt.items, updatedAt: pt.updatedAt });
+      }
+    }
+
+    for (const pr of [...mirror.pmRecords].reverse()) {
+      const exists = await tx
+        .select({ id: pmRecords.id })
+        .from(pmRecords)
+        .where(and(eq(pmRecords.tag, pr.tag), eq(pmRecords.day, pr.day), eq(pmRecords.templateName, pr.templateName), eq(pmRecords.stage, pr.stage), eq(pmRecords.shiftKey, pr.shiftKey)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(pmRecords).values({
+          tag: pr.tag,
+          templateName: pr.templateName,
+          stage: pr.stage,
+          results: pr.results,
+          workers: pr.workers,
+          note: pr.note,
+          day: pr.day,
+          at: pr.at,
+          shiftKey: pr.shiftKey,
+        });
+      }
+    }
+
+    for (const p of [...mirror.problems].reverse()) {
+      const exists = await tx
+        .select({ id: problems.id })
+        .from(problems)
+        .where(and(eq(problems.shiftKey, p.shiftKey), eq(problems.text, p.text)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(problems).values({ at: p.at, shiftKey: p.shiftKey, text: p.text, internal: p.internal });
+      }
+    }
+
+    for (const rep of [...mirror.reports].reverse()) {
+      const exists = await tx
+        .select({ id: reports.id })
+        .from(reports)
+        .where(and(eq(reports.kind, rep.kind), eq(reports.day, rep.day), eq(reports.title, rep.title), eq(reports.shiftKey, rep.shiftKey)))
+        .limit(1);
+      if (!exists[0]) {
+        await tx.insert(reports).values({
+          kind: rep.kind,
+          title: rep.title,
+          day: rep.day,
+          shiftKey: rep.shiftKey,
+          operators: rep.operators,
+          createdAt: rep.createdAt,
+          payload: rep.payload,
+        });
+      }
+    }
+  });
+  return counts;
+}
+
+── FILE: src/lib/mirror-collections.ts  (36 خط) ──
+
+import type { MirrorPayload } from "./mirror-payload.ts";
+
+/** نام مجموعه‌های داده‌ای payload آینه — ترتیب نمایش در پنل بررسی کامل هم همین است. این ماژول عمداً بدون وابستگی اجرایی است تا تست‌ها مستقیم آن را بخوانند. */
+export const MIRROR_COLLECTIONS = [
+  "shifts",
+  "settings",
+  "equipment",
+  "motors",
+  "motorStateLogs",
+  "processReadings",
+  "dailyTotals",
+  "motorReadings",
+  "operatorNotes",
+  "alerts",
+  "motorServices",
+  "meggerTests",
+  "oilChanges",
+  "equipmentReports",
+  "pmTemplates",
+  "pmRecords",
+  "problems",
+  "reports",
+] as const;
+
+export type MirrorCollectionName = (typeof MIRROR_COLLECTIONS)[number];
+
+/** تعداد رکورد هر مجموعه در یک payload (برای گزارش «چند ثبت رسید/فرستاده شد»). */
+export function mirrorPayloadCounts(mirror: MirrorPayload): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const name of MIRROR_COLLECTIONS) {
+    const rows = mirror[name] as unknown[] | undefined;
+    counts[name] = Array.isArray(rows) ? rows.length : 0;
+  }
+  return counts;
+}
+
+── FILE: src/lib/mirror-payload.ts  (153 خط) ──
+
+import { asc, desc, gte } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  alerts,
+  dailyTotals,
+  equipment,
+  equipmentReports,
+  meggerTests,
+  motorReadings,
+  motors,
+  motorServices,
+  oilChanges,
+  operatorNotes,
+  pmRecords,
+  pmTemplates,
+  problems,
+  processReadings,
+  reports,
+  settings,
+  shifts,
+  motorStateLogs,
+} from "@/db/schema";
+import { ensureSeed } from "@/db/seed";
+import { addDaysToDay, operationalDay } from "@/lib/jalali";
+import { APP_VERSION } from "@/lib/version";
+
+/**
+ * کلیدهای تنظیماتی که هرگز نباید بین دو سیستم همگام شوند (نشانی سیستم مقابل،
+ * اثر انگشت گواهی، راز دستگاه و مانند آن فقط روی همان دستگاه می‌مانند).
+ */
+const SAFE_SETTING_KEYS = new Set([
+  "serviceInterval",
+  "meggerIntervalMonths",
+  "vibWarn",
+  "vibCrit",
+  "windingWarn",
+  "windingCrit",
+  "bearingWarn",
+  "bearingCrit",
+  "currentWarn",
+  "currentCrit",
+  "shiftOverride",
+  "processSetpoints",
+  "pmSchedules",
+]);
+
+export function isSafeMirrorSettingKey(key: string): boolean {
+  return SAFE_SETTING_KEYS.has(key) || key.startsWith("shiftMembers:") || key.startsWith("shiftPerson:");
+}
+
+export type MirrorPayload = {
+  version: string;
+  sinceDay: string;
+  shifts: { key: string; label: string; role: string; members: string[] }[];
+  settings: { key: string; value: unknown }[];
+  equipment: (typeof equipment.$inferSelect)[];
+  motors: (typeof motors.$inferSelect)[];
+  motorStateLogs: (typeof motorStateLogs.$inferSelect)[];
+  processReadings: (typeof processReadings.$inferSelect)[];
+  dailyTotals: (typeof dailyTotals.$inferSelect)[];
+  motorReadings: (typeof motorReadings.$inferSelect)[];
+  operatorNotes: (typeof operatorNotes.$inferSelect)[];
+  alerts: (typeof alerts.$inferSelect)[];
+  motorServices: (typeof motorServices.$inferSelect)[];
+  meggerTests: (typeof meggerTests.$inferSelect)[];
+  oilChanges: (typeof oilChanges.$inferSelect)[];
+  equipmentReports: (typeof equipmentReports.$inferSelect)[];
+  pmTemplates: (typeof pmTemplates.$inferSelect)[];
+  pmRecords: (typeof pmRecords.$inferSelect)[];
+  problems: (typeof problems.$inferSelect)[];
+  reports: (typeof reports.$inferSelect)[];
+};
+
+export { MIRROR_COLLECTIONS, mirrorPayloadCounts, type MirrorCollectionName } from "./mirror-collections.ts";
+
+/**
+ * ساخت payload آینه از دیتابیس محلی.
+ * حالت عادی (full=false): پنجرهٔ اخیر برای pull دوره‌ای (۹۰ روز / سقف ردیف).
+ * حالت full=true: همهٔ رکوردهای همهٔ تاریخچه — فقط برای «بررسی کامل و یکسان‌سازی»
+ * دستی بین دو سیستم؛ چون pull دوره‌ای آن را هر ۱۵ ثانیه نمی‌فرستد.
+ */
+export async function buildMirrorPayload(full = false): Promise<MirrorPayload> {
+  await ensureSeed();
+  const op = operationalDay();
+  const windowSinceDay = addDaysToDay(op.day, -90);
+  const sinceDay = full ? "0000-01-01" : addDaysToDay(op.day, -90);
+  const rowLimit = full ? 1_000_000_000 : 1000;
+  const reportLimit = full ? 1_000_000_000 : 500;
+
+  const [
+    shiftRows,
+    settingRows,
+    equipmentRows,
+    motorRows,
+    processRows,
+    dailyTotalRows,
+    motorReadingRows,
+    noteRows,
+    alertRows,
+    serviceRows,
+    meggerRows,
+    oilRows,
+    eqReportRows,
+    pmTemplateRows,
+    pmRecordRows,
+    problemRows,
+    reportRows,
+    motorStateLogRows,
+  ] = await Promise.all([
+    db.select({ key: shifts.key, label: shifts.label, role: shifts.role, members: shifts.members }).from(shifts),
+    db.select().from(settings),
+    db.select().from(equipment),
+    db.select().from(motors),
+    db.select().from(processReadings).where(gte(processReadings.day, sinceDay)),
+    db.select().from(dailyTotals).where(gte(dailyTotals.day, sinceDay)),
+    db.select().from(motorReadings).where(gte(motorReadings.day, sinceDay)),
+    db.select().from(operatorNotes).where(gte(operatorNotes.day, sinceDay)),
+    db.select().from(alerts).orderBy(desc(alerts.id)).limit(rowLimit),
+    db.select().from(motorServices).orderBy(desc(motorServices.id)).limit(rowLimit),
+    db.select().from(meggerTests).orderBy(desc(meggerTests.id)).limit(rowLimit),
+    db.select().from(oilChanges).orderBy(desc(oilChanges.id)).limit(rowLimit),
+    db.select().from(equipmentReports).orderBy(desc(equipmentReports.id)).limit(rowLimit),
+    db.select().from(pmTemplates),
+    db.select().from(pmRecords).orderBy(desc(pmRecords.id)).limit(rowLimit),
+    db.select().from(problems).orderBy(desc(problems.id)).limit(rowLimit),
+    db.select().from(reports).orderBy(desc(reports.id)).limit(reportLimit),
+    db.select().from(motorStateLogs).orderBy(asc(motorStateLogs.at), asc(motorStateLogs.id)),
+  ]);
+
+  return {
+    version: APP_VERSION,
+    sinceDay: windowSinceDay,
+    shifts: shiftRows,
+    settings: settingRows.filter((row) => isSafeMirrorSettingKey(row.key)),
+    equipment: equipmentRows,
+    motors: motorRows,
+    motorStateLogs: motorStateLogRows,
+    processReadings: processRows,
+    dailyTotals: dailyTotalRows,
+    motorReadings: motorReadingRows,
+    operatorNotes: noteRows,
+    alerts: alertRows,
+    motorServices: serviceRows,
+    meggerTests: meggerRows,
+    oilChanges: oilRows,
+    equipmentReports: eqReportRows,
+    pmTemplates: pmTemplateRows,
+    pmRecords: pmRecordRows,
+    problems: problemRows,
+    reports: reportRows,
+  };
+}
+
 ── FILE: src/lib/motor-diagnostics.ts  (120 خط) ──
 
 /**
@@ -47372,6 +47942,105 @@ export function processPendingReports(options: { force?: boolean; ids?: number[]
     return { sent, attempted };
   })().finally(() => { activeRun = null; });
   return activeRun;
+}
+
+── FILE: src/lib/sync-manifest.ts  (97 خط) ──
+
+import { createHash } from "node:crypto";
+import { MIRROR_COLLECTIONS, type MirrorCollectionName } from "./mirror-collections.ts";
+import type { MirrorPayload } from "./mirror-payload.ts";
+
+/**
+ * مانیفست یکسان‌سازی: برای هر مجموعه، تعداد رکوردها و هش روی همهٔ رکوردها
+ * بر اساس «کلید طبیعی» همان رکورد (همان کلیدی که آینه با آن upsert می‌کند) به‌همراه
+ * هش محتوای کامل رکورد (بدون id محلی). دو سیستم فقط وقتی «کاملاً یکسان» اعلام
+ * می‌شوند که مانیفست هر ۱۸ مجموعه‌شان در تعداد و هش دقیقاً برابر باشد.
+ * این فایل عمداً فقط توابع خالص دارد تا در تست‌ها هم مستقیم قابل اجرا باشد.
+ */
+
+export type CollectionManifest = { count: number; hash: string };
+export type SyncManifest = {
+  version: string;
+  collections: Record<MirrorCollectionName, CollectionManifest>;
+};
+export type CollectionDiff = {
+  collection: MirrorCollectionName;
+  localCount: number;
+  peerCount: number;
+  equal: boolean;
+};
+
+type Row = Record<string, unknown>;
+
+function stableStringify(value: unknown): string {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "number") return Number.isFinite(value) ? JSON.stringify(value) : "null";
+  if (typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (typeof value === "object") {
+    const entries = Object.entries(value as Row)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(String(value));
+}
+
+function rowContentHash(row: Row): string {
+  const { id: _ignored, ...rest } = row;
+  return createHash("sha256").update(stableStringify(rest), "utf8").digest("hex").slice(0, 16);
+}
+
+const IDENTITIES: Record<MirrorCollectionName, (row: Row) => string> = {
+  shifts: (r) => `${r.key}`,
+  settings: (r) => `${r.key}`,
+  equipment: (r) => `${r.tag}`,
+  motors: (r) => `${r.tag}`,
+  motorStateLogs: (r) => `${r.tag}|${r.at}|${r.fromState}|${r.toState}`,
+  processReadings: (r) => `${r.tag}|${r.day}|${r.intervalIndex}`,
+  dailyTotals: (r) => `${r.day}`,
+  motorReadings: (r) => `${r.tag}|${r.day}|${r.intervalIndex}|${r.param}`,
+  operatorNotes: (r) => `${r.day}`,
+  alerts: (r) => `${r.tag}|${r.param}|${r.day}|${r.at}`,
+  motorServices: (r) => `${r.tag}|${r.day}|${r.hours}|${r.shiftKey}`,
+  meggerTests: (r) => `${r.tag}|${r.day}|${r.shiftKey}|${r.testVoltage}`,
+  oilChanges: (r) => `${r.tag}|${r.day}|${r.hours}|${r.shiftKey}`,
+  equipmentReports: (r) => `${r.tag}|${r.kind}|${r.reason}|${r.shiftKey}`,
+  pmTemplates: (r) => `${r.category}|${r.name}`,
+  pmRecords: (r) => `${r.tag}|${r.day}|${r.templateName}|${r.stage}|${r.shiftKey}`,
+  problems: (r) => `${r.shiftKey}|${r.text}`,
+  reports: (r) => `${r.kind}|${r.day}|${r.title}|${r.shiftKey}`,
+};
+
+export function manifestFromMirror(payload: MirrorPayload): SyncManifest {
+  const collections = {} as Record<MirrorCollectionName, CollectionManifest>;
+  for (const name of MIRROR_COLLECTIONS) {
+    const rows = ((payload[name] ?? []) as unknown as Row[]).filter((r) => r && typeof r === "object");
+    const lines = rows.map((r) => `${IDENTITIES[name](r)}\t${rowContentHash(r)}`).sort();
+    collections[name] = {
+      count: rows.length,
+      hash: createHash("sha256").update(lines.join("\n"), "utf8").digest("hex"),
+    };
+  }
+  return { version: payload.version, collections };
+}
+
+/** مقایسهٔ ردیف‌به‌ردیف مانیفست دو سیستم؛ خروجی برای نمایش در پنل اتصال است. */
+export function diffManifests(local: SyncManifest, peer: SyncManifest): CollectionDiff[] {
+  return MIRROR_COLLECTIONS.map((name) => {
+    const l = local.collections[name] ?? { count: 0, hash: "" };
+    const p = peer.collections[name] ?? { count: 0, hash: "" };
+    return {
+      collection: name,
+      localCount: l.count,
+      peerCount: p.count,
+      equal: l.count === p.count && l.hash === p.hash,
+    };
+  });
+}
+
+export function manifestsEqual(local: SyncManifest, peer: SyncManifest): boolean {
+  return diffManifests(local, peer).every((d) => d.equal);
 }
 
 ── FILE: src/lib/sync-pull-gate.ts  (39 خط) ──
@@ -50061,7 +50730,7 @@ writeFileSync(pdfPath, "%PDF-1.4\\n1 0 obj<<>>endobj\\n" + "0".repeat(120) + "\\
   await rm(tmp, { recursive: true, force: true });
 }
 
-── FILE: audit/lan-peer-sync.test.mjs  (142 خط) ──
+── FILE: audit/lan-peer-sync.test.mjs  (145 خط) ──
 
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -50079,11 +50748,14 @@ assert.equal(isPrivateIpv4("8.8.8.8"), false);
 assert.equal(normalizeFingerprint("aa:bb:cc:11"), "AABBCC11");
 
 // Verify mirror route explicitly keeps processIntervalsV2StartDay and pairing secrets untouched.
+// The safe-setting filter lives in mirror-payload.ts since the mirror-apply refactor (v1.4.74).
 const mirrorSource = readFileSync(new URL("../src/app/api/sync/mirror/route.ts", import.meta.url), "utf8");
-assert.match(mirrorSource, /isSafeMirrorSettingKey/);
-assert.doesNotMatch(mirrorSource, /"processIntervalsV2StartDay"/);
-assert.doesNotMatch(mirrorSource, /"system1Address"/);
-assert.doesNotMatch(mirrorSource, /"peerTlsFingerprint"/);
+const mirrorPayloadSource = readFileSync(new URL("../src/lib/mirror-payload.ts", import.meta.url), "utf8");
+assert.match(mirrorPayloadSource, /isSafeMirrorSettingKey/);
+for (const forbidden of [/"processIntervalsV2StartDay"/, /"system1Address"/, /"peerTlsFingerprint"/]) {
+  assert.doesNotMatch(mirrorSource, forbidden);
+  assert.doesNotMatch(mirrorPayloadSource, forbidden);
+}
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "pumpstation-lan-tls-"));
 let targetServer;
@@ -50527,6 +51199,102 @@ assert(alertsTabSrc.includes("!a.actedAt && !a.resolvedAt"), "AlertsTab retains 
 assert(alertsTabSrc.includes("MEGGER_DUE") && alertsTabSrc.includes("VIB_DUE"), "AlertsTab supports periodic follow-up");
 
 console.log("PASS: periodic megger/vibration alerts support Seen and move to Alerts tab");
+
+── FILE: audit/sync-reconcile.test.mjs  (94 خط) ──
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { MIRROR_COLLECTIONS, mirrorPayloadCounts } from "../src/lib/mirror-collections.ts";
+import { diffManifests, manifestFromMirror, manifestsEqual } from "../src/lib/sync-manifest.ts";
+
+const root = process.cwd();
+const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+
+function emptyPayload() {
+  const payload = { version: "1.4.74", sinceDay: "1404-01-01" };
+  for (const name of MIRROR_COLLECTIONS) payload[name] = [];
+  return payload;
+}
+
+// --- Identical inventories must compare equal on every collection ---
+const a = emptyPayload();
+a.motors.push({ id: 1, tag: "M-01", state: "on", totalHours: 1200 });
+a.dailyTotals.push({ id: 5, day: "1404-10-01", value: 42 });
+const b = emptyPayload();
+b.motors.push({ id: 99, tag: "M-01", state: "on", totalHours: 1200 });
+b.dailyTotals.push({ id: 77, day: "1404-10-01", value: 42 });
+
+const manifestA = manifestFromMirror(a);
+const manifestB = manifestFromMirror(b);
+assert.equal(manifestsEqual(manifestA, manifestB), true, "same content with different local ids must be equal");
+assert.equal(diffManifests(manifestA, manifestB).length, MIRROR_COLLECTIONS.length, "diff must cover every collection");
+assert.equal(manifestA.collections.motors.count, 1);
+
+// --- A row existing only on the peer must show as a count diff in that collection ---
+b.motorReadings.push({ id: 3, tag: "M-01", day: "1404-10-01", intervalIndex: 4, param: "temp", value: 61 });
+const manifestB2 = manifestFromMirror(b);
+const diffs = diffManifests(manifestA, manifestB2);
+const motorReadingDiff = diffs.find((d) => d.collection === "motorReadings");
+assert.equal(motorReadingDiff.equal, false, "peer-only row must be detected");
+assert.equal(motorReadingDiff.localCount, 0);
+assert.equal(motorReadingDiff.peerCount, 1);
+assert.equal(diffs.find((d) => d.collection === "motors").equal, true, "untouched collections stay equal");
+
+// --- Same natural key but different content must change the hash ---
+b.motors[0].totalHours = 1300;
+const manifestB3 = manifestFromMirror(b);
+assert.equal(diffs && diffManifests(manifestA, manifestB3).find((d) => d.collection === "motors").equal, false, "changed content must be detected");
+assert.equal(diffManifests(manifestA, manifestB3).find((d) => d.collection === "motors").localCount, 1, "content change keeps the count");
+
+// --- Row order must not matter ---
+const c = emptyPayload();
+c.dailyTotals.push({ id: 1, day: "1404-10-02", value: 1 }, { id: 2, day: "1404-10-01", value: 42 });
+const d = emptyPayload();
+d.dailyTotals.push({ id: 9, day: "1404-10-01", value: 42 }, { id: 8, day: "1404-10-02", value: 1 });
+assert.equal(manifestsEqual(manifestFromMirror(c), manifestFromMirror(d)), true, "manifest hash must be order-independent");
+
+// --- Payload counts helper used for received/sent reporting ---
+assert.equal(mirrorPayloadCounts(b).motors, 1);
+assert.equal(mirrorPayloadCounts(b).reports, 0);
+
+// --- Manifest covers exactly the mirror collections ---
+assert.equal(Object.keys(manifestA.collections).length, MIRROR_COLLECTIONS.length);
+assert.equal(MIRROR_COLLECTIONS.length, 18, "station inventory is 18 collections");
+
+// --- Reconcile routes: explicit codes instead of silent stuck queue ---
+const reconcile = read("src/app/api/sync/reconcile/route.ts");
+assert.match(reconcile, /export async function GET\(\)/, "manifest GET endpoint must exist");
+assert.match(reconcile, /export async function POST\(\)/, "run endpoint must exist");
+assert.match(reconcile, /version_mismatch/, "version mismatch on the peer must be reported explicitly");
+assert.match(reconcile, /needs_auth/, "missing/expired peer session must be reported explicitly");
+assert.match(reconcile, /fingerprint_mismatch/, "certificate pin mismatch must be reported explicitly");
+assert.match(reconcile, /admin_required/, "full reconcile must be admin-only");
+assert.match(reconcile, /\/api\/sync\/mirror\?full=1/, "repair must pull the FULL mirror, not only the 90-day window");
+assert.match(reconcile, /\/api\/sync\/reconcile\/apply/, "repair must send local data back to the peer for applying");
+assert.match(reconcile, /residual_diffs/, "unresolved differences after repair must be reported, not hidden");
+assert.match(reconcile, /withSyncPullGate/, "reconcile must run under the exclusive pull gate");
+
+const applyRoute = read("src/app/api/sync/reconcile/apply/route.ts");
+assert.match(applyRoute, /admin_required/, "peer apply endpoint must require an admin session");
+assert.match(applyRoute, /version_mismatch/, "peer apply endpoint must reject a different app version");
+assert.match(applyRoute, /readBoundedJson/, "peer apply endpoint must use bounded JSON reads");
+assert.match(applyRoute, /applyMirrorPayload/, "peer apply must reuse the shared mirror apply path");
+
+// --- Shared apply/payload libs keep one behaviour for pull and reconcile ---
+const applyLib = read("src/lib/mirror-apply.ts");
+assert.match(applyLib, /export async function applyMirrorPayload/, "shared apply lib must exist");
+const mirrorRoute = read("src/app/api/sync/mirror/route.ts");
+assert.match(mirrorRoute, /applyMirrorPayload\(body\.mirror\)/, "periodic mirror pull must use the shared apply path");
+assert.match(mirrorRoute, /buildMirrorPayload\(full\)/, "mirror GET must delegate payload building (windowed or full)");
+assert.match(mirrorRoute, /searchParams\.get\("full"\)/, "mirror GET must support the full-history scope");
+
+// --- UI: admin button + verdict/result surface in the connection panel ---
+const alertsTab = read("src/components/AlertsTab.tsx");
+assert.match(alertsTab, /بررسی کامل و یکسان‌سازی همهٔ موارد/, "connection panel must offer the full-check button");
+assert.match(alertsTab, /runFullReconcile/, "connection panel must call the reconcile endpoint");
+
+console.log("sync-reconcile.test.mjs PASS");
 
 ── FILE: audit/tag-chart-and-chat-v1456.test.mjs  (106 خط) ──
 
