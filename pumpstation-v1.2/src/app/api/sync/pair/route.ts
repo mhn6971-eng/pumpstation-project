@@ -1,6 +1,7 @@
 import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { setCentralSession, setPeerCentralSession } from "@/lib/central-session";
+import { getPairToken, isValidPairToken, newPairToken, PAIR_TOKEN_HEADER, setPairToken } from "@/lib/pair-token";
 import { peerFetch, resolveAndProbePeer } from "@/lib/peer-fetch";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { APP_VERSION } from "@/lib/version";
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
   }
 
   let sessionReady = false;
+  let confirmedCookie = "";
   const pin = typeof body.pin === "string" ? body.pin.trim() : "";
   const totp = typeof body.totp === "string" ? body.totp.trim() : "";
   if (/^\d{4,12}$/.test(pin)) {
@@ -68,12 +70,47 @@ export async function POST(request: Request) {
           if (isSecondary) setCentralSession(user.key, sessionValue);
           else setPeerCentralSession(user.key, sessionValue);
           sessionReady = true;
+          confirmedCookie = cookie;
         }
       }
     } catch {
       sessionReady = false;
     }
   }
+
+  // برقراری توکن جفت‌سازی ماشینی روی لینک پین‌شده؛ از این پس آپدیت و سینک
+  // خودکار بدون PIN کاربر انجام می‌شود. تلاشی و بی‌اثر بر نتیجهٔ جفت‌سازی.
+  let pairTokenReady = false;
+  try {
+    const localToken = await getPairToken();
+    const candidate = localToken || newPairToken();
+    const tokenHeaders: Record<string, string> = { "content-type": "application/json" };
+    if (localToken) tokenHeaders[PAIR_TOKEN_HEADER] = localToken;
+    let tokenRes = await peerFetch(new URL("/api/sync/pair/token", probed.origin), {
+      method: "POST",
+      timeoutMs: 8000,
+      headers: tokenHeaders,
+      body: JSON.stringify({ token: candidate }),
+      expectedFingerprint: probed.fingerprint,
+    }).catch(() => null);
+    if (tokenRes && !tokenRes.ok && tokenRes.status === 401 && confirmedCookie) {
+      // توکن‌های دو طرف ناهم‌خوان‌اند؛ با نشست مدیرِ همتا (PIN داده‌شده) بازنشانی می‌شود.
+      tokenRes = await peerFetch(new URL("/api/sync/pair/token", probed.origin), {
+        method: "POST",
+        timeoutMs: 8000,
+        headers: { "content-type": "application/json", cookie: confirmedCookie },
+        body: JSON.stringify({ token: candidate, forceReset: true }),
+        expectedFingerprint: probed.fingerprint,
+      }).catch(() => null);
+    }
+    if (tokenRes?.ok) {
+      const tokenBody = await tokenRes.json() as { token?: unknown };
+      if (isValidPairToken(tokenBody.token)) {
+        await setPairToken(tokenBody.token);
+        pairTokenReady = true;
+      }
+    }
+  } catch { /* token establishment is retried lazily by sync/update flows */ }
 
   return Response.json({
     ok: true,
@@ -82,5 +119,6 @@ export async function POST(request: Request) {
     matchesVersion: probed.version === APP_VERSION,
     fingerprint: probed.fingerprint,
     sessionReady,
+    pairTokenReady,
   });
 }

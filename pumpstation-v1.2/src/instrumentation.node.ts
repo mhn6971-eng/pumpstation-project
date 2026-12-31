@@ -13,6 +13,7 @@ export async function registerNode() {
     const runtime = globalThis as typeof globalThis & {
       __pumpstationQueueTimer?: NodeJS.Timeout;
       __pumpstationWinccOsTimer?: NodeJS.Timeout;
+      __pumpstationPeerUpdateTimer?: NodeJS.Timeout;
     };
     if (!runtime.__pumpstationQueueTimer) {
       const runQueue = async () => {
@@ -43,6 +44,25 @@ export async function registerNode() {
       runtime.__pumpstationWinccOsTimer = osTimer;
       const firstOsRun = setTimeout(() => void runWinccPoll(), 15_000);
       firstOsRun.unref();
+    }
+    // بررسی پس‌زمینهٔ آپدیت برنامه از سیستم مقابل: بدون مرورگر و بدون PIN.
+    // وقتی سیستم مقابل نسخهٔ جدیدتری داشته باشد سرور خودش دانلود و آپدیت می‌کند.
+    if (!runtime.__pumpstationPeerUpdateTimer) {
+      const runPeerUpdateCheck = async () => {
+        try {
+          const { runBackgroundPeerUpdateCheck } = await import("@/lib/peer-update-background");
+          await runBackgroundPeerUpdateCheck();
+        } catch (error) {
+          await recordEvent({ level: "warn", source: "peer-update", message: "بررسی پس‌زمینهٔ آپدیت برنامه از سیستم مقابل ناموفق بود", detail: error });
+        }
+      };
+      const rawInterval = Number(process.env.PUMPSTATION_PEER_UPDATE_CHECK_MS ?? 60_000);
+      const intervalMs = Number.isInteger(rawInterval) && rawInterval >= 10_000 && rawInterval <= 600_000 ? rawInterval : 60_000;
+      const updateTimer = setInterval(() => void runPeerUpdateCheck(), intervalMs);
+      updateTimer.unref();
+      runtime.__pumpstationPeerUpdateTimer = updateTimer;
+      const firstUpdateRun = setTimeout(() => void runPeerUpdateCheck(), Math.min(20_000, intervalMs));
+      firstUpdateRun.unref();
     }
   }
 

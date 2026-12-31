@@ -421,8 +421,8 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (!alive) return;
         setSecondSystem(data);
         if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
-        if (data.updateAvailable && data.serverVersion && data.sessionReady) {
-          // دانلود بسته فقط با نشست امن برقرار ممکن است؛ بدون نشست اصلاً تلاش نمی‌کند.
+        if (data.updateAvailable && data.serverVersion) {
+          // دانلود بسته با توکن جفت‌سازی ماشینی انجام می‌شود (بدون PIN)؛ همین تلاش در پس‌زمینهٔ سرور هم هست، این مسیر مرورگر برای وقتی است که برنامه باز است.
           // شکست موقت (شبکه/نشست/دانلود) با فاصلهٔ ۶۰ ثانیه دوباره امتحان می‌شود و
           // مهلت deferred سرور (۳۰ دقیقه پس از تلاش ناموفق) هم رعایت می‌شود؛ خطا هم نمایش داده می‌شود.
           const version = data.serverVersion;

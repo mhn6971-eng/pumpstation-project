@@ -3,6 +3,7 @@ import { getAllSettings } from "@/db/seed";
 import { centralSessionFor, peerCentralSessionFor } from "@/lib/central-session";
 import { isNewerVersion } from "@/lib/updater";
 import { peerFetch } from "@/lib/peer-fetch";
+import { readPeerUpdateAttempt } from "@/lib/peer-update";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 
 export type PeerHealthStatus = {
@@ -12,6 +13,7 @@ export type PeerHealthStatus = {
   serverVersion?: string;
   sessionReady?: boolean;
   updateAvailable?: boolean;
+  peerUpdateAttempt?: { version: string; at: number; failed: boolean } | null;
 };
 
 /** Probe only a validated private HTTPS peer; never follow redirects or expose credentials. */
@@ -55,11 +57,13 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
   const updateAvailable = serverVersion
     ? isNewerVersion(serverVersion, APP_VERSION) && config.peerAutoUpdate !== false
     : false;
+  const attempt = await readPeerUpdateAttempt().catch(() => null);
   return {
     role,
     status,
     target: target.origin,
     updateAvailable,
+    peerUpdateAttempt: attempt && attempt.version === serverVersion ? attempt : null,
     ...(serverVersion ? { serverVersion } : {}),
     ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
   };

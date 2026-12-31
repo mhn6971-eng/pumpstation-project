@@ -515,6 +515,25 @@ try {
     }
   }
 
+  # Auto-start at Windows sign-in: refresh Desktop + Startup shortcuts to the hidden VBS launcher.
+  try {
+    $launcherVbsPath = Join-Path $installRoot 'launch-pumpstation.vbs'
+    if (Test-Path -LiteralPath $launcherVbsPath -PathType Leaf) {
+      $shellCom = New-Object -ComObject WScript.Shell
+      foreach ($shortcutPath in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Pumpstation.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pumpstation.lnk'))) {
+        try {
+          $shortcut = $shellCom.CreateShortcut($shortcutPath)
+          $shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
+          $shortcut.Arguments = '"' + $launcherVbsPath + '"'
+          $shortcut.WorkingDirectory = $installRoot
+          $shortcut.Description = 'Pumpstation monitoring system'
+          $iconPath = Join-Path $appDir 'public\brand\logo.ico'
+          if (Test-Path -LiteralPath $iconPath) { $shortcut.IconLocation = $iconPath + ',0' } else { $shortcut.IconLocation = $env:SystemRoot + '\System32\shell32.dll,220' }
+          $shortcut.Save()
+        } catch { }
+      }
+    }
+  } catch { }
   Write-Title 'STEP 7/7 - Start Pumpstation and verify health'
   $launcherPath = Join-Path $installRoot 'launch-pumpstation.ps1'
   $env:PUMPSTATION_LAUNCHER_HIDDEN = '0'

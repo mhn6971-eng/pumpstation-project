@@ -1,6 +1,7 @@
 import { getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { centralSessionFor, clearCentralSession, clearPeerCentralSession, peerCentralSessionFor } from "@/lib/central-session";
+import { ensurePairTrust, getPairToken } from "@/lib/pair-token";
 import { applyPeerUpdate, PeerUpdateError } from "@/lib/peer-update";
 import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { readBoundedJson } from "@/lib/sync-protocol";
@@ -40,12 +41,14 @@ export async function POST(request: Request) {
     const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
     if (!target) return Response.json({ ok: false, error: "نشانی سیستم مقابل تنظیم نشده است" }, { status: 409, headers });
     if (!cfg.peerTlsFingerprint) return Response.json({ ok: false, error: "اثر انگشت TLS سیستم مقابل ثبت نشده است" }, { status: 409, headers });
-    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
-    if (!session) {
-      return Response.json({ ok: false, needsConnect: true, error: "نشست سیستم مقابل آماده نیست" }, { status: 401, headers });
+    let pairToken = await getPairToken();
+    if (!pairToken) pairToken = (await ensurePairTrust(target, cfg.peerTlsFingerprint))?.token ?? "";
+    const session = pairToken ? null : (role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key));
+    if (!pairToken && !session) {
+      return Response.json({ ok: false, needsConnect: true, error: "اعتماد ماشینی به سیستم مقابل آماده نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید" }, { status: 401, headers });
     }
     try {
-      const result = await applyPeerUpdate({ target, fingerprint: cfg.peerTlsFingerprint, cookie: session.cookie, force });
+      const result = await applyPeerUpdate({ target, fingerprint: cfg.peerTlsFingerprint, cookie: session?.cookie ?? "", pairToken, force });
       return Response.json({ ok: true, ...result }, { headers });
     } catch (error) {
       if (error instanceof PeerUpdateError) {

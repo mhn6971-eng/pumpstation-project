@@ -61,12 +61,39 @@ assert.match(health, /isNewerVersion\(serverVersion, APP_VERSION\)/, "updateAvai
 const shell = read("src/components/AppShell.tsx");
 assert.match(shell, /data\.updateAvailable/, "AppShell poll must react to updateAvailable");
 assert.match(shell, /\/api\/sync\/update\/apply/, "AppShell must call the peer-update apply endpoint");
-// Auto-update must retry instead of burning its single per-load attempt:
-// it only fires with a live secure session and reschedules after failures
-// (60s retry cadence, deferred backoff honoured) instead of a one-shot Set.
-assert.match(shell, /data\.updateAvailable && data\.serverVersion && data\.sessionReady/, "auto peer-update must wait for the secure peer session");
+// Auto-update must retry instead of burning its single per-load attempt,
+// and must not wait for a user PIN session (machine pair token + server-side
+// background checker do the job even with no browser open).
+assert.match(shell, /data\.updateAvailable && data\.serverVersion/, "AppShell must react to updateAvailable without a PIN session");
+assert.doesNotMatch(shell, /data\.updateAvailable && data\.serverVersion && data\.sessionReady/, "auto peer-update must not be gated on a user PIN session");
 assert.match(shell, /peerUpdateAttemptedRef\.current\.get\(version\)/, "auto peer-update must schedule the next attempt time");
 assert.match(shell, /retryAfterMs/, "auto peer-update must honour the server deferral backoff");
 assert.doesNotMatch(shell, /peerUpdateAttemptedRef\.current\.has\(/, "the one-shot attempted-set must be gone");
+
+// --- PIN-free machine trust: pair token + server-side background checker ---
+const pairTokenLib = read("src/lib/pair-token.ts");
+assert.match(pairTokenLib, /PAIR_TOKEN_HEADER = "x-pumpstation-pair-token"/, "pair token header must be defined");
+assert.match(pairTokenLib, /ensurePairTrust/, "machine trust must establish without a user PIN");
+const background = read("src/lib/peer-update-background.ts");
+assert.match(background, /runBackgroundPeerUpdateCheck/, "server-side background peer-update checker must exist");
+assert.match(background, /probeLanPeer/, "background check must auto-pin the peer fingerprint when missing");
+const instrumentation = read("src/instrumentation.node.ts");
+assert.match(instrumentation, /__pumpstationPeerUpdateTimer/, "background checker must be registered at server startup");
+assert.match(instrumentation, /runBackgroundPeerUpdateCheck/, "instrumentation must run the background checker");
+const serveManifest = read("src/app/api/sync/update/manifest/route.ts");
+assert.match(serveManifest, /hasValidPairToken/, "update serving must accept the pair token");
+const servePackage = read("src/app/api/sync/update/package/route.ts");
+assert.match(servePackage, /hasValidPairToken/, "package serving must accept the pair token");
+const receiverApply = read("src/app/api/sync/update/apply/route.ts");
+assert.match(receiverApply, /ensurePairTrust/, "receiver must establish machine trust without a PIN session");
+assert.match(receiverApply, /pairToken/, "receiver must pass the pair token to the downloader");
+const peerUpdateLib = read("src/lib/peer-update.ts");
+assert.match(peerUpdateLib, /updater-\$\{manifest\.version\}\.log/, "detached updater output must be captured to a log file");
+const proxyNx = read("src/proxy.ts");
+assert.match(proxyNx, /isReconcileApply/, "proxy must exempt reconcile-apply from the 256KB body cap");
+if (existsSync(path.join(root, "..", "update-windows.ps1"))) {
+  const rootPs1 = read("../update-windows.ps1");
+  assert.match(rootPs1, /GetFolderPath\('Startup'\)/, "updater must register Windows sign-in autostart");
+}
 
 console.log("PASS | peer program update: authenticated serving, pinned download, hash+structure verify, staged apply with backoff");

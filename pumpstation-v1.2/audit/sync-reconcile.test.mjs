@@ -60,7 +60,7 @@ assert.equal(MIRROR_COLLECTIONS.length, 18, "station inventory is 18 collections
 
 // --- Reconcile routes: explicit codes instead of silent stuck queue ---
 const reconcile = read("src/app/api/sync/reconcile/route.ts");
-assert.match(reconcile, /export async function GET\(\)/, "manifest GET endpoint must exist");
+assert.match(reconcile, /export async function GET\(request: Request\)/, "manifest GET endpoint must exist");
 assert.match(reconcile, /export async function POST\(\)/, "run endpoint must exist");
 assert.match(reconcile, /version_mismatch/, "version mismatch on the peer must be reported explicitly");
 assert.match(reconcile, /needs_auth/, "missing/expired peer session must be reported explicitly");
@@ -70,6 +70,9 @@ assert.match(reconcile, /\/api\/sync\/mirror\?full=1/, "repair must pull the FUL
 assert.match(reconcile, /\/api\/sync\/reconcile\/apply/, "repair must send local data back to the peer for applying");
 assert.match(reconcile, /residual_diffs/, "unresolved differences after repair must be reported, not hidden");
 assert.match(reconcile, /withSyncPullGate/, "reconcile must run under the exclusive pull gate");
+assert.match(reconcile, /pairToken/, "reconcile peer calls must use the machine pair token (no user PIN)");
+assert.doesNotMatch(reconcile, /return withSyncPullGate\(async/, "reconcile must not hold the pull gate across network round trips (simultaneous runs from both systems would deadlock)");
+assert.match(reconcile, /withSyncPullGate\(\(\) => applyMirrorPayload/, "only the local apply must be gated");
 
 const applyRoute = read("src/app/api/sync/reconcile/apply/route.ts");
 assert.match(applyRoute, /admin_required/, "peer apply endpoint must require an admin session");

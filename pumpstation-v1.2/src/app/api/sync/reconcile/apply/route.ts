@@ -1,6 +1,7 @@
 import { getSessionUser } from "@/lib/auth";
 import { applyMirrorPayload } from "@/lib/mirror-apply";
 import { MIRROR_COLLECTIONS, type MirrorPayload } from "@/lib/mirror-payload";
+import { hasValidPairToken } from "@/lib/pair-token";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { withSyncPullGate } from "@/lib/sync-pull-gate";
 import { APP_VERSION } from "@/lib/version";
@@ -16,9 +17,13 @@ const headers = { "cache-control": "no-store" };
  */
 export async function POST(request: Request) {
   const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, code: "needs_auth", error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
-  if (user.role !== "admin") {
-    return Response.json({ ok: false, code: "admin_required", error: "یکسان‌سازی کامل فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
+  // نشست مدیر همین سیستم، یا توکن جفت‌سازی ماشینی سیستم مقابل (بدون PIN).
+  const tokenOk = await hasValidPairToken(request);
+  if (!tokenOk) {
+    if (!user) return Response.json({ ok: false, code: "needs_auth", error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+    if (user.role !== "admin") {
+      return Response.json({ ok: false, code: "admin_required", error: "یکسان‌سازی کامل فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
+    }
   }
 
   const parsed = await readBoundedJson(request, 300_000_000);

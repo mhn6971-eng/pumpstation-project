@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
+import { openSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import yauzl from "yauzl";
+import { machineHeaders } from "./pair-token.ts";
 import { peerFetch, type PeerFetchResponse } from "./peer-fetch.ts";
 import { inspectUpdateZip } from "./update-zip.ts";
 import { isNewerVersion } from "./updater.ts";
@@ -242,22 +244,25 @@ let applyInFlight = false;
 export async function applyPeerUpdate(opts: {
   target: URL;
   fingerprint: string;
-  cookie: string;
+  /** نشست کاربری همتا (مسیر قدیمی) — یکی از cookie/pairToken کافی است؛ مسیر خودکار بدون PIN از توکن جفت‌سازی استفاده می‌کند. */
+  cookie?: string;
+  pairToken?: string;
   force?: boolean;
 }): Promise<PeerUpdateOutcome> {
+  const authHeaders = machineHeaders(opts.pairToken ?? "", opts.cookie ?? "");
   let response: PeerFetchResponse;
   try {
     response = await peerFetch(new URL("/api/sync/update/manifest", opts.target), {
       method: "GET",
       timeoutMs: 15_000,
-      headers: { cookie: opts.cookie },
+      headers: authHeaders,
       expectedFingerprint: opts.fingerprint,
     });
   } catch {
     throw new PeerUpdateError("دسترسی به سیستم مقابل برای بررسی بروزرسانی برقرار نشد", 502);
   }
   if (response.status === 401 || response.status === 403) {
-    throw new PeerUpdateError("نشست سیستم مقابل منقضی شده است؛ اتصال امن را دوباره برقرار کنید", 401);
+    throw new PeerUpdateError("اعتماد ماشینی به سیستم مقابل برقرار نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید", 401);
   }
   let manifestBody: { ok?: boolean; version?: unknown; sha256?: unknown; sizeBytes?: unknown } = {};
   try { manifestBody = await response.json() as typeof manifestBody; } catch { /* validated below */ }
@@ -288,7 +293,7 @@ export async function applyPeerUpdate(opts: {
       packageResponse = await peerFetch(new URL("/api/sync/update/package", opts.target), {
         method: "GET",
         timeoutMs: 120_000,
-        headers: { cookie: opts.cookie },
+        headers: authHeaders,
         expectedFingerprint: opts.fingerprint,
         maxResponseBytes: MAX_PACKAGE_BYTES,
       });
@@ -337,13 +342,18 @@ export async function applyPeerUpdate(opts: {
       return { outcome: "staged", version: manifest.version, dryRun: true, stageDir: stageRoot, sha256: manifest.sha256 };
     }
 
+    // خروجی آپدیتر در لاگ ذخیره می‌شود تا اگر تعویض فایل/بیلد وسط کار شکست خورد،
+    // دلیلش قابل خواندن باشد (قبلاً stdio نادیده گرفته می‌شد و شکست پنهان می‌ماند).
+    const updaterLog = path.join(dir, `updater-${manifest.version}.log`);
+    let logFd: number | undefined;
+    try { logFd = openSync(updaterLog, "a"); } catch { logFd = undefined; }
     const child = spawn("powershell.exe", [
       "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath,
     ], {
       cwd: stageRoot,
       detached: true,
       windowsHide: true,
-      stdio: "ignore",
+      stdio: ["ignore", logFd ?? "ignore", logFd ?? "ignore"],
       env: { ...process.env },
     });
     await new Promise<void>((resolve, reject) => {
@@ -356,6 +366,11 @@ export async function applyPeerUpdate(opts: {
   } finally {
     applyInFlight = false;
   }
+}
+
+/** آخرین تلاش آپدیت peer (برای نمایش وضعیت در پنل اتصال). */
+export async function readPeerUpdateAttempt(): Promise<AttemptMarker | null> {
+  return readAttempt();
 }
 
 /** Stream helper for the serving route (package bytes from the cached bundle). */

@@ -67,7 +67,7 @@ export default function AlertsTab() {
   const [remote, setRemote] = useState<{ status: "unknown" | "recent" | "stale"; ageSeconds: number | null }>({ status: "unknown", ageSeconds: null });
   const [secondBrowser, setSecondBrowser] = useState(false);
   const [peerAddresses, setPeerAddresses] = useState({ system1Address: state.settings.system1Address, system2Address: state.settings.system2Address });
-  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean }>({ status: "unknown" });
+  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean; peerUpdateAttempt?: { version: string; at: number; failed: boolean } | null }>({ status: "unknown" });
   const [peerChecking, setPeerChecking] = useState(false);
   const [applyingPeerUpdate, setApplyingPeerUpdate] = useState(false);
   const [localInfo, setLocalInfo] = useState<{ role: "primary" | "secondary"; httpsPort: number; ips: string[]; addresses: string[] } | null>(null);
@@ -316,7 +316,7 @@ export default function AlertsTab() {
             <>
               <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>نسخهٔ {peerStatus.serverVersion} روی سیستم مقابل آماده است</span>
               {state.me.role === "admin" && <button type="button" className="btn tiny green" disabled={applyingPeerUpdate} onClick={() => void applyPeerUpdateNow()}>{applyingPeerUpdate ? "در حال دریافت…" : "دریافت و بروزرسانی از سیستم مقابل"}</button>}
-              {peerStatus.sessionReady === false && <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>دریافت آپدیت (خودکار یا دستی) نیازمند اتصال امن است؛ ابتدا اتصال امن را با PIN تأیید کنید</span>}
+              {peerStatus.peerUpdateAttempt?.failed && <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>آخرین تلاش خودکار آپدیت ناموفق بود؛ برنامه خودش دوباره تلاش می‌کند — اگر ادامه داشت، از دکمهٔ دریافت و بروزرسانی استفاده کنید</span>}
             </>
           )}
         </div>

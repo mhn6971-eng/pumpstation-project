@@ -126,7 +126,8 @@ export default function proxy(request: NextRequest) {
       (request.headers.get("content-type") ?? "").toLowerCase().includes("multipart/form-data");
     const isSelectedBackup = pathname === "/api/backups/selected" && request.method === "POST";
     const isWinccImport = pathname === "/api/wincc-import" && request.method === "POST";
-    const bodyLimit = isUpdateZipUpload ? 110 * 1024 * 1024 : isWinccImport ? 55 * 1024 * 1024 : isSelectedBackup ? 25 * 1024 * 1024 : MAX_BODY_BYTES;
+    const isReconcileApply = pathname === "/api/sync/reconcile/apply" && request.method === "POST";
+    const bodyLimit = isUpdateZipUpload ? 110 * 1024 * 1024 : isWinccImport ? 55 * 1024 * 1024 : isSelectedBackup ? 25 * 1024 * 1024 : isReconcileApply ? 320 * 1024 * 1024 : MAX_BODY_BYTES;
     const declared = Number(request.headers.get("content-length") ?? 0);
     if (declared > bodyLimit) {
       return NextResponse.json(
