@@ -12,6 +12,7 @@ from pathlib import Path
 import zipfile
 
 APP = Path(__file__).resolve().parent.parent
+REPO_ROOT = APP.parent
 ROOT_FILES = (
     '.gitignore', 'CODE-MAP_FA.md', 'CODE_ALL_FA.txt', 'README_PREVIEW_FA.md',
     'package.json', 'package-lock.json', 'next.config.ts', 'tsconfig.json',
@@ -19,6 +20,11 @@ ROOT_FILES = (
     'launch-pumpstation.ps1', 'launch-pumpstation.vbs', 'data/roster.sample.json',
 )
 DIRECTORIES = ('src', 'public', 'scripts', 'audit', 'docs', 'drizzle', 'deploy')
+# Manual-update launchers that must sit at the ZIP root, next to the
+# pumpstation-v1.2 folder, so the user can simply double-click
+# update-windows.bat after extracting (regression fix for 1.4.59-1.4.71
+# packages that shipped without any runnable installer/update entry).
+EXTRA_ROOT_FILES = ('update-windows.bat', 'update-windows.ps1', 'README-UPDATE-FA.txt')
 DENIED_DIRS = {'.git', 'node_modules', '.next', '.data', '.audit', 'coverage', 'dist', 'out', 'build', '__pycache__'}
 
 
@@ -59,6 +65,12 @@ def main() -> None:
                     raise SystemExit(f'Symlink not allowed: {p}')
                 if p.is_file() and include_file(p):
                     files.append(p)
+    extra_root_files = []
+    for name in EXTRA_ROOT_FILES:
+        p = REPO_ROOT / name
+        if not p.is_file() or p.is_symlink():
+            raise SystemExit(f'Missing or unsafe ZIP-root file: {name} (expected next to the pumpstation-v1.2 folder)')
+        extra_root_files.append(p)
     pkg = json.loads((APP / 'package.json').read_text(encoding='utf-8'))
     lock = json.loads((APP / 'package-lock.json').read_text(encoding='utf-8'))
     if pkg.get('name') != 'pumpstation-monitoring' or pkg.get('version') != lock.get('version') or pkg.get('version') != lock.get('packages', {}).get('', {}).get('version'):
@@ -67,7 +79,9 @@ def main() -> None:
     with zipfile.ZipFile(output, mode='x', compression=zipfile.ZIP_STORED) as archive:
         for file in sorted(files):
             archive.write(file, 'pumpstation-v1.2/' + file.relative_to(APP).as_posix())
-    print(f'Created {output}: version {pkg["version"]}, {len(files)} files')
+        for file in extra_root_files:
+            archive.write(file, file.name)
+    print(f'Created {output}: version {pkg["version"]}, {len(files) + len(extra_root_files)} files')
     print('Review contents for secrets and validate with inspectUpdateZip before delivery.')
 
 
