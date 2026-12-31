@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.74   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 264841c
-تاریخ تولید: 2026-12-31   |   305 فایل   |   51,173 خط
+نسخهٔ برنامه: 1.4.75   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 7d85283
+تاریخ تولید: 2026-12-31   |   305 فایل   |   51,218 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   448 خط
+     CHANGES-LOG-FA.txt                                   457 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -131,7 +131,7 @@
   ۶) رابط کاربری (src/components)
      src/components/context.tsx                           31 خط
      src/components/ui.tsx                                136 خط
-     src/components/AppShell.tsx                          981 خط
+     src/components/AppShell.tsx                          1009 خط
      src/components/Login.tsx                             118 خط
      src/components/Dashboard.tsx                         417 خط
      src/components/MotorCard.tsx                         137 خط
@@ -146,7 +146,7 @@
      src/components/ChartModal.tsx                        537 خط
      src/components/PrintBar.tsx                          77 خط
      src/components/PrintHeader.tsx                       43 خط
-     src/components/AlertsTab.tsx                         568 خط
+     src/components/AlertsTab.tsx                         569 خط
      src/components/ProblemsTab.tsx                       27 خط
      src/components/TrainingTab.tsx                       103 خط
      src/components/TechnicalGuides.tsx                   40 خط
@@ -325,7 +325,7 @@
      audit/motor-diagnostics.test.mjs                     57 خط
      audit/motor-hours.test.mjs                           96 خط
      audit/peer-chat.test.mjs                             27 خط
-     audit/peer-update.test.mjs                           66 خط
+     audit/peer-update.test.mjs                           73 خط
      audit/periodic-alerts.test.mjs                       47 خط
      audit/sync-reconcile.test.mjs                        94 خط
      audit/tag-chart-and-chat-v1456.test.mjs              106 خط
@@ -398,7 +398,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.74",
+  "version": "1.4.75",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -410,13 +410,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.74",
+  "version": "1.4.75",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.74",
+      "version": "1.4.75",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7581,7 +7581,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (448 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (457 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7596,6 +7596,15 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.75: اصلاح آپدیت خودکار peer — تلاش مجدد به‌جای تلاش یک‌بارهٔ سوخته و شرط نشست امن
+------------------------------------------------------------------------------
+- گزارش کاربر: روی سیستم ۱ نسخهٔ ۱.۴.۷۴ نصب شد ولی آپدیت خودکار سیستم ۲ (روی ۱.۴.۷۳) انجام نشد و پنل فقط «نسخه‌ها با هم فرق دارند» نشان می‌داد.
+- علت ریشه‌ای در AppShell: تلاش خودکارِ آپدیت peer فقط وقتی sessionReady هم برقرار باشد انجام نمی‌شد (بدون قید نشست امن تلاش می‌کرد و روت با 401 needsConnect ردش می‌کرد)، نسخه در یک Set «تلاش‌شده» ثبت می‌شد و نتیجهٔ تلاش (حتی خطا) بی‌صدا دور ریخته می‌شد؛ یعنی هر تلاش ناموفق تا رفرش صفحه/بستن و باز کردن برنامه برای همیشه سوخته بود و پنل فقط اختلاف نسخه را نشان می‌داد.
+- فیکس: تلاش خودکار فقط وقتی sessionReady==true انجام می‌شود؛ به‌جای Set یک‌باره، Map زمان تلاش بعدی نگه داشته می‌شود — خطا → تلاش دوباره پس از ۶۰ ثانیه با نمایش پیام خطا روی صفحه، outcome‏ deferred → پس از retryAfterMs سرور (مهلت ۳۰ دقیقه‌ای تلاش ناموفق)، busy → ۳۰ ثانیه، و restarting/staged/up-to-date/disabled → پایان برای آن نسخه. همچنین در پنل اتصال وقتی آپدیت آماده است ولی نشست امن نیست، هشدار «ابتدا اتصال امن را با PIN تأیید کنید» نمایش داده می‌شود.
+- راه‌حل فوری روی نسخهٔ فعلی (بدون انتظار برای این انتشار): روی سیستم ۲ اتصال امن با PIN را تأیید کنید، تیک «بروزرسانی خودکار» روشن باشد، صفحه را یک بار رفرش کنید (تلاش سوخته پاک می‌شود) و با حساب مدیر دکمهٔ «دریافت و بروزرسانی از سیستم مقابل» را بزنید؛ یا نصب دستی زیپ روی سیستم ۲.
+- همهٔ قابلیت‌های ۱.۴.۷۴ حفظ شده‌اند: بررسی کامل و یکسان‌سازی همهٔ موارد، آپدیت خودکار peer سیستم ۲ (اکنون با تلاش مجدد واقعی)، گزارش‌های PDF و پوشه‌های Process-Reports/PM-Reports، اصلاح کارکرد ماهانه، و فایل WinCC هر تگ در سربرگ گزارش WinCC.
+- آزمون‌ها: asserts جدید در audit/peer-update.test.mjs (شرط sessionReady، زمان‌بندی تلاش مجدد، رعایت retryAfterMs، حذف Set یک‌باره)؛ typecheck و تست‌های peer-update/sync-reconcile/bidirectional/lan/mirror پاس؛ نصب تازه روی زیپ هم پاس شد.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.74: بررسی کامل و یکسان‌سازی همهٔ موارد بین سیستم ۱ و ۲ (مانیفست + تعمیر دوطرفه + نتیجهٔ visible در پنل اتصال)
 ------------------------------------------------------------------------------
@@ -23700,7 +23709,7 @@ export function Spinner({ label = "در حال دریافت…" }: { label?: str
   );
 }
 
-── FILE: src/components/AppShell.tsx  (981 خط) ──
+── FILE: src/components/AppShell.tsx  (1009 خط) ──
 
 "use client";
 
@@ -23800,7 +23809,8 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
   const [mainLoginBusy, setMainLoginBusy] = useState(false);
   const syncBusyRef = useRef(false);
   const lastMirrorAtRef = useRef(0);
-  const peerUpdateAttemptedRef = useRef<Set<string>>(new Set());
+  // زمان تلاش بعدی آپدیت خودکار peer برای هر نسخه؛ شکست، نسخه را برای همیشه نمی‌سوزاند (برخلاف Set قبلی که فقط یک تلاش در هر بار باز شدن صفحه داشت).
+  const peerUpdateAttemptedRef = useRef<Map<string, number>>(new Map());
   const [secondSystem, setSecondSystem] = useState<DeviceStatus>({ status: "unknown", ageSeconds: null });
   const [connectionChecking, setConnectionChecking] = useState(false);
   const [unreadChat, setUnreadChat] = useState<{ count: number; latest: PeerChatNotice | null }>({ count: 0, latest: null });
@@ -24124,9 +24134,36 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (!alive) return;
         setSecondSystem(data);
         if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
-        if (data.updateAvailable && data.serverVersion && !peerUpdateAttemptedRef.current.has(data.serverVersion)) {
-          peerUpdateAttemptedRef.current.add(data.serverVersion);
-          void fetch("/api/sync/update/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}), cache: "no-store" }).catch(() => {});
+        if (data.updateAvailable && data.serverVersion && data.sessionReady) {
+          // دانلود بسته فقط با نشست امن برقرار ممکن است؛ بدون نشست اصلاً تلاش نمی‌کند.
+          // شکست موقت (شبکه/نشست/دانلود) با فاصلهٔ ۶۰ ثانیه دوباره امتحان می‌شود و
+          // مهلت deferred سرور (۳۰ دقیقه پس از تلاش ناموفق) هم رعایت می‌شود؛ خطا هم نمایش داده می‌شود.
+          const version = data.serverVersion;
+          const nextAllowedAt = peerUpdateAttemptedRef.current.get(version) ?? 0;
+          if (Date.now() >= nextAllowedAt) {
+            peerUpdateAttemptedRef.current.set(version, Date.now() + 60_000);
+            void (async () => {
+              try {
+                const res = await fetch("/api/sync/update/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}), cache: "no-store" });
+                const body = await res.json().catch(() => null) as { ok?: boolean; outcome?: string; retryAfterMs?: number; error?: string } | null;
+                if (!res.ok || !body?.ok) {
+                  peerUpdateAttemptedRef.current.set(version, Date.now() + 60_000);
+                  if (body?.error) toast(body.error, "error");
+                  return;
+                }
+                if (body.outcome === "deferred") {
+                  peerUpdateAttemptedRef.current.set(version, Date.now() + Math.max(60_000, body.retryAfterMs ?? 60_000));
+                } else if (body.outcome === "busy") {
+                  peerUpdateAttemptedRef.current.set(version, Date.now() + 30_000);
+                } else {
+                  peerUpdateAttemptedRef.current.set(version, Number.POSITIVE_INFINITY);
+                  if (body.outcome === "staged") toast("نسخهٔ جدید سیستم مقابل دریافت و آماده شد؛ برای اعمال آن برنامه یک بار بسته و باز می‌شود");
+                }
+              } catch {
+                peerUpdateAttemptedRef.current.set(version, Date.now() + 60_000);
+              }
+            })();
+          }
         }
       } catch {
         if (alive) setSecondSystem({ status: "unknown", ageSeconds: null });
@@ -24139,7 +24176,7 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
     window.addEventListener("ps-sync-trigger", runSync);
     window.addEventListener("online", onOnline);
     return () => { alive = false; window.clearInterval(timer); window.removeEventListener("ps-sync-trigger", runSync); window.removeEventListener("online", onOnline); };
-  }, [syncOutboxNow]);
+  }, [syncOutboxNow, toast]);
 
   // آماده‌سازی Web Audio در اولین تعامل کاربر تا زنگ پیامک حتی هنگام بی‌توجهی اپراتور پخش شود
   useEffect(() => {
@@ -28251,7 +28288,7 @@ export default function PrintHeader({ reportNumber, reportDate, recipient, subje
   );
 }
 
-── FILE: src/components/AlertsTab.tsx  (568 خط) ──
+── FILE: src/components/AlertsTab.tsx  (569 خط) ──
 
 "use client";
 
@@ -28571,6 +28608,7 @@ export default function AlertsTab() {
             <>
               <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>نسخهٔ {peerStatus.serverVersion} روی سیستم مقابل آماده است</span>
               {state.me.role === "admin" && <button type="button" className="btn tiny green" disabled={applyingPeerUpdate} onClick={() => void applyPeerUpdateNow()}>{applyingPeerUpdate ? "در حال دریافت…" : "دریافت و بروزرسانی از سیستم مقابل"}</button>}
+              {peerStatus.sessionReady === false && <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>دریافت آپدیت (خودکار یا دستی) نیازمند اتصال امن است؛ ابتدا اتصال امن را با PIN تأیید کنید</span>}
             </>
           )}
         </div>
@@ -51083,7 +51121,7 @@ assert.ok(shellSrc.includes("ps-peer-chat-focus"));
 
 console.log("peer-chat.test.mjs: ALL PASS");
 
-── FILE: audit/peer-update.test.mjs  (66 خط) ──
+── FILE: audit/peer-update.test.mjs  (73 خط) ──
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -51148,6 +51186,13 @@ assert.match(health, /isNewerVersion\(serverVersion, APP_VERSION\)/, "updateAvai
 const shell = read("src/components/AppShell.tsx");
 assert.match(shell, /data\.updateAvailable/, "AppShell poll must react to updateAvailable");
 assert.match(shell, /\/api\/sync\/update\/apply/, "AppShell must call the peer-update apply endpoint");
+// Auto-update must retry instead of burning its single per-load attempt:
+// it only fires with a live secure session and reschedules after failures
+// (60s retry cadence, deferred backoff honoured) instead of a one-shot Set.
+assert.match(shell, /data\.updateAvailable && data\.serverVersion && data\.sessionReady/, "auto peer-update must wait for the secure peer session");
+assert.match(shell, /peerUpdateAttemptedRef\.current\.get\(version\)/, "auto peer-update must schedule the next attempt time");
+assert.match(shell, /retryAfterMs/, "auto peer-update must honour the server deferral backoff");
+assert.doesNotMatch(shell, /peerUpdateAttemptedRef\.current\.has\(/, "the one-shot attempted-set must be gone");
 
 console.log("PASS | peer program update: authenticated serving, pinned download, hash+structure verify, staged apply with backoff");
 
