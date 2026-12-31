@@ -1,7 +1,7 @@
 ==============================================================================
 کد کامل برنامه — سامانهٔ پایش ایستگاه پمپاژ زیرزمینی (تونل انتقال آب گلاب)
-نسخهٔ برنامه: 1.4.75   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: 7d85283
-تاریخ تولید: 2026-12-31   |   305 فایل   |   51,218 خط
+نسخهٔ برنامه: 1.4.76   |   شاخه: arena/65b9f350-pumpstation-project   |   کامیت: c7074f7
+تاریخ تولید: 2026-12-31   |   308 فایل   |   51,579 خط
 ==============================================================================
 
 این فایل، «نسخهٔ خوانا»ی کل کد برنامه است؛ هر فایل کامل و بدون حذف درج شده و
@@ -19,7 +19,7 @@
      package.json                                         62 خط
      package-lock.json                                    7100 خط
      CODE-MAP_FA.md                                       71 خط
-     CHANGES-LOG-FA.txt                                   457 خط
+     CHANGES-LOG-FA.txt                                   468 خط
      docs/AI_MAINTENANCE_GUIDE_FA.md                      171 خط
      docs/UPDATE_REDESIGN_FA.md                           128 خط
      docs/SELECTED_BACKUP_FA.md                           25 خط
@@ -124,9 +124,9 @@
      src/app/report/[id]/page.tsx                         535 خط
      src/app/totals/page.tsx                              80 خط
      src/app/globals.css                                  2754 خط
-     src/proxy.ts                                         157 خط
+     src/proxy.ts                                         158 خط
      src/instrumentation.ts                               32 خط
-     src/instrumentation.node.ts                          72 خط
+     src/instrumentation.node.ts                          92 خط
 
   ۶) رابط کاربری (src/components)
      src/components/context.tsx                           31 خط
@@ -191,7 +191,7 @@
      scripts/generate-code-all.mjs                        216 خط
      scripts/extract-code-all.mjs                         70 خط
      scripts/package-update.py                            90 خط
-     scripts/update-windows.ps1                           563 خط
+     scripts/update-windows.ps1                           582 خط
      scripts/test-fresh-install.mjs                       247 خط
      scripts/stackblitz-warning.mjs                       14 خط
 
@@ -276,14 +276,15 @@
      src/app/api/sync/bundle/route.ts                     53 خط
      src/app/api/sync/discover/route.ts                   26 خط
      src/app/api/sync/local-info/route.ts                 24 خط
-     src/app/api/sync/mirror/route.ts                     75 خط
-     src/app/api/sync/pair/route.ts                       87 خط
+     src/app/api/sync/mirror/route.ts                     83 خط
+     src/app/api/sync/pair/route.ts                       125 خط
+     src/app/api/sync/pair/token/route.ts                 45 خط
      src/app/api/sync/pull/route.ts                       19 خط
-     src/app/api/sync/reconcile/apply/route.ts            58 خط
-     src/app/api/sync/reconcile/route.ts                  260 خط
-     src/app/api/sync/update/apply/route.ts               64 خط
-     src/app/api/sync/update/manifest/route.ts            28 خط
-     src/app/api/sync/update/package/route.ts             32 خط
+     src/app/api/sync/reconcile/apply/route.ts            63 خط
+     src/app/api/sync/reconcile/route.ts                  267 خط
+     src/app/api/sync/update/apply/route.ts               67 خط
+     src/app/api/sync/update/manifest/route.ts            31 خط
+     src/app/api/sync/update/package/route.ts             34 خط
      src/app/api/wincc-import/route.ts                    167 خط
      src/app/api/wincc-os/route.ts                        356 خط
      src/components/JalaliDatePicker.tsx                  103 خط
@@ -300,9 +301,11 @@
      src/lib/mirror-payload.ts                            153 خط
      src/lib/motor-diagnostics.ts                         120 خط
      src/lib/motor-hours.ts                               271 خط
+     src/lib/pair-token.ts                                108 خط
      src/lib/peer-fetch.ts                                336 خط
-     src/lib/peer-health.ts                               67 خط
-     src/lib/peer-update.ts                               365 خط
+     src/lib/peer-health.ts                               71 خط
+     src/lib/peer-update-background.ts                    42 خط
+     src/lib/peer-update.ts                               380 خط
      src/lib/periodic-alert-rules.ts                      66 خط
      src/lib/periodic-alerts.ts                           95 خط
      src/lib/repair-request.ts                            77 خط
@@ -325,9 +328,9 @@
      audit/motor-diagnostics.test.mjs                     57 خط
      audit/motor-hours.test.mjs                           96 خط
      audit/peer-chat.test.mjs                             27 خط
-     audit/peer-update.test.mjs                           73 خط
+     audit/peer-update.test.mjs                           100 خط
      audit/periodic-alerts.test.mjs                       47 خط
-     audit/sync-reconcile.test.mjs                        94 خط
+     audit/sync-reconcile.test.mjs                        97 خط
      audit/tag-chart-and-chat-v1456.test.mjs              106 خط
      audit/wincc-file-panel.test.mjs                      43 خط
      audit/wincc-import.test.mjs                          358 خط
@@ -398,7 +401,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   },
-  "version": "1.4.75",
+  "version": "1.4.76",
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.5"
@@ -410,13 +413,13 @@
 
 {
   "name": "pumpstation-monitoring",
-  "version": "1.4.75",
+  "version": "1.4.76",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "pumpstation-monitoring",
-      "version": "1.4.75",
+      "version": "1.4.76",
       "dependencies": {
         "@electric-sql/pglite": "^0.5.15",
         "dotenv": "17.3.1",
@@ -7581,7 +7584,7 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
 - گزارش دستی و چک‌لیست بازدید روزانهٔ هشت پمپ: `src/lib/manual-report.ts`, `src/components/Dashboard.tsx`, `src/app/report/[id]/page.tsx` و `src/lib/channel-report.ts`. تیک بازدید به معنای سالم‌بودن نیست.
 - مرخصی و جایگزینی دو نفر شیفت: `shift.person` در actions، `withTemporaryMembers` و `ShiftCalendar.tsx`؛ مختص روز عملیاتی، روستر دائم بدون تغییر.
 
-── FILE: CHANGES-LOG-FA.txt  (457 خط) ──
+── FILE: CHANGES-LOG-FA.txt  (468 خط) ──
 
 ==============================================================================
 دفترچهٔ تاریخچهٔ تغییرات برنامه (داخل فایل‌های برنامه) — Pumpstation
@@ -7596,6 +7599,17 @@ rg -n "پلاک موتور|MOTOR_BRAND|1800" src/components/MotorVisual.tsx src/
   شناسهٔ پوشه: 1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
   لینک پوشه: https://drive.google.com/drive/folders/1I_ouC9U_1oIS2yNhdYeU9CB68diJfYnv
 
+------------------------------------------------------------------------------
+تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.76: آپدیت و همگام‌سازی کاملاً خودکار بدون PIN (توکن جفت‌سازی ماشینی + چک‌کنندهٔ پس‌زمینهٔ سرور) و اجرای خودکار با روشن شدن ویندوز
+------------------------------------------------------------------------------
+- درخواست صریح کاربر: «نیازی به PIN نباشه؛ تا برنامهٔ جدید را روی سیستم ۱ می‌ریزم سیستم ۲ خودش خودکار بگیرد و آپدیت کند، نه اینکه بروم روی سیستم ۲ دکمه بزنم»؛ «وقتی سیستم روشن می‌شود برنامه خودکار بیاید بالا»؛ «وقتی روی سیستم ۱ و ۲ همگام‌سازی می‌زنم هر دو همزمان همگام شوند و چیزی عقب نیفتد — دقیقاً هرچه در سیستم ۱ و ۲ هست یکی باشد، سره‌سوزنی تفاوت نباشد»؛ «رفته بودم روی سیستم ۲ زدم نسخهٔ ۷۵ نصب شود، نوشت در حال آپدیت ولی آپدیت نشد»؛ «هر بار آپدیت می‌دهی هی سیستم را ریست می‌کنم، نصب نمی‌شود».
+- علت‌های ریشه‌ای: (۱) دانلود بستهٔ آپدیت و pull آینه به نشست کاربری (PIN) سمت مقابل وابسته بودند و هیچ بررسی پس‌زمینه‌ای در سرور نبود — بدون مرورگرِ واردشده هیچ تلاشی نمی‌شد. (۲) آپدیترِ جدا (detached) خروجی‌اش دور ریخته می‌شد؛ شکست تعویض فایل بی‌صدا می‌ماند و کاربر فقط می‌دید «در حال آپدیت» ولی نسخه عوض نشده. (۳) پروکسی برای همهٔ APIها سقف ۲۵۶KB داشت و payload کاملِ ارسال در یکسان‌سازی روی دادهٔ واقعی رد می‌شد. (۴) اجرای reconcile از هر دو طرف همزمان روی گیت انحصاری کل عملیات می‌توانست قفل متقابل بسازد. (۵) اسکریپت آپدیت میانبر پوشهٔ Startup نمی‌ساخت.
+- فیکس آپدیت بدون PIN: توکن جفت‌سازی ماشینی (pairToken، فقط محلی روی هر دستگاه، هرگز replicate نمی‌شود) هنگام جفت‌سازی/اولین تماس روی لینک HTTPS پین‌شده خودکار برقرار می‌شود؛ روت‌های ماشین‌به‌ماشین (مانیفست/بستهٔ آپدیت، آینه، مانیفست و اعمال یکسان‌سازی) توکن را هم قبول می‌کنند. دانلود آپدیت هم سمت فرستنده (دورهٔ راه‌اندازی بدون توکن) و هم گیرنده بدون کوکی کار می‌کند؛ یکپارچگی با SHA-256 و پین اثر انگشت گواهی حفظ شده است.
+- چک‌کنندهٔ پس‌زمینهٔ سرور (instrumentation، هر ۶۰ ثانیه): اگر اثر انگشت ثبت نشده باشد آن را خودکار پین می‌کند، توکن جفت‌سازی را برقرار می‌کند و در صورت جدیدتر بودن نسخهٔ مقابل، بسته را دانلود/راستی‌آزمایی/استخراج و آپدیتر ویندوز را اجرا می‌کند — بدون مرورگر، بدون PIN، بدون دکمه. تلاش مرورگر هم دیگر به نشست کاربری گره نیست و زمان‌بندی تلاش مجدد (۶۰ ثانیه/deferred) حفظ شد. خروجی آپدیتر جدا در ‎peer-update/updater-<version>.log‎ ذخیره و آخرین تلاش در وضعیت پنل اتصال نمایش داده می‌شود.
+- فیکس همگام‌سازی: pull دوره‌ای و یکسان‌سازی کامل با توکن ماشینی بدون PIN کار می‌کنند (نشست کاربری فقط سازگاری با همتای قدیمی). استثنای حجم پروکسی برای ‎/api/sync/reconcile/apply‎ (تا محتوای کامل تاریخچه رد نشود). گیت انحصاری فقط دور اعمال محلی گرفته می‌شود تا فشردن همزمان روی هر دو سیستم قفل متقابل نسازد. مانیفست هر ۱۸ مجموعه روی همهٔ تاریخچه دقیقاً مقایسه و در پایان راستی‌آزمایی می‌شود.
+- اجرای خودکار با ویندوز: اسکریپت آپدیت (ریشه و نسخهٔ داخل برنامه، بایت‌به‌بایت یکسان) در مرحلهٔ ۷ میانبرهای Desktop و Startup را به لانچر مخفی VBS تازه می‌کند؛ از آپدیت بعدی به بعد با هر ورود به ویندوز برنامه خودش بالا می‌آید. دربارهٔ «ریست کردن سیستم»: آپدیتر برای تعویض فایل‌های در حال اجرا برنامه را می‌بندد و دوباره بالا می‌آورد (ریستارت خودِ برنامه، نه ویندوز)؛ اگر پروسه‌های Node جاافتاده پورت/فایل را قفل نگه دارند آپدیت با خطای مشخص متوقف می‌شود و لاگش در updater-<version>.log و پنل اتصال دیده می‌شود.
+- آزمون‌ها: asserts جدید در peer-update/sync-reconcile (چک‌کنندهٔ پس‌زمینه، توکن، گیت فقط دور اعمال، استثنای پروکسی، Startup)؛ typecheck پاس. شبیه‌سازی زندهٔ دوگره‌ای (دو سرور واقعی، سیستم ۱ روی نسخهٔ جدیدتر): چک‌کنندهٔ پس‌زمینهٔ سیستم ۲ بدون هیچ PIN/دکمه/مرورگری اثر انگشت را پین، توکن را برقرار، بسته را دانلود و راستی‌آزمایی و آماده کرد؛ پس از هم‌نسخه‌شدن، یکسان‌سازی کامل بدون هیچ connect انجام شد، فشردن همزمان از هر دو طرف کامل شد و هر ۱۸ مجموعه در تعداد و هش دقیقاً یکسان بودند. نصب تازه روی زیپ هم پاس شد.
+- نصب: سیستم ۱ را دستی با این زیپ به ۱.۴.۷۶ برسانید؛ سیستم ۲ (۷۳ یا ۷۴) خودش در پس‌زمینه می‌گیرد و آپدیت می‌کند — نه PIN می‌خواهد نه دکمه. بعد از آن هم همین‌طور: فقط سیستم ۱ دستی، بقیه خودکار. برای همگام‌سازی دقیق، کافی است روی یکی از دو سیستم «بررسی کامل و یکسان‌سازی همهٔ موارد» را بزنید (فشار همزمان از هر دو طرف هم امن است). فال‌بک همیشگی نصب دستی زیپ روی هر سیستم است.
 ------------------------------------------------------------------------------
 تاریخ: ۱۴۰۵/۱۰/۰۴ (2026-12-25) — نسخهٔ 1.4.75: اصلاح آپدیت خودکار peer — تلاش مجدد به‌جای تلاش یک‌بارهٔ سوخته و شرط نشست امن
 ------------------------------------------------------------------------------
@@ -23271,7 +23285,7 @@ textarea.input {
   .motor-hours-report .note { color: #111; background: #fff; padding: 2px 4px; font-size: 7.5pt; }
 }
 
-── FILE: src/proxy.ts  (157 خط) ──
+── FILE: src/proxy.ts  (158 خط) ──
 
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -23401,7 +23415,8 @@ export default function proxy(request: NextRequest) {
       (request.headers.get("content-type") ?? "").toLowerCase().includes("multipart/form-data");
     const isSelectedBackup = pathname === "/api/backups/selected" && request.method === "POST";
     const isWinccImport = pathname === "/api/wincc-import" && request.method === "POST";
-    const bodyLimit = isUpdateZipUpload ? 110 * 1024 * 1024 : isWinccImport ? 55 * 1024 * 1024 : isSelectedBackup ? 25 * 1024 * 1024 : MAX_BODY_BYTES;
+    const isReconcileApply = pathname === "/api/sync/reconcile/apply" && request.method === "POST";
+    const bodyLimit = isUpdateZipUpload ? 110 * 1024 * 1024 : isWinccImport ? 55 * 1024 * 1024 : isSelectedBackup ? 25 * 1024 * 1024 : isReconcileApply ? 320 * 1024 * 1024 : MAX_BODY_BYTES;
     const declared = Number(request.headers.get("content-length") ?? 0);
     if (declared > bodyLimit) {
       return NextResponse.json(
@@ -23464,7 +23479,7 @@ export async function onRequestError(error: unknown, request: RequestLike, conte
   }
 }
 
-── FILE: src/instrumentation.node.ts  (72 خط) ──
+── FILE: src/instrumentation.node.ts  (92 خط) ──
 
 /**
  * منطق مخصوص Node: ثبت خطاهای کشنده و خاموشی تمیز دیتابیس.
@@ -23481,6 +23496,7 @@ export async function registerNode() {
     const runtime = globalThis as typeof globalThis & {
       __pumpstationQueueTimer?: NodeJS.Timeout;
       __pumpstationWinccOsTimer?: NodeJS.Timeout;
+      __pumpstationPeerUpdateTimer?: NodeJS.Timeout;
     };
     if (!runtime.__pumpstationQueueTimer) {
       const runQueue = async () => {
@@ -23511,6 +23527,25 @@ export async function registerNode() {
       runtime.__pumpstationWinccOsTimer = osTimer;
       const firstOsRun = setTimeout(() => void runWinccPoll(), 15_000);
       firstOsRun.unref();
+    }
+    // بررسی پس‌زمینهٔ آپدیت برنامه از سیستم مقابل: بدون مرورگر و بدون PIN.
+    // وقتی سیستم مقابل نسخهٔ جدیدتری داشته باشد سرور خودش دانلود و آپدیت می‌کند.
+    if (!runtime.__pumpstationPeerUpdateTimer) {
+      const runPeerUpdateCheck = async () => {
+        try {
+          const { runBackgroundPeerUpdateCheck } = await import("@/lib/peer-update-background");
+          await runBackgroundPeerUpdateCheck();
+        } catch (error) {
+          await recordEvent({ level: "warn", source: "peer-update", message: "بررسی پس‌زمینهٔ آپدیت برنامه از سیستم مقابل ناموفق بود", detail: error });
+        }
+      };
+      const rawInterval = Number(process.env.PUMPSTATION_PEER_UPDATE_CHECK_MS ?? 60_000);
+      const intervalMs = Number.isInteger(rawInterval) && rawInterval >= 10_000 && rawInterval <= 600_000 ? rawInterval : 60_000;
+      const updateTimer = setInterval(() => void runPeerUpdateCheck(), intervalMs);
+      updateTimer.unref();
+      runtime.__pumpstationPeerUpdateTimer = updateTimer;
+      const firstUpdateRun = setTimeout(() => void runPeerUpdateCheck(), Math.min(20_000, intervalMs));
+      firstUpdateRun.unref();
     }
   }
 
@@ -24134,8 +24169,8 @@ export default function AppShell({ initial, nodeRole }: { initial: AppState; nod
         if (!alive) return;
         setSecondSystem(data);
         if (data.status === "connected" && data.sessionReady) void syncOutboxNow();
-        if (data.updateAvailable && data.serverVersion && data.sessionReady) {
-          // دانلود بسته فقط با نشست امن برقرار ممکن است؛ بدون نشست اصلاً تلاش نمی‌کند.
+        if (data.updateAvailable && data.serverVersion) {
+          // دانلود بسته با توکن جفت‌سازی ماشینی انجام می‌شود (بدون PIN)؛ همین تلاش در پس‌زمینهٔ سرور هم هست، این مسیر مرورگر برای وقتی است که برنامه باز است.
           // شکست موقت (شبکه/نشست/دانلود) با فاصلهٔ ۶۰ ثانیه دوباره امتحان می‌شود و
           // مهلت deferred سرور (۳۰ دقیقه پس از تلاش ناموفق) هم رعایت می‌شود؛ خطا هم نمایش داده می‌شود.
           const version = data.serverVersion;
@@ -28359,7 +28394,7 @@ export default function AlertsTab() {
   const [remote, setRemote] = useState<{ status: "unknown" | "recent" | "stale"; ageSeconds: number | null }>({ status: "unknown", ageSeconds: null });
   const [secondBrowser, setSecondBrowser] = useState(false);
   const [peerAddresses, setPeerAddresses] = useState({ system1Address: state.settings.system1Address, system2Address: state.settings.system2Address });
-  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean }>({ status: "unknown" });
+  const [peerStatus, setPeerStatus] = useState<{ status: string; target?: string; role?: string; serverVersion?: string; sessionReady?: boolean; updateAvailable?: boolean; peerUpdateAttempt?: { version: string; at: number; failed: boolean } | null }>({ status: "unknown" });
   const [peerChecking, setPeerChecking] = useState(false);
   const [applyingPeerUpdate, setApplyingPeerUpdate] = useState(false);
   const [localInfo, setLocalInfo] = useState<{ role: "primary" | "secondary"; httpsPort: number; ips: string[]; addresses: string[] } | null>(null);
@@ -28608,7 +28643,7 @@ export default function AlertsTab() {
             <>
               <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>نسخهٔ {peerStatus.serverVersion} روی سیستم مقابل آماده است</span>
               {state.me.role === "admin" && <button type="button" className="btn tiny green" disabled={applyingPeerUpdate} onClick={() => void applyPeerUpdateNow()}>{applyingPeerUpdate ? "در حال دریافت…" : "دریافت و بروزرسانی از سیستم مقابل"}</button>}
-              {peerStatus.sessionReady === false && <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>دریافت آپدیت (خودکار یا دستی) نیازمند اتصال امن است؛ ابتدا اتصال امن را با PIN تأیید کنید</span>}
+              {peerStatus.peerUpdateAttempt?.failed && <span className="chip" style={{ background: "rgba(255,180,0,0.2)", color: "#ffd479" }}>آخرین تلاش خودکار آپدیت ناموفق بود؛ برنامه خودش دوباره تلاش می‌کند — اگر ادامه داشت، از دکمهٔ دریافت و بروزرسانی استفاده کنید</span>}
             </>
           )}
         </div>
@@ -35070,7 +35105,7 @@ def main() -> None:
 if __name__ == '__main__':
     main()
 
-── FILE: scripts/update-windows.ps1  (563 خط) ──
+── FILE: scripts/update-windows.ps1  (582 خط) ──
 
 ﻿$ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -35589,6 +35624,25 @@ try {
     }
   }
 
+  # Auto-start at Windows sign-in: refresh Desktop + Startup shortcuts to the hidden VBS launcher.
+  try {
+    $launcherVbsPath = Join-Path $installRoot 'launch-pumpstation.vbs'
+    if (Test-Path -LiteralPath $launcherVbsPath -PathType Leaf) {
+      $shellCom = New-Object -ComObject WScript.Shell
+      foreach ($shortcutPath in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Pumpstation.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pumpstation.lnk'))) {
+        try {
+          $shortcut = $shellCom.CreateShortcut($shortcutPath)
+          $shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
+          $shortcut.Arguments = '"' + $launcherVbsPath + '"'
+          $shortcut.WorkingDirectory = $installRoot
+          $shortcut.Description = 'Pumpstation monitoring system'
+          $iconPath = Join-Path $appDir 'public\brand\logo.ico'
+          if (Test-Path -LiteralPath $iconPath) { $shortcut.IconLocation = $iconPath + ',0' } else { $shortcut.IconLocation = $env:SystemRoot + '\System32\shell32.dll,220' }
+          $shortcut.Save()
+        } catch { }
+      }
+    }
+  } catch { }
   Write-Title 'STEP 7/7 - Start Pumpstation and verify health'
   $launcherPath = Join-Path $installRoot 'launch-pumpstation.ps1'
   $env:PUMPSTATION_LAUNCHER_HIDDEN = '0'
@@ -41260,13 +41314,14 @@ export async function GET() {
   });
 }
 
-── FILE: src/app/api/sync/mirror/route.ts  (75 خط) ──
+── FILE: src/app/api/sync/mirror/route.ts  (83 خط) ──
 
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
 import { applyMirrorPayload } from "@/lib/mirror-apply";
 import { buildMirrorPayload, type MirrorPayload } from "@/lib/mirror-payload";
+import { ensurePairTrust, getPairToken, hasValidPairToken, machineHeaders } from "@/lib/pair-token";
 import { peerFetch } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { withSyncPullGate } from "@/lib/sync-pull-gate";
@@ -41281,7 +41336,8 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request) {
   const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401 });
+  // نشست کاربری یا توکن جفت‌سازی ماشینی (بدون PIN) هر دو معتبرند.
+  if (!user && !(await hasValidPairToken(request))) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401 });
 
   const full = new URL(request.url).searchParams.get("full") === "1";
   const payload = await buildMirrorPayload(full);
@@ -41302,26 +41358,32 @@ export async function POST() {
     if (!target) {
       return Response.json({ ok: false, error: "نشانی سیستم مقابل تنظیم نشده است" }, { status: 400 });
     }
-    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
-    if (!session) {
+    const fingerprint = cfg.peerTlsFingerprint || undefined;
+    let pairToken = await getPairToken();
+    if (!pairToken && fingerprint) pairToken = (await ensurePairTrust(target, fingerprint))?.token ?? "";
+    const session = pairToken ? null : (role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key));
+    if (!pairToken && !session) {
       return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم مقابل آماده نیست" }, { status: 401 });
     }
+    const authHeaders = machineHeaders(pairToken, session?.cookie ?? "");
 
     let response;
     try {
       response = await peerFetch(new URL("/api/sync/mirror", target), {
         method: "GET",
         timeoutMs: 25_000,
-        headers: { cookie: session.cookie },
-        expectedFingerprint: cfg.peerTlsFingerprint,
+        headers: authHeaders,
+        expectedFingerprint: fingerprint,
       });
     } catch {
       return Response.json({ ok: false, transient: true, error: "دسترسی به سیستم اصلی برقرار نشد" }, { status: 502 });
     }
 
     if (response.status === 401 || response.status === 403) {
-      if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
-      return Response.json({ ok: false, needsAuth: true, error: "نشست سیستم مقابل منقضی شد" }, { status: 401 });
+      if (!pairToken) {
+        if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+      }
+      return Response.json({ ok: false, needsAuth: true, error: pairToken ? "توکن جفت‌سازی دو سیستم هم‌خوان نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید" : "نشست سیستم مقابل منقضی شد" }, { status: 401 });
     }
     if (!response.ok) {
       return Response.json({ ok: false, transient: true, error: "دریافت داده‌ها از سیستم مقابل ناموفق بود" }, { status: 502 });
@@ -41337,11 +41399,12 @@ export async function POST() {
   });
 }
 
-── FILE: src/app/api/sync/pair/route.ts  (87 خط) ──
+── FILE: src/app/api/sync/pair/route.ts  (125 خط) ──
 
 import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { setCentralSession, setPeerCentralSession } from "@/lib/central-session";
+import { getPairToken, isValidPairToken, newPairToken, PAIR_TOKEN_HEADER, setPairToken } from "@/lib/pair-token";
 import { peerFetch, resolveAndProbePeer } from "@/lib/peer-fetch";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { APP_VERSION } from "@/lib/version";
@@ -41385,6 +41448,7 @@ export async function POST(request: Request) {
   }
 
   let sessionReady = false;
+  let confirmedCookie = "";
   const pin = typeof body.pin === "string" ? body.pin.trim() : "";
   const totp = typeof body.totp === "string" ? body.totp.trim() : "";
   if (/^\d{4,12}$/.test(pin)) {
@@ -41409,12 +41473,47 @@ export async function POST(request: Request) {
           if (isSecondary) setCentralSession(user.key, sessionValue);
           else setPeerCentralSession(user.key, sessionValue);
           sessionReady = true;
+          confirmedCookie = cookie;
         }
       }
     } catch {
       sessionReady = false;
     }
   }
+
+  // برقراری توکن جفت‌سازی ماشینی روی لینک پین‌شده؛ از این پس آپدیت و سینک
+  // خودکار بدون PIN کاربر انجام می‌شود. تلاشی و بی‌اثر بر نتیجهٔ جفت‌سازی.
+  let pairTokenReady = false;
+  try {
+    const localToken = await getPairToken();
+    const candidate = localToken || newPairToken();
+    const tokenHeaders: Record<string, string> = { "content-type": "application/json" };
+    if (localToken) tokenHeaders[PAIR_TOKEN_HEADER] = localToken;
+    let tokenRes = await peerFetch(new URL("/api/sync/pair/token", probed.origin), {
+      method: "POST",
+      timeoutMs: 8000,
+      headers: tokenHeaders,
+      body: JSON.stringify({ token: candidate }),
+      expectedFingerprint: probed.fingerprint,
+    }).catch(() => null);
+    if (tokenRes && !tokenRes.ok && tokenRes.status === 401 && confirmedCookie) {
+      // توکن‌های دو طرف ناهم‌خوان‌اند؛ با نشست مدیرِ همتا (PIN داده‌شده) بازنشانی می‌شود.
+      tokenRes = await peerFetch(new URL("/api/sync/pair/token", probed.origin), {
+        method: "POST",
+        timeoutMs: 8000,
+        headers: { "content-type": "application/json", cookie: confirmedCookie },
+        body: JSON.stringify({ token: candidate, forceReset: true }),
+        expectedFingerprint: probed.fingerprint,
+      }).catch(() => null);
+    }
+    if (tokenRes?.ok) {
+      const tokenBody = await tokenRes.json() as { token?: unknown };
+      if (isValidPairToken(tokenBody.token)) {
+        await setPairToken(tokenBody.token);
+        pairTokenReady = true;
+      }
+    }
+  } catch { /* token establishment is retried lazily by sync/update flows */ }
 
   return Response.json({
     ok: true,
@@ -41423,7 +41522,55 @@ export async function POST(request: Request) {
     matchesVersion: probed.version === APP_VERSION,
     fingerprint: probed.fingerprint,
     sessionReady,
+    pairTokenReady,
   });
+}
+
+── FILE: src/app/api/sync/pair/token/route.ts  (45 خط) ──
+
+import { getSessionUser } from "@/lib/auth";
+import { getPairToken, isValidPairToken, newPairToken, pairTokenMatches, setPairToken } from "@/lib/pair-token";
+import { readBoundedJson } from "@/lib/sync-protocol";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const headers = { "cache-control": "no-store" };
+
+/**
+ * برقراری توکن جفت‌سازی ماشینی (بدون PIN کاربر):
+ * - توکنی ثبت نشده: توکن پیشنهادی درخواست (یا یکی تازه) ثبت و برگردانده می‌شود.
+ * - توکن ثبت شده و ارائه‌شده همان است: تأیید و همان توکن برگردانده می‌شود.
+ * - توکن ثبت شده و ارائه‌شده فرق دارد: فقط با نشست مدیر همین سیستم بازنشانی می‌شود.
+ * فراخوانی فقط روی لینک HTTPS پین‌شده (اثر انگشت گواهی) از سمت سیستم مقابل انجام می‌شود.
+ */
+export async function POST(request: Request) {
+  const parsed = await readBoundedJson(request, 8 * 1024);
+  if (parsed.status === "too_large") return Response.json({ ok: false, error: "حجم درخواست بیش از حد مجاز است" }, { status: 413, headers });
+  if (parsed.status !== "ok" || !parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) {
+    return Response.json({ ok: false, error: "درخواست نامعتبر است" }, { status: 400, headers });
+  }
+  const body = parsed.value as { token?: unknown; forceReset?: unknown };
+  const presented = typeof body.token === "string" ? body.token : "";
+
+  const existing = await getPairToken();
+  if (existing) {
+    if (pairTokenMatches(presented, existing)) {
+      return Response.json({ ok: true, token: existing }, { headers });
+    }
+    if (body.forceReset === true) {
+      const user = await getSessionUser();
+      if (user?.role === "admin") {
+        const fresh = newPairToken();
+        await setPairToken(fresh);
+        return Response.json({ ok: true, token: fresh }, { headers });
+      }
+    }
+    return Response.json({ ok: false, error: "توکن جفت‌سازی دو سیستم هم‌خوان نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید" }, { status: 401, headers });
+  }
+
+  const candidate = isValidPairToken(presented) ? presented : newPairToken();
+  await setPairToken(candidate);
+  return Response.json({ ok: true, token: candidate }, { headers });
 }
 
 ── FILE: src/app/api/sync/pull/route.ts  (19 خط) ──
@@ -41447,11 +41594,12 @@ export async function GET() {
   return Response.json({ ok: false, error: "روش مجاز نیست" }, { status: 405, headers });
 }
 
-── FILE: src/app/api/sync/reconcile/apply/route.ts  (58 خط) ──
+── FILE: src/app/api/sync/reconcile/apply/route.ts  (63 خط) ──
 
 import { getSessionUser } from "@/lib/auth";
 import { applyMirrorPayload } from "@/lib/mirror-apply";
 import { MIRROR_COLLECTIONS, type MirrorPayload } from "@/lib/mirror-payload";
+import { hasValidPairToken } from "@/lib/pair-token";
 import { readBoundedJson } from "@/lib/sync-protocol";
 import { withSyncPullGate } from "@/lib/sync-pull-gate";
 import { APP_VERSION } from "@/lib/version";
@@ -41467,9 +41615,13 @@ const headers = { "cache-control": "no-store" };
  */
 export async function POST(request: Request) {
   const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, code: "needs_auth", error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
-  if (user.role !== "admin") {
-    return Response.json({ ok: false, code: "admin_required", error: "یکسان‌سازی کامل فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
+  // نشست مدیر همین سیستم، یا توکن جفت‌سازی ماشینی سیستم مقابل (بدون PIN).
+  const tokenOk = await hasValidPairToken(request);
+  if (!tokenOk) {
+    if (!user) return Response.json({ ok: false, code: "needs_auth", error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+    if (user.role !== "admin") {
+      return Response.json({ ok: false, code: "admin_required", error: "یکسان‌سازی کامل فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
+    }
   }
 
   const parsed = await readBoundedJson(request, 300_000_000);
@@ -41507,13 +41659,14 @@ export async function POST(request: Request) {
   }
 }
 
-── FILE: src/app/api/sync/reconcile/route.ts  (260 خط) ──
+── FILE: src/app/api/sync/reconcile/route.ts  (267 خط) ──
 
 import { ensureSeed, getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { centralSessionFor, clearCentralSession, peerCentralSessionFor, clearPeerCentralSession } from "@/lib/central-session";
 import { applyMirrorPayload } from "@/lib/mirror-apply";
 import { buildMirrorPayload, mirrorPayloadCounts, type MirrorPayload } from "@/lib/mirror-payload";
+import { ensurePairTrust, getPairToken, hasValidPairToken, machineHeaders } from "@/lib/pair-token";
 import { peerFetch, type PeerFetchResponse } from "@/lib/peer-fetch";
 import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { diffManifests, manifestFromMirror, manifestsEqual, type SyncManifest } from "@/lib/sync-manifest";
@@ -41548,14 +41701,14 @@ type ManifestFetch =
   | { ok: true; manifest: SyncManifest }
   | { ok: false; code: string; status: number; error: string };
 
-async function fetchPeerManifest(target: URL, cookie: string, fingerprint: string | undefined): Promise<ManifestFetch> {
+async function fetchPeerManifest(target: URL, authHeaders: Record<string, string>, fingerprint: string | undefined): Promise<ManifestFetch> {
   let response: PeerFetchResponse;
   try {
     response = await peerFetch(new URL("/api/sync/reconcile", target), {
       method: "GET",
       timeoutMs: MANIFEST_TIMEOUT_MS,
       maxResponseBytes: MAX_MANIFEST_BYTES,
-      headers: { cookie },
+      headers: authHeaders,
       expectedFingerprint: fingerprint,
     });
   } catch (error) {
@@ -41563,7 +41716,7 @@ async function fetchPeerManifest(target: URL, cookie: string, fingerprint: strin
     return { ok: false, code, status: 502, error: peerErrorMessage(code, "دریافت وضعیت سیستم مقابل ناموفق بود") };
   }
   if (response.status === 401 || response.status === 403) {
-    return { ok: false, code: "needs_auth", status: 401, error: "نشست امن سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید." };
+    return { ok: false, code: "needs_auth", status: 401, error: "اعتماد ماشینی به سیستم مقابل برقرار نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید یا اتصال امن را تأیید کنید." };
   }
   if (!response.ok) {
     return { ok: false, code: "peer_unreachable", status: 502, error: "دریافت وضعیت یکسان‌سازی از سیستم مقابل ناموفق بود؛ دوباره تلاش کنید." };
@@ -41579,10 +41732,10 @@ async function fetchPeerManifest(target: URL, cookie: string, fingerprint: strin
   }
 }
 
-/** مانیفست این سیستم (همهٔ تاریخچه) — سیستم مقابل برای مقایسهٔ «همهٔ موارد» می‌خواند. */
-export async function GET() {
+/** مانیفست این سیستم (همهٔ تاریخچه) — سیستم مقابل برای مقایسهٔ «همهٔ موارد» می‌خواند. نشست کاربری یا توکن جفت‌سازی هر دو معتبرند. */
+export async function GET(request: Request) {
   const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  if (!user && !(await hasValidPairToken(request))) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
   const payload = await buildMirrorPayload(true);
   return Response.json({ ok: true, manifest: manifestFromMirror(payload) }, { headers });
 }
@@ -41593,7 +41746,9 @@ export async function GET() {
  * ۲) اگر متفاوت باشند: payload کامل سیستم مقابل دریافت و روی این سیستم اعمال می‌شود،
  *    سپس payload کامل این سیستم به سیستم مقابل فرستاده و آنجا اعمال می‌شود.
  * ۳) مانیفست سیستم مقابل دوباره خوانده و نتیجهٔ نهایی راستی‌آزمایی می‌شود.
- * هیچ خطایی بی‌صدا رد نمی‌شود: نشست، نسخه، گواهی و شبکه هر کدام پیام مشخص خودشان را دارند.
+ * ارتباط ماشین‌به‌ماشین با توکن جفت‌سازی است (بدون PIN)؛ نشست کاربری فقط مسیر
+ * سازگاری با همتای قدیمی است. اجرای همزمان از هر دو طرف قفل نمی‌شود: گیت
+ * انحصاری فقط دور اعمال محلی گرفته می‌شود، نه دور رفت‌وبرگشت شبکه.
  */
 export async function POST() {
   const user = await getSessionUser();
@@ -41602,178 +41757,183 @@ export async function POST() {
     return Response.json({ ok: false, code: "admin_required", error: "بررسی کامل و یکسان‌سازی فقط با حساب مدیر انجام می‌شود." }, { status: 403, headers });
   }
 
-  return withSyncPullGate(async () => {
-    await ensureSeed();
-    const role = selfRole();
-    const cfg = await getAllSettings();
-    const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
-    if (!target) {
-      return Response.json(
-        { ok: false, code: "not_configured", error: "نشانی سیستم مقابل تنظیم نشده است؛ ابتدا در پنل اتصال IP سیستم مقابل را ذخیره یا جفت‌سازی کنید." },
-        { status: 400, headers },
-      );
+  await ensureSeed();
+  const role = selfRole();
+  const cfg = await getAllSettings();
+  const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
+  if (!target) {
+    return Response.json(
+      { ok: false, code: "not_configured", error: "نشانی سیستم مقابل تنظیم نشده است؛ ابتدا در پنل اتصال IP سیستم مقابل را ذخیره یا جفت‌سازی کنید." },
+      { status: 400, headers },
+    );
+  }
+  const fingerprint = cfg.peerTlsFingerprint || undefined;
+  let pairToken = await getPairToken();
+  if (!pairToken && fingerprint) pairToken = (await ensurePairTrust(target, fingerprint))?.token ?? "";
+  const session = pairToken ? null : (role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key));
+  if (!pairToken && !session) {
+    return Response.json(
+      { ok: false, code: "needs_auth", error: "اعتماد ماشینی به سیستم مقابل آماده نیست؛ ابتدا در پنل اتصال جفت‌سازی خودکار را بزنید یا اتصال امن را با PIN مدیر تأیید کنید." },
+      { status: 401, headers },
+    );
+  }
+  const authHeaders = machineHeaders(pairToken, session?.cookie ?? "");
+  const clearSession = () => {
+    if (pairToken) return;
+    if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
+  };
+  const authDenied = (received?: Record<string, number>) => {
+    if (pairToken) {
+      return Response.json({ ok: false, code: "pair_token_invalid", ...(received ? { received } : {}), error: "توکن جفت‌سازی دو سیستم هم‌خوان نیست؛ از پنل اتصال یک‌بار «جفت‌سازی خودکار» را بزنید." }, { status: 401, headers });
     }
-    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
-    if (!session) {
-      return Response.json(
-        { ok: false, code: "needs_auth", error: "نشست امن سیستم مقابل آماده نیست؛ ابتدا با PIN مدیر از مسیر «اتصال امن» وصل شوید." },
-        { status: 401, headers },
-      );
-    }
-    const clearSession = () => {
-      if (role === "secondary") clearCentralSession(user.key); else clearPeerCentralSession(user.key);
-    };
+    clearSession();
+    return Response.json({ ok: false, code: "needs_auth", ...(received ? { received } : {}), error: "نشست سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید." }, { status: 401, headers });
+  };
 
-    // ۱) مانیفست سیستم مقابل
-    const peerManifestResult = await fetchPeerManifest(target, session.cookie, cfg.peerTlsFingerprint);
-    if (!peerManifestResult.ok) {
-      if (peerManifestResult.code === "needs_auth") clearSession();
-      return Response.json({ ok: false, code: peerManifestResult.code, error: peerManifestResult.error }, { status: peerManifestResult.status, headers });
-    }
-    const peerManifest = peerManifestResult.manifest;
-    if (peerManifest.version !== APP_VERSION) {
-      return Response.json(
-        {
-          ok: false,
-          code: "version_mismatch",
-          peerVersion: peerManifest.version,
-          localVersion: APP_VERSION,
-          error: `نسخهٔ سیستم مقابل ${peerManifest.version} و نسخهٔ این سیستم ${APP_VERSION} است. یکسان‌سازی کامل فقط وقتی انجام می‌شود که هر دو سیستم دقیقاً یک نسخه باشند؛ ابتدا هر دو را به نسخهٔ ${APP_VERSION} برسانید.`,
-        },
-        { status: 409, headers },
-      );
-    }
-
-    // ۲) مقایسهٔ همهٔ موارد
-    const localPayloadBefore = await buildMirrorPayload(true);
-    const localManifestBefore = manifestFromMirror(localPayloadBefore);
-    const collectionsBefore = diffManifests(localManifestBefore, peerManifest);
-    if (manifestsEqual(localManifestBefore, peerManifest)) {
-      return Response.json({
-        ok: true,
-        verdict: "in_sync",
-        repaired: false,
-        localVersion: APP_VERSION,
+  // ۱) مانیفست سیستم مقابل
+  const peerManifestResult = await fetchPeerManifest(target, authHeaders, fingerprint);
+  if (!peerManifestResult.ok) {
+    if (peerManifestResult.code === "needs_auth") return authDenied();
+    return Response.json({ ok: false, code: peerManifestResult.code, error: peerManifestResult.error }, { status: peerManifestResult.status, headers });
+  }
+  const peerManifest = peerManifestResult.manifest;
+  if (peerManifest.version !== APP_VERSION) {
+    return Response.json(
+      {
+        ok: false,
+        code: "version_mismatch",
         peerVersion: peerManifest.version,
-        collectionsBefore,
-        collections: collectionsBefore,
-        checkedAt: new Date().toISOString(),
-      }, { headers });
-    }
-
-    // ۳) دریافت کامل از سیستم مقابل و اعمال روی این سیستم
-    let peerFullResponse: PeerFetchResponse;
-    try {
-      peerFullResponse = await peerFetch(new URL("/api/sync/mirror?full=1", target), {
-        method: "GET",
-        timeoutMs: TRANSFER_TIMEOUT_MS,
-        maxResponseBytes: MAX_TRANSFER_BYTES,
-        headers: { cookie: session.cookie },
-        expectedFingerprint: cfg.peerTlsFingerprint,
-      });
-    } catch (error) {
-      const code = peerErrorCode(error);
-      return Response.json({ ok: false, code, error: peerErrorMessage(code, "دریافت کامل داده‌ها از سیستم مقابل ناموفق بود") }, { status: 502, headers });
-    }
-    if (peerFullResponse.status === 401 || peerFullResponse.status === 403) {
-      clearSession();
-      return Response.json({ ok: false, code: "needs_auth", error: "نشست امن سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید." }, { status: 401, headers });
-    }
-    if (!peerFullResponse.ok) {
-      return Response.json({ ok: false, code: "peer_unreachable", error: "دریافت کامل داده‌ها از سیستم مقابل ناموفق بود؛ دوباره تلاش کنید." }, { status: 502, headers });
-    }
-    let peerMirror: MirrorPayload;
-    try {
-      const body = (await peerFullResponse.json()) as { ok?: boolean; mirror?: MirrorPayload };
-      if (!body?.ok || !body.mirror) throw new Error("bad payload");
-      peerMirror = body.mirror;
-    } catch {
-      return Response.json({ ok: false, code: "protocol", error: "دادهٔ دریافتی از سیستم مقابل خوانا نبود؛ هر دو سیستم باید دقیقاً یک نسخه باشند." }, { status: 502, headers });
-    }
-    if (peerMirror.version !== APP_VERSION) {
-      return Response.json(
-        { ok: false, code: "version_mismatch", peerVersion: peerMirror.version, localVersion: APP_VERSION, error: "نسخهٔ سیستم مقابل با این سیستم یکسان نیست؛ ابتدا هر دو را به نسخهٔ جاری برسانید." },
-        { status: 409, headers },
-      );
-    }
-    const received = await applyMirrorPayload(peerMirror);
-
-    // ۴) ارسال کامل این سیستم (پس از دریافت) به سیستم مقابل برای اعمال آنجا
-    const localPayload = await buildMirrorPayload(true);
-    const localManifestFinal = manifestFromMirror(localPayload);
-    const sent = mirrorPayloadCounts(localPayload);
-    let applyResponse: PeerFetchResponse;
-    try {
-      applyResponse = await peerFetch(new URL("/api/sync/reconcile/apply", target), {
-        method: "POST",
-        timeoutMs: TRANSFER_TIMEOUT_MS,
-        maxResponseBytes: MAX_MANIFEST_BYTES,
-        headers: { cookie: session.cookie, "content-type": "application/json" },
-        body: JSON.stringify({ mirror: localPayload }),
-        expectedFingerprint: cfg.peerTlsFingerprint,
-      });
-    } catch (error) {
-      const code = peerErrorCode(error);
-      return Response.json(
-        { ok: false, code, received, error: `${peerErrorMessage(code, "ارسال داده‌ها به سیستم مقابل ناموفق بود")} داده‌های دریافتی از سیستم مقابل روی این سیستم اعمال شد؛ پس از رفع مشکل دوباره بررسی کنید تا ارسال هم کامل شود.` },
-        { status: 502, headers },
-      );
-    }
-    if (applyResponse.status === 401) {
-      clearSession();
-      return Response.json({ ok: false, code: "needs_auth", received, error: "نشست امن سیستم مقابل منقضی شد؛ اتصال امن را دوباره با PIN مدیر برقرار کنید. داده‌های دریافتی روی این سیستم اعمال شده‌اند." }, { status: 401, headers });
-    }
-    if (applyResponse.status === 403) {
-      return Response.json({ ok: false, code: "peer_admin_required", received, error: "اتصال امن باید با حساب مدیرِ سیستم مقابل باشد؛ با PIN مدیر دوباره اتصال امن را برقرار کنید." }, { status: 403, headers });
-    }
-    if (!applyResponse.ok) {
-      let peerError = "";
-      try {
-        const errBody = (await applyResponse.json()) as { error?: string };
-        peerError = errBody.error ?? "";
-      } catch { /* ignore */ }
-      return Response.json({ ok: false, code: "apply_failed", received, error: peerError || "سیستم مقابل اعمال داده‌های ارسالی را نپذیرفت؛ دوباره بررسی کنید." }, { status: 502, headers });
-    }
-
-    // ۵) راستی‌آزمایی نهایی با مانیفست تازهٔ سیستم مقابل
-    const peerAfterResult = await fetchPeerManifest(target, session.cookie, cfg.peerTlsFingerprint);
-    if (!peerAfterResult.ok) {
-      return Response.json({
-        ok: true,
-        verdict: "repaired_unverified",
-        repaired: true,
-        received,
-        sent,
         localVersion: APP_VERSION,
-        peerVersion: peerManifest.version,
-        collectionsBefore,
-        collections: collectionsBefore,
-        verifyError: peerAfterResult.error,
-        checkedAt: new Date().toISOString(),
-      }, { headers });
-    }
-    const collectionsAfter = diffManifests(localManifestFinal, peerAfterResult.manifest);
-    const verdict = collectionsAfter.every((d) => d.equal) ? "in_sync" : "residual_diffs";
+        error: `نسخهٔ سیستم مقابل ${peerManifest.version} و نسخهٔ این سیستم ${APP_VERSION} است. یکسان‌سازی کامل فقط وقتی انجام می‌شود که هر دو سیستم دقیقاً یک نسخه باشند؛ ابتدا هر دو را به نسخهٔ ${APP_VERSION} برسانید (آپدیت خودکار برنامه از سیستم مقابل این کار را بدون دخالت شما انجام می‌دهد).`,
+      },
+      { status: 409, headers },
+    );
+  }
+
+  // ۲) مقایسهٔ همهٔ موارد
+  const localPayloadBefore = await buildMirrorPayload(true);
+  const localManifestBefore = manifestFromMirror(localPayloadBefore);
+  const collectionsBefore = diffManifests(localManifestBefore, peerManifest);
+  if (manifestsEqual(localManifestBefore, peerManifest)) {
     return Response.json({
       ok: true,
-      verdict,
+      verdict: "in_sync",
+      repaired: false,
+      localVersion: APP_VERSION,
+      peerVersion: peerManifest.version,
+      collectionsBefore,
+      collections: collectionsBefore,
+      checkedAt: new Date().toISOString(),
+    }, { headers });
+  }
+
+  // ۳) دریافت کامل از سیستم مقابل و اعمال روی این سیستم (گیت فقط دور اعمال محلی)
+  let peerFullResponse: PeerFetchResponse;
+  try {
+    peerFullResponse = await peerFetch(new URL("/api/sync/mirror?full=1", target), {
+      method: "GET",
+      timeoutMs: TRANSFER_TIMEOUT_MS,
+      maxResponseBytes: MAX_TRANSFER_BYTES,
+      headers: authHeaders,
+      expectedFingerprint: fingerprint,
+    });
+  } catch (error) {
+    const code = peerErrorCode(error);
+    return Response.json({ ok: false, code, error: peerErrorMessage(code, "دریافت کامل داده‌ها از سیستم مقابل ناموفق بود") }, { status: 502, headers });
+  }
+  if (peerFullResponse.status === 401 || peerFullResponse.status === 403) return authDenied();
+  if (!peerFullResponse.ok) {
+    return Response.json({ ok: false, code: "peer_unreachable", error: "دریافت کامل داده‌ها از سیستم مقابل ناموفق بود؛ دوباره تلاش کنید." }, { status: 502, headers });
+  }
+  let peerMirror: MirrorPayload;
+  try {
+    const body = (await peerFullResponse.json()) as { ok?: boolean; mirror?: MirrorPayload };
+    if (!body?.ok || !body.mirror) throw new Error("bad payload");
+    peerMirror = body.mirror;
+  } catch {
+    return Response.json({ ok: false, code: "protocol", error: "دادهٔ دریافتی از سیستم مقابل خوانا نبود؛ هر دو سیستم باید دقیقاً یک نسخه باشند." }, { status: 502, headers });
+  }
+  if (peerMirror.version !== APP_VERSION) {
+    return Response.json(
+      { ok: false, code: "version_mismatch", peerVersion: peerMirror.version, localVersion: APP_VERSION, error: "نسخهٔ سیستم مقابل با این سیستم یکسان نیست؛ ابتدا هر دو را به نسخهٔ جاری برسانید." },
+      { status: 409, headers },
+    );
+  }
+  const received = await withSyncPullGate(() => applyMirrorPayload(peerMirror));
+
+  // ۴) ارسال کامل این سیستم (پس از دریافت) به سیستم مقابل برای اعمال آنجا
+  const localPayload = await buildMirrorPayload(true);
+  const localManifestFinal = manifestFromMirror(localPayload);
+  const sent = mirrorPayloadCounts(localPayload);
+  let applyResponse: PeerFetchResponse;
+  try {
+    applyResponse = await peerFetch(new URL("/api/sync/reconcile/apply", target), {
+      method: "POST",
+      timeoutMs: TRANSFER_TIMEOUT_MS,
+      maxResponseBytes: MAX_MANIFEST_BYTES,
+      headers: { ...authHeaders, "content-type": "application/json" },
+      body: JSON.stringify({ mirror: localPayload }),
+      expectedFingerprint: fingerprint,
+    });
+  } catch (error) {
+    const code = peerErrorCode(error);
+    return Response.json(
+      { ok: false, code, received, error: `${peerErrorMessage(code, "ارسال داده‌ها به سیستم مقابل ناموفق بود")} داده‌های دریافتی از سیستم مقابل روی این سیستم اعمال شد؛ پس از رفع مشکل دوباره بررسی کنید تا ارسال هم کامل شود.` },
+      { status: 502, headers },
+    );
+  }
+  if (applyResponse.status === 401) return authDenied(received);
+  if (applyResponse.status === 403) {
+    return Response.json({ ok: false, code: "peer_admin_required", received, error: pairToken ? "توکن جفت‌سازی دو سیستم هم‌خوان نیست؛ از پنل اتصال یک‌بار جفت‌سازی خودکار را بزنید." : "اتصال امن باید با حساب مدیرِ سیستم مقابل باشد؛ با PIN مدیر دوباره اتصال امن را برقرار کنید." }, { status: 403, headers });
+  }
+  if (!applyResponse.ok) {
+    let peerError = "";
+    try {
+      const errBody = (await applyResponse.json()) as { error?: string };
+      peerError = errBody.error ?? "";
+    } catch { /* ignore */ }
+    return Response.json({ ok: false, code: "apply_failed", received, error: peerError || "سیستم مقابل اعمال داده‌های ارسالی را نپذیرفت؛ دوباره بررسی کنید." }, { status: 502, headers });
+  }
+
+  // ۵) راستی‌آزمایی نهایی با مانیفست تازهٔ سیستم مقابل
+  const peerAfterResult = await fetchPeerManifest(target, authHeaders, fingerprint);
+  if (!peerAfterResult.ok) {
+    return Response.json({
+      ok: true,
+      verdict: "repaired_unverified",
       repaired: true,
       received,
       sent,
       localVersion: APP_VERSION,
-      peerVersion: peerAfterResult.manifest.version,
+      peerVersion: peerManifest.version,
       collectionsBefore,
-      collections: collectionsAfter,
+      collections: collectionsBefore,
+      verifyError: peerAfterResult.error,
       checkedAt: new Date().toISOString(),
     }, { headers });
-  });
+  }
+  const collectionsAfter = diffManifests(localManifestFinal, peerAfterResult.manifest);
+  const verdict = collectionsAfter.every((d) => d.equal) ? "in_sync" : "residual_diffs";
+  return Response.json({
+    ok: true,
+    verdict,
+    repaired: true,
+    received,
+    sent,
+    localVersion: APP_VERSION,
+    peerVersion: peerAfterResult.manifest.version,
+    collectionsBefore,
+    collections: collectionsAfter,
+    checkedAt: new Date().toISOString(),
+  }, { headers });
 }
 
-── FILE: src/app/api/sync/update/apply/route.ts  (64 خط) ──
+── FILE: src/app/api/sync/update/apply/route.ts  (67 خط) ──
 
 import { getAllSettings } from "@/db/seed";
 import { getSessionUser } from "@/lib/auth";
 import { centralSessionFor, clearCentralSession, clearPeerCentralSession, peerCentralSessionFor } from "@/lib/central-session";
+import { ensurePairTrust, getPairToken } from "@/lib/pair-token";
 import { applyPeerUpdate, PeerUpdateError } from "@/lib/peer-update";
 import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "@/lib/peer-target";
 import { readBoundedJson } from "@/lib/sync-protocol";
@@ -41813,12 +41973,14 @@ export async function POST(request: Request) {
     const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
     if (!target) return Response.json({ ok: false, error: "نشانی سیستم مقابل تنظیم نشده است" }, { status: 409, headers });
     if (!cfg.peerTlsFingerprint) return Response.json({ ok: false, error: "اثر انگشت TLS سیستم مقابل ثبت نشده است" }, { status: 409, headers });
-    const session = role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key);
-    if (!session) {
-      return Response.json({ ok: false, needsConnect: true, error: "نشست سیستم مقابل آماده نیست" }, { status: 401, headers });
+    let pairToken = await getPairToken();
+    if (!pairToken) pairToken = (await ensurePairTrust(target, cfg.peerTlsFingerprint))?.token ?? "";
+    const session = pairToken ? null : (role === "secondary" ? centralSessionFor(user.key) : peerCentralSessionFor(user.key));
+    if (!pairToken && !session) {
+      return Response.json({ ok: false, needsConnect: true, error: "اعتماد ماشینی به سیستم مقابل آماده نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید" }, { status: 401, headers });
     }
     try {
-      const result = await applyPeerUpdate({ target, fingerprint: cfg.peerTlsFingerprint, cookie: session.cookie, force });
+      const result = await applyPeerUpdate({ target, fingerprint: cfg.peerTlsFingerprint, cookie: session?.cookie ?? "", pairToken, force });
       return Response.json({ ok: true, ...result }, { headers });
     } catch (error) {
       if (error instanceof PeerUpdateError) {
@@ -41835,9 +41997,10 @@ export async function POST(request: Request) {
   });
 }
 
-── FILE: src/app/api/sync/update/manifest/route.ts  (28 خط) ──
+── FILE: src/app/api/sync/update/manifest/route.ts  (31 خط) ──
 
 import { getSessionUser } from "@/lib/auth";
+import { getPairToken, hasValidPairToken } from "@/lib/pair-token";
 import { ensurePeerUpdateBundle } from "@/lib/peer-update";
 
 export const dynamic = "force-dynamic";
@@ -41845,9 +42008,11 @@ export const runtime = "nodejs";
 const headers = { "cache-control": "no-store" };
 
 /** Announces this node's installed program version + update package fingerprint to the authenticated peer. */
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  // نشست کاربری، توکن جفت‌سازی، یا دورهٔ راه‌اندازی (هنوز توکنی روی این سیستم ثبت نشده).
+  const authorized = Boolean(user) || (await hasValidPairToken(request)) || !(await getPairToken());
+  if (!authorized) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
   try {
     const bundle = await ensurePeerUpdateBundle();
     return Response.json({
@@ -41865,10 +42030,11 @@ export async function GET() {
   }
 }
 
-── FILE: src/app/api/sync/update/package/route.ts  (32 خط) ──
+── FILE: src/app/api/sync/update/package/route.ts  (34 خط) ──
 
 import { Readable } from "node:stream";
 import { getSessionUser } from "@/lib/auth";
+import { getPairToken, hasValidPairToken } from "@/lib/pair-token";
 import { ensurePeerUpdateBundle, peerUpdateBundleStream } from "@/lib/peer-update";
 
 export const dynamic = "force-dynamic";
@@ -41876,9 +42042,10 @@ export const runtime = "nodejs";
 const headers = { "cache-control": "no-store" };
 
 /** Serves this node's cached update package (same file set/layout as the release ZIP) to the authenticated peer. */
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getSessionUser();
-  if (!user) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
+  const authorized = Boolean(user) || (await hasValidPairToken(request)) || !(await getPairToken());
+  if (!authorized) return Response.json({ ok: false, error: "ابتدا وارد سیستم شوید" }, { status: 401, headers });
   try {
     const bundle = await ensurePeerUpdateBundle();
     const stream = peerUpdateBundleStream(bundle.file);
@@ -46547,6 +46714,116 @@ export function motorLifetimeHours(params: MotorAnchor & { logs: MotorHourLog[];
   return params.hoursBase + motorOnTimeMs(params.logs, params.baseAtMs, nowMs, params.baseState) / 3_600_000;
 }
 
+── FILE: src/lib/pair-token.ts  (108 خط) ──
+
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { settings } from "@/db/schema";
+import { peerFetch } from "./peer-fetch.ts";
+
+/**
+ * توکن جفت‌سازی ماشینی بین دو سیستم.
+ *
+ * ارتباط سرور-به-سرور (آپدیت خودکار، pull آینه، یکسان‌سازی کامل) نباید به
+ * نشست کاربری و PIN اپراتور وابسته باشد؛ وگرنه تا وقتی کسی روی سیستم مقابل
+ * وارد نشده، آپدیت و سینک گیر می‌کنند. به‌جای آن، هنگام جفت‌سازی یک توکن
+ * تصادفی بلند بین دو سیستم ردوبدل و فقط روی همان دو دستگاه ذخیره می‌شود
+ * (کلید pairToken در جدول settings؛ در فهرست کلیدهای امنِ همگام‌شونده نیست
+ * و هیچ‌وقت به سیستم مقابل replicate نمی‌شود).
+ *
+ * برقراری: اولین طرفی که تماس می‌گیرد توکن پیشنهادی می‌فرستد؛ طرف مقابل اگر
+ * توکنی ندارد همان را می‌پذیرد و ذخیره می‌کند (set-if-absent روی لینک HTTPS
+ * پین‌شده با اثر انگشت گواهی). اگر توکن موجود باشد فقط با ارائهٔ همان توکن
+ * تأیید می‌شود؛ بازنشانی فقط با نشست مدیر همان سیستم ممکن است.
+ * کانال همچنان محدود به IP خصوصی + اثر انگشت پین‌شدهٔ TLS است.
+ */
+export const PAIR_TOKEN_HEADER = "x-pumpstation-pair-token";
+const PAIR_TOKEN_KEY = "pairToken";
+const TOKEN_PATTERN = /^[0-9a-f]{64}$/;
+
+export function isValidPairToken(value: unknown): value is string {
+  return typeof value === "string" && TOKEN_PATTERN.test(value);
+}
+
+export async function getPairToken(): Promise<string> {
+  try {
+    const [row] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, PAIR_TOKEN_KEY)).limit(1);
+    return isValidPairToken(row?.value) ? row.value : "";
+  } catch {
+    return "";
+  }
+}
+
+export async function setPairToken(token: string): Promise<void> {
+  if (!isValidPairToken(token)) return;
+  await db
+    .insert(settings)
+    .values({ key: PAIR_TOKEN_KEY, value: token as never })
+    .onConflictDoUpdate({ target: settings.key, set: { value: token as never } });
+}
+
+export function newPairToken(): string {
+  return randomBytes(32).toString("hex");
+}
+
+export function pairTokenMatches(presented: string | null | undefined, expected: string): boolean {
+  if (!presented || !expected) return false;
+  const a = Buffer.from(presented, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  try {
+    return timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+/** آیا این درخواست هدر توکن جفت‌سازی معتبر دارد؟ */
+export async function hasValidPairToken(request: Request): Promise<boolean> {
+  const presented = request.headers.get(PAIR_TOKEN_HEADER);
+  if (!presented) return false;
+  const expected = await getPairToken();
+  return pairTokenMatches(presented, expected);
+}
+
+/**
+ * برقراری/خواندن توکن مشترک با سیستم مقابل (بدون PIN کاربر).
+ * اگر توکن محلی هست همان برگردانده می‌شود؛ وگرنه توکن تازه‌ای پیشنهاد و روی
+ * سیستم مقابل ثبت (set-if-absent) و توکن نهایی ذخیره می‌شود.
+ * روی نسخه‌های قدیمی بدون این اندپوینت، null برمی‌گردد تا فراخواننده به
+ * نشست کاربری (PIN) برگردد.
+ */
+export async function ensurePairTrust(target: URL, fingerprint: string): Promise<{ token: string } | null> {
+  const local = await getPairToken();
+  if (local) return { token: local };
+  if (!fingerprint) return null;
+  const candidate = newPairToken();
+  try {
+    const response = await peerFetch(new URL("/api/sync/pair/token", target), {
+      method: "POST",
+      timeoutMs: 10_000,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: candidate }),
+      expectedFingerprint: fingerprint,
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { ok?: boolean; token?: unknown };
+    if (!body?.ok || !isValidPairToken(body.token)) return null;
+    await setPairToken(body.token);
+    return { token: body.token };
+  } catch {
+    return null;
+  }
+}
+
+/** هدرهای ارتباط ماشین‌به‌ماشین: توکن جفت‌سازی اگر هست، وگرنه کوکی نشست (سازگاری با همتای قدیمی). */
+export function machineHeaders(pairToken: string, cookie: string): Record<string, string> {
+  if (pairToken) return { [PAIR_TOKEN_HEADER]: pairToken };
+  if (cookie) return { cookie };
+  return {};
+}
+
 ── FILE: src/lib/peer-fetch.ts  (336 خط) ──
 
 import https from "node:https";
@@ -46885,13 +47162,14 @@ export async function discoverLanPeers(ports: number[] = [3443, 443]): Promise<P
   return found;
 }
 
-── FILE: src/lib/peer-health.ts  (67 خط) ──
+── FILE: src/lib/peer-health.ts  (71 خط) ──
 
 import { APP_VERSION } from "@/lib/version";
 import { getAllSettings } from "@/db/seed";
 import { centralSessionFor, peerCentralSessionFor } from "@/lib/central-session";
 import { isNewerVersion } from "@/lib/updater";
 import { peerFetch } from "@/lib/peer-fetch";
+import { readPeerUpdateAttempt } from "@/lib/peer-update";
 import { parseConfiguredPeerAddress } from "@/lib/peer-target";
 
 export type PeerHealthStatus = {
@@ -46901,6 +47179,7 @@ export type PeerHealthStatus = {
   serverVersion?: string;
   sessionReady?: boolean;
   updateAvailable?: boolean;
+  peerUpdateAttempt?: { version: string; at: number; failed: boolean } | null;
 };
 
 /** Probe only a validated private HTTPS peer; never follow redirects or expose credentials. */
@@ -46944,25 +47223,73 @@ export async function peerHealthStatus(userKey?: string): Promise<PeerHealthStat
   const updateAvailable = serverVersion
     ? isNewerVersion(serverVersion, APP_VERSION) && config.peerAutoUpdate !== false
     : false;
+  const attempt = await readPeerUpdateAttempt().catch(() => null);
   return {
     role,
     status,
     target: target.origin,
     updateAvailable,
+    peerUpdateAttempt: attempt && attempt.version === serverVersion ? attempt : null,
     ...(serverVersion ? { serverVersion } : {}),
     ...(userKey ? { sessionReady: Boolean(role === "secondary" ? centralSessionFor(userKey) : peerCentralSessionFor(userKey)) } : {}),
   };
 }
 
-── FILE: src/lib/peer-update.ts  (365 خط) ──
+── FILE: src/lib/peer-update-background.ts  (42 خط) ──
+
+import { ensureSeed, getAllSettings, saveSettings } from "@/db/seed";
+import { ensurePairTrust, getPairToken } from "./pair-token.ts";
+import { parseConfiguredPeerAddress, peerAddressFor, selfRole } from "./peer-target.ts";
+import { probeLanPeer } from "./peer-fetch.ts";
+import { applyPeerUpdate } from "./peer-update.ts";
+
+/**
+ * بررسی پس‌زمینهٔ آپدیت peer در خود سرور (نه مرورگر):
+ * وقتی نسخهٔ جدیدتری روی سیستم مقابل باشد، بسته خودکار دانلود/راستی‌آزمایی
+ * و آپدیتر ویندوز اجرا می‌شود — بدون PIN، بدون باز بودن مرورگر و بدون اینکه
+ * اپراتور دکمه‌ای بزند. اعتماد ماشینی از توکن جفت‌سازی (pair-token) می‌آید و
+ * کانال همچنان HTTPS با اثر انگشت پین‌شده است.
+ *
+ * زمان‌بندی در instrumentation.node.ts ثبت می‌شود (هر ۶۰ ثانیه). تلاش ناموفق
+ * دانلود طبق backoff داخلی ۳۰ دقیقه‌ای deferred می‌شود.
+ */
+export async function runBackgroundPeerUpdateCheck(): Promise<void> {
+  await ensureSeed();
+  const cfg = await getAllSettings();
+  if (cfg.peerAutoUpdate === false) return;
+
+  const role = selfRole();
+  const target = parseConfiguredPeerAddress(peerAddressFor(role, cfg));
+  if (!target) return;
+
+  let fingerprint = cfg.peerTlsFingerprint ?? "";
+  if (!fingerprint) {
+    // اثر انگشت ثبت نشده (مثلاً IP دستی وارد شده): از همان کانال پروب جفت‌سازی،
+    // گواهی سیستم مقابل خوانده و پین می‌شود تا مسیر خودکار هم کار کند.
+    const probed = await probeLanPeer(target, 4_000).catch(() => null);
+    if (!probed) return;
+    fingerprint = probed.fingerprint;
+    await saveSettings({ peerTlsFingerprint: fingerprint });
+  }
+
+  const pairToken = (await getPairToken()) || (await ensurePairTrust(target, fingerprint))?.token || "";
+  const result = await applyPeerUpdate({ target, fingerprint, cookie: "", pairToken });
+  if (result.outcome === "restarting" || result.outcome === "staged") {
+    console.info(`[peer-update] نسخهٔ ${result.version} از سیستم مقابل دریافت شد (outcome=${result.outcome})`);
+  }
+}
+
+── FILE: src/lib/peer-update.ts  (380 خط) ──
 
 import { spawn } from "node:child_process";
+import { openSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import yauzl from "yauzl";
+import { machineHeaders } from "./pair-token.ts";
 import { peerFetch, type PeerFetchResponse } from "./peer-fetch.ts";
 import { inspectUpdateZip } from "./update-zip.ts";
 import { isNewerVersion } from "./updater.ts";
@@ -47200,22 +47527,25 @@ let applyInFlight = false;
 export async function applyPeerUpdate(opts: {
   target: URL;
   fingerprint: string;
-  cookie: string;
+  /** نشست کاربری همتا (مسیر قدیمی) — یکی از cookie/pairToken کافی است؛ مسیر خودکار بدون PIN از توکن جفت‌سازی استفاده می‌کند. */
+  cookie?: string;
+  pairToken?: string;
   force?: boolean;
 }): Promise<PeerUpdateOutcome> {
+  const authHeaders = machineHeaders(opts.pairToken ?? "", opts.cookie ?? "");
   let response: PeerFetchResponse;
   try {
     response = await peerFetch(new URL("/api/sync/update/manifest", opts.target), {
       method: "GET",
       timeoutMs: 15_000,
-      headers: { cookie: opts.cookie },
+      headers: authHeaders,
       expectedFingerprint: opts.fingerprint,
     });
   } catch {
     throw new PeerUpdateError("دسترسی به سیستم مقابل برای بررسی بروزرسانی برقرار نشد", 502);
   }
   if (response.status === 401 || response.status === 403) {
-    throw new PeerUpdateError("نشست سیستم مقابل منقضی شده است؛ اتصال امن را دوباره برقرار کنید", 401);
+    throw new PeerUpdateError("اعتماد ماشینی به سیستم مقابل برقرار نیست؛ از پنل اتصال جفت‌سازی خودکار را بزنید", 401);
   }
   let manifestBody: { ok?: boolean; version?: unknown; sha256?: unknown; sizeBytes?: unknown } = {};
   try { manifestBody = await response.json() as typeof manifestBody; } catch { /* validated below */ }
@@ -47246,7 +47576,7 @@ export async function applyPeerUpdate(opts: {
       packageResponse = await peerFetch(new URL("/api/sync/update/package", opts.target), {
         method: "GET",
         timeoutMs: 120_000,
-        headers: { cookie: opts.cookie },
+        headers: authHeaders,
         expectedFingerprint: opts.fingerprint,
         maxResponseBytes: MAX_PACKAGE_BYTES,
       });
@@ -47295,13 +47625,18 @@ export async function applyPeerUpdate(opts: {
       return { outcome: "staged", version: manifest.version, dryRun: true, stageDir: stageRoot, sha256: manifest.sha256 };
     }
 
+    // خروجی آپدیتر در لاگ ذخیره می‌شود تا اگر تعویض فایل/بیلد وسط کار شکست خورد،
+    // دلیلش قابل خواندن باشد (قبلاً stdio نادیده گرفته می‌شد و شکست پنهان می‌ماند).
+    const updaterLog = path.join(dir, `updater-${manifest.version}.log`);
+    let logFd: number | undefined;
+    try { logFd = openSync(updaterLog, "a"); } catch { logFd = undefined; }
     const child = spawn("powershell.exe", [
       "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath,
     ], {
       cwd: stageRoot,
       detached: true,
       windowsHide: true,
-      stdio: "ignore",
+      stdio: ["ignore", logFd ?? "ignore", logFd ?? "ignore"],
       env: { ...process.env },
     });
     await new Promise<void>((resolve, reject) => {
@@ -47314,6 +47649,11 @@ export async function applyPeerUpdate(opts: {
   } finally {
     applyInFlight = false;
   }
+}
+
+/** آخرین تلاش آپدیت peer (برای نمایش وضعیت در پنل اتصال). */
+export async function readPeerUpdateAttempt(): Promise<AttemptMarker | null> {
+  return readAttempt();
 }
 
 /** Stream helper for the serving route (package bytes from the cached bundle). */
@@ -51121,7 +51461,7 @@ assert.ok(shellSrc.includes("ps-peer-chat-focus"));
 
 console.log("peer-chat.test.mjs: ALL PASS");
 
-── FILE: audit/peer-update.test.mjs  (73 خط) ──
+── FILE: audit/peer-update.test.mjs  (100 خط) ──
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -51186,13 +51526,40 @@ assert.match(health, /isNewerVersion\(serverVersion, APP_VERSION\)/, "updateAvai
 const shell = read("src/components/AppShell.tsx");
 assert.match(shell, /data\.updateAvailable/, "AppShell poll must react to updateAvailable");
 assert.match(shell, /\/api\/sync\/update\/apply/, "AppShell must call the peer-update apply endpoint");
-// Auto-update must retry instead of burning its single per-load attempt:
-// it only fires with a live secure session and reschedules after failures
-// (60s retry cadence, deferred backoff honoured) instead of a one-shot Set.
-assert.match(shell, /data\.updateAvailable && data\.serverVersion && data\.sessionReady/, "auto peer-update must wait for the secure peer session");
+// Auto-update must retry instead of burning its single per-load attempt,
+// and must not wait for a user PIN session (machine pair token + server-side
+// background checker do the job even with no browser open).
+assert.match(shell, /data\.updateAvailable && data\.serverVersion/, "AppShell must react to updateAvailable without a PIN session");
+assert.doesNotMatch(shell, /data\.updateAvailable && data\.serverVersion && data\.sessionReady/, "auto peer-update must not be gated on a user PIN session");
 assert.match(shell, /peerUpdateAttemptedRef\.current\.get\(version\)/, "auto peer-update must schedule the next attempt time");
 assert.match(shell, /retryAfterMs/, "auto peer-update must honour the server deferral backoff");
 assert.doesNotMatch(shell, /peerUpdateAttemptedRef\.current\.has\(/, "the one-shot attempted-set must be gone");
+
+// --- PIN-free machine trust: pair token + server-side background checker ---
+const pairTokenLib = read("src/lib/pair-token.ts");
+assert.match(pairTokenLib, /PAIR_TOKEN_HEADER = "x-pumpstation-pair-token"/, "pair token header must be defined");
+assert.match(pairTokenLib, /ensurePairTrust/, "machine trust must establish without a user PIN");
+const background = read("src/lib/peer-update-background.ts");
+assert.match(background, /runBackgroundPeerUpdateCheck/, "server-side background peer-update checker must exist");
+assert.match(background, /probeLanPeer/, "background check must auto-pin the peer fingerprint when missing");
+const instrumentation = read("src/instrumentation.node.ts");
+assert.match(instrumentation, /__pumpstationPeerUpdateTimer/, "background checker must be registered at server startup");
+assert.match(instrumentation, /runBackgroundPeerUpdateCheck/, "instrumentation must run the background checker");
+const serveManifest = read("src/app/api/sync/update/manifest/route.ts");
+assert.match(serveManifest, /hasValidPairToken/, "update serving must accept the pair token");
+const servePackage = read("src/app/api/sync/update/package/route.ts");
+assert.match(servePackage, /hasValidPairToken/, "package serving must accept the pair token");
+const receiverApply = read("src/app/api/sync/update/apply/route.ts");
+assert.match(receiverApply, /ensurePairTrust/, "receiver must establish machine trust without a PIN session");
+assert.match(receiverApply, /pairToken/, "receiver must pass the pair token to the downloader");
+const peerUpdateLib = read("src/lib/peer-update.ts");
+assert.match(peerUpdateLib, /updater-\$\{manifest\.version\}\.log/, "detached updater output must be captured to a log file");
+const proxyNx = read("src/proxy.ts");
+assert.match(proxyNx, /isReconcileApply/, "proxy must exempt reconcile-apply from the 256KB body cap");
+if (existsSync(path.join(root, "..", "update-windows.ps1"))) {
+  const rootPs1 = read("../update-windows.ps1");
+  assert.match(rootPs1, /GetFolderPath\('Startup'\)/, "updater must register Windows sign-in autostart");
+}
 
 console.log("PASS | peer program update: authenticated serving, pinned download, hash+structure verify, staged apply with backoff");
 
@@ -51245,7 +51612,7 @@ assert(alertsTabSrc.includes("MEGGER_DUE") && alertsTabSrc.includes("VIB_DUE"), 
 
 console.log("PASS: periodic megger/vibration alerts support Seen and move to Alerts tab");
 
-── FILE: audit/sync-reconcile.test.mjs  (94 خط) ──
+── FILE: audit/sync-reconcile.test.mjs  (97 خط) ──
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -51309,7 +51676,7 @@ assert.equal(MIRROR_COLLECTIONS.length, 18, "station inventory is 18 collections
 
 // --- Reconcile routes: explicit codes instead of silent stuck queue ---
 const reconcile = read("src/app/api/sync/reconcile/route.ts");
-assert.match(reconcile, /export async function GET\(\)/, "manifest GET endpoint must exist");
+assert.match(reconcile, /export async function GET\(request: Request\)/, "manifest GET endpoint must exist");
 assert.match(reconcile, /export async function POST\(\)/, "run endpoint must exist");
 assert.match(reconcile, /version_mismatch/, "version mismatch on the peer must be reported explicitly");
 assert.match(reconcile, /needs_auth/, "missing/expired peer session must be reported explicitly");
@@ -51319,6 +51686,9 @@ assert.match(reconcile, /\/api\/sync\/mirror\?full=1/, "repair must pull the FUL
 assert.match(reconcile, /\/api\/sync\/reconcile\/apply/, "repair must send local data back to the peer for applying");
 assert.match(reconcile, /residual_diffs/, "unresolved differences after repair must be reported, not hidden");
 assert.match(reconcile, /withSyncPullGate/, "reconcile must run under the exclusive pull gate");
+assert.match(reconcile, /pairToken/, "reconcile peer calls must use the machine pair token (no user PIN)");
+assert.doesNotMatch(reconcile, /return withSyncPullGate\(async/, "reconcile must not hold the pull gate across network round trips (simultaneous runs from both systems would deadlock)");
+assert.match(reconcile, /withSyncPullGate\(\(\) => applyMirrorPayload/, "only the local apply must be gated");
 
 const applyRoute = read("src/app/api/sync/reconcile/apply/route.ts");
 assert.match(applyRoute, /admin_required/, "peer apply endpoint must require an admin session");
